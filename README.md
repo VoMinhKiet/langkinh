@@ -160,7 +160,7 @@ Nếu sau này có thêm tài khoản hoặc thu thập dữ liệu, mục này 
 
 **Võ Minh Kiệt**, sinh viên Trường Đại học Công nghệ Thông tin, ĐHQG-HCM (UIT-VNUHCM). Phát triển bởi KMV.
 
-Email: `<DAN-VAO-EMAIL-DU-AN>`
+Email: `vominhkiet5018@gmail.com`
 
 ## Giấy phép
 
@@ -252,7 +252,7 @@ If accounts or data collection are added later, this section will be updated bef
 
 **Võ Minh Kiệt**, student at the University of Information Technology, VNU-HCM (UIT). Developed by KMV.
 
-Email: `<INSERT-PROJECT-EMAIL>`
+Email: `vominhkiet5018@gmail.com`
 
 ## License
 
