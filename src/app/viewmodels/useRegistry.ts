@@ -1,9 +1,10 @@
 import { useMemo } from 'react'
-import { sims, TEN_MON, type MonHoc, type SimEntry } from '../models/registry.ts'
+import type { AnySimDefinition } from '../../engine/models/types.ts'
+import { sims, TEN_MON, type MonHoc } from '../models/registry.ts'
 
 export interface NhomLop {
   lop: number
-  sims: SimEntry[]
+  sims: AnySimDefinition[]
 }
 
 export interface NhomMon {
@@ -15,9 +16,9 @@ export interface NhomMon {
 /** Nhóm các sim theo môn rồi theo lớp để trang chủ liệt kê. */
 export function useRegistry(): NhomMon[] {
   return useMemo(() => {
-    const monMap = new Map<MonHoc, Map<number, SimEntry[]>>()
+    const monMap = new Map<MonHoc, Map<number, AnySimDefinition[]>>()
     for (const s of sims) {
-      const lopMap = monMap.get(s.mon) ?? new Map<number, SimEntry[]>()
+      const lopMap = monMap.get(s.mon) ?? new Map<number, AnySimDefinition[]>()
       const list = lopMap.get(s.lop) ?? []
       list.push(s)
       lopMap.set(s.lop, list)

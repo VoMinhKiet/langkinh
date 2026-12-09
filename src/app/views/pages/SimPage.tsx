@@ -1,8 +1,8 @@
 import { Link, useParams } from 'react-router'
+import { SimStage } from '../../../engine/views/SimStage.tsx'
 import { findSim } from '../../models/registry.ts'
 import { NotFoundPage } from './NotFoundPage.tsx'
 
-// Trang chạy một bài. Khung mô phỏng (engine) sẽ được gắn vào ở Bước 2.
 export function SimPage() {
   const { id } = useParams()
   const sim = id ? findSim(id) : undefined
@@ -15,7 +15,7 @@ export function SimPage() {
         <Link to="/">← Về trang chủ</Link>
       </p>
       <h1>{sim.title}</h1>
-      <p className="rong">Khung mô phỏng sẽ được gắn ở Bước 2.</p>
+      <SimStage key={sim.id} def={sim} />
     </>
   )
 }
