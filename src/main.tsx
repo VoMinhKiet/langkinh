@@ -1,7 +1,11 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
-import './index.css'
-import App from './App.tsx'
+import './styles/index.css'
+import { applyPreferences } from './app/models/preferences.ts'
+import App from './app/App.tsx'
+
+// Áp theme đã lưu trước khi vẽ giao diện để tránh nháy màu.
+applyPreferences()
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

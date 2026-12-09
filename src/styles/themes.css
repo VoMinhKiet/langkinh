@@ -1,0 +1,32 @@
+/* Theme "Hoạt hình": sáng, vui, bo tròn. */
+:root,
+:root[data-theme='hoathinh'] {
+  --font: 'Segoe UI', system-ui, Roboto, sans-serif;
+  --bg: #fff8e8;
+  --surface: #ffffff;
+  --text: #3b3355;
+  --text-h: #2a1f5c;
+  --text-muted: #6f6790;
+  --border: #ffd27a;
+  --border-w: 2px;
+  --accent: #5b3df5;
+  --on-accent: #ffffff;
+  --radius: 1rem;
+  --shadow: 0 0.25rem 0 rgba(91, 61, 245, 0.15);
+}
+
+/* Theme "Cổ điển": gọn, nghiêm túc. */
+:root[data-theme='codien'] {
+  --font: Georgia, 'Times New Roman', serif;
+  --bg: #f4f4f2;
+  --surface: #ffffff;
+  --text: #222222;
+  --text-h: #000000;
+  --text-muted: #555555;
+  --border: #888888;
+  --border-w: 1px;
+  --accent: #1a3d7c;
+  --on-accent: #ffffff;
+  --radius: 0.125rem;
+  --shadow: none;
+}
