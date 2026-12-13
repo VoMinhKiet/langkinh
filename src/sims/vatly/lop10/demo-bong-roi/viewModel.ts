@@ -1,22 +1,14 @@
 // SIM DEMO để thử khung engine. Sẽ xóa ở Bước 7.
 import { defineSim } from '../../../../engine/models/types.ts'
 import content from './content.md?raw'
+import { meta } from './meta.ts'
 import { initBall, stepBall, type BallState } from './model.ts'
 import { drawBall } from './view.ts'
 
 export const demoBongRoi = defineSim<BallState>({
-  id: 'demo',
-  title: 'Demo: quả bóng rơi',
-  mon: 'vatly',
-  lop: 10,
-  tomTat: 'Rơi tự do có nảy lại. Dùng để thử khung mô phỏng.',
+  ...meta,
   content,
   mode: 'time',
-  params: [
-    { key: 'h0', label: 'Độ cao ban đầu', unit: 'm', min: 1, max: 20, step: 0.5, default: 10 },
-    { key: 'g', label: 'Gia tốc rơi tự do g', unit: 'm/s²', min: 1, max: 25, step: 0.1, default: 9.8, live: true },
-    { key: 'e', label: 'Hệ số nảy', min: 0, max: 0.95, step: 0.05, default: 0.6, live: true },
-  ],
   init: initBall,
   step: stepBall,
   draw: drawBall,

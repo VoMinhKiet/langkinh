@@ -1,21 +1,30 @@
 import { Link, useParams } from 'react-router'
 import { SimStage } from '../../../engine/views/SimStage.tsx'
-import { findSim } from '../../models/registry.ts'
+import { useSim } from '../../viewmodels/useSim.ts'
 import { NotFoundPage } from './NotFoundPage.tsx'
 
 export function SimPage() {
   const { id } = useParams()
-  const sim = id ? findSim(id) : undefined
+  const sim = useSim(id)
 
-  if (!sim) return <NotFoundPage />
+  if (sim.status === 'khong-co') return <NotFoundPage />
 
   return (
     <>
       <p>
         <Link to="/">← Về trang chủ</Link>
       </p>
-      <h1>{sim.title}</h1>
-      <SimStage key={sim.id} def={sim} />
+      <h1>{sim.entry.meta.title}</h1>
+      {sim.status === 'dang-tai' && <p role="status">Đang tải bài mô phỏng...</p>}
+      {sim.status === 'loi' && (
+        <div role="alert" className="rong">
+          <p>Không tải được bài này. Em kiểm tra kết nối mạng rồi thử lại nhé.</p>
+          <button type="button" className="nut" onClick={() => window.location.reload()}>
+            Tải lại trang
+          </button>
+        </div>
+      )}
+      {sim.status === 'san-sang' && <SimStage key={sim.def.id} def={sim.def} />}
     </>
   )
 }

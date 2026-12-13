@@ -1,10 +1,9 @@
 import { useMemo } from 'react'
-import type { AnySimDefinition } from '../../engine/models/types.ts'
-import { sims, TEN_MON, type MonHoc } from '../models/registry.ts'
+import { catalog, TEN_MON, type MonHoc, type SimMeta } from '../models/registry.ts'
 
 export interface NhomLop {
   lop: number
-  sims: AnySimDefinition[]
+  sims: SimMeta[]
 }
 
 export interface NhomMon {
@@ -13,16 +12,16 @@ export interface NhomMon {
   lops: NhomLop[]
 }
 
-/** Nhóm các sim theo môn rồi theo lớp để trang chủ liệt kê. */
+/** Nhóm các bài theo môn rồi theo lớp để trang chủ liệt kê. Chỉ dùng meta, không nạp bài. */
 export function useRegistry(): NhomMon[] {
   return useMemo(() => {
-    const monMap = new Map<MonHoc, Map<number, AnySimDefinition[]>>()
-    for (const s of sims) {
-      const lopMap = monMap.get(s.mon) ?? new Map<number, AnySimDefinition[]>()
-      const list = lopMap.get(s.lop) ?? []
-      list.push(s)
-      lopMap.set(s.lop, list)
-      monMap.set(s.mon, lopMap)
+    const monMap = new Map<MonHoc, Map<number, SimMeta[]>>()
+    for (const { meta } of catalog) {
+      const lopMap = monMap.get(meta.mon) ?? new Map<number, SimMeta[]>()
+      const list = lopMap.get(meta.lop) ?? []
+      list.push(meta)
+      lopMap.set(meta.lop, list)
+      monMap.set(meta.mon, lopMap)
     }
     return [...monMap.entries()].map(([mon, lopMap]) => ({
       mon,

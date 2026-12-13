@@ -103,8 +103,9 @@ langkinh/
 │  │  └─ views/              Vùng vẽ, thanh điều khiển, bảng tham số, đồ thị, số hiển thị
 │  ├─ sims/                  Mỗi mô phỏng một thư mục: <môn>/<lớp>/<tên-bài>/
 │  │  └─ vatly/lop10/demo-bong-roi/
+│  │     ├─ meta.ts          Thông tin nhẹ của bài: mã, tên, môn, lớp, chủ đề, tham số, câu hỏi gợi mở
 │  │     ├─ model.ts         Công thức và trạng thái, không chứa mã vẽ, không import React
-│  │     ├─ viewModel.ts     Nối model với khung: tên bài, tham số, đồ thị, số hiển thị
+│  │     ├─ viewModel.ts     Nối model với khung: ghép meta, công thức, hình vẽ, đồ thị, số hiển thị
 │  │     ├─ view.ts          Hàm vẽ canvas (view.tsx nếu dùng SVG)
 │  │     └─ content.md       Lý thuyết, hướng dẫn, câu hỏi gợi mở, tự kiểm tra
 │  └─ styles/                Hai giao diện "Sinh động" và "Cổ điển" (biến CSS) và chế độ trình chiếu
@@ -121,6 +122,8 @@ Vai trò của từng tầng:
 | ViewModel | Hook hoặc hàm giữ trạng thái giao diện, biến đổi model cho View | Chứa JSX |
 | View | JSX và mã vẽ canvas/SVG, chỉ hiển thị | Chứa công thức |
 
+`meta.ts` được giữ nhẹ (không import công thức hay hình vẽ) để trang chủ liệt kê bài mà chưa phải tải cả bài; phần còn lại của bài chỉ được tải khi học sinh mở bài.
+
 Nguyên tắc: tách `model.ts` (công thức) khỏi `view.ts` (hình vẽ). Nhờ vậy có thể đối chiếu công thức với SGK mà không phải đọc mã vẽ, và thêm bài mới chỉ cần tạo thư mục bài, không sửa khung `engine/`.
 
 ## Thêm một mô phỏng mới
@@ -128,11 +131,12 @@ Nguyên tắc: tách `model.ts` (công thức) khỏi `view.ts` (hình vẽ). Nh
 1. Tạo thư mục `src/sims/<môn>/<lớp>/<tên-bài>/`, ví dụ `src/sims/vatly/lop10/nem-xien/`. Dùng chữ thường, không dấu, nối bằng dấu gạch ngang.
 2. Viết `model.ts`: hàm nhận tham số và thời gian, trả về trạng thái. Ghi chú trong mã công thức lấy từ trang nào của SGK nào.
 3. Viết `view.ts`: nhận trạng thái và vẽ lên canvas (hoặc `view.tsx` cho SVG). Màu và nét vẽ lấy từ biến CSS của giao diện, không ghi cứng mã màu.
-4. Viết `viewModel.ts`: khai báo bài bằng `defineSim` (mã bài, tên, môn, lớp, danh sách tham số cho giáo viên chỉnh gồm tên, đơn vị, giá trị nhỏ nhất, lớn nhất, mặc định, đồ thị, số hiển thị).
-5. Viết `content.md` với 4 mục: Lý thuyết, Hướng dẫn, Câu hỏi gợi mở, Tự kiểm tra.
-6. Đăng kí mô phỏng trong `src/app/models/registry.ts`.
-7. Chạy `npm run lint` và `npm run build`. Cả hai phải không báo lỗi.
-8. Trước khi coi là xong, kiểm tra từng mục:
+4. Viết `meta.ts`: mã bài, tên, môn, lớp, chủ đề trong chương trình, danh sách tham số cho giáo viên chỉnh (tên, đơn vị, giá trị nhỏ nhất, lớn nhất, mặc định) và 2 đến 3 câu hỏi gợi mở.
+5. Viết `viewModel.ts`: ghép `meta`, công thức, hình vẽ, đồ thị và số hiển thị bằng `defineSim`.
+6. Viết `content.md` với 4 mục: Lý thuyết, Hướng dẫn, Câu hỏi gợi mở, Tự kiểm tra.
+7. Đăng kí mô phỏng trong `src/app/models/registry.ts`: thêm một dòng gồm `meta` và hàm `load` (nạp `viewModel.ts` bằng `import()`).
+8. Chạy `npm run lint` và `npm run build`. Cả hai phải không báo lỗi.
+9. Trước khi coi là xong, kiểm tra từng mục:
    - Công thức, đơn vị và kí hiệu khớp với SGK.
    - Có nút đặt lại về giá trị mặc định.
    - Hiển thị đúng ở cả hai giao diện.
@@ -244,11 +248,12 @@ To add a simulation:
 1. Create `src/sims/<subject>/<grade>/<lesson>/` (lowercase, no diacritics, hyphen-separated), for example `src/sims/vatly/lop10/nem-xien/`.
 2. Write `model.ts`: pure formulas and state, no drawing code. Note in comments which textbook page each formula comes from.
 3. Write `view.ts` (or `view.tsx` for SVG): draw the state. Take colors from the theme's CSS variables, never hard-code them.
-4. Write `viewModel.ts`: declare the lesson with `defineSim` (id, title, subject, grade, adjustable parameters with name, unit, min, max, default, graphs and readouts).
-5. Write `content.md` with four sections: Theory, Guide, Guiding questions, Self-check.
-6. Register it in `src/app/models/registry.ts`.
-7. Run `npm run lint` and `npm run build`; both must pass.
-8. Before calling it done, check that formulas and symbols match the textbook, a reset button exists, both themes render correctly, presentation mode is legible, and it opens offline.
+4. Write `meta.ts`: id, title, subject, grade, curriculum topic, adjustable parameters (name, unit, min, max, default) and 2 to 3 guiding questions. Keep it light: no imports of formulas or drawing code.
+5. Write `viewModel.ts`: combine `meta`, formulas, drawing, graphs and readouts with `defineSim`.
+6. Write `content.md` with four sections: Theory, Guide, Guiding questions, Self-check.
+7. Register it in `src/app/models/registry.ts` with one entry holding `meta` and a `load` function (`import()` of `viewModel.ts`), so the lesson is only downloaded when opened.
+8. Run `npm run lint` and `npm run build`; both must pass.
+9. Before calling it done, check that formulas and symbols match the textbook, a reset button exists, both themes render correctly, presentation mode is legible, and it opens offline.
 
 ## For teachers trying the app
 

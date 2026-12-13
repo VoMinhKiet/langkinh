@@ -60,15 +60,33 @@ export interface ReadoutDef<S> {
   value: (s: S) => number
 }
 
-export interface SimDefinition<S> {
+/**
+ * Thông tin "nhẹ" của một bài (tên, môn, lớp, chủ đề, tham số, câu hỏi gợi mở).
+ * Nằm trong meta.ts của từng bài, không import code vẽ hay công thức, để trang chủ
+ * liệt kê bài mà chưa phải tải cả bài.
+ */
+export interface SimMeta {
+  /** Mã bài, cũng là đường dẫn /bai/:id. Chữ thường, không dấu, nối bằng gạch ngang, có tiền tố môn + lớp (vd vl10-nem-xien). */
   id: string
+  /** Tên bài hiển thị. */
   title: string
   mon: MonHoc
+  /** Khối lớp, từ 6 đến 12. */
   lop: number
+  /** Chủ đề trong chương trình GDPT 2018 (vd "Chuyển động rơi tự do"). */
+  chuDe: string
+  /** Một câu tóm tắt bài, hiện trên thẻ bài ở trang chủ. */
   tomTat?: string
+  /** Tham số cho giáo viên và học sinh chỉnh. */
+  params: ParamDef[]
+  /** 2 đến 3 câu hỏi gợi mở; nhân vật Lăng dùng để nhắc học sinh suy nghĩ. */
+  cauHoiGoiY: string[]
+}
+
+/** Một bài đầy đủ: meta cộng với phần chạy (model, vẽ, nội dung). */
+export interface SimDefinition<S> extends SimMeta {
   /** Nội dung markdown (import ?raw từ content.md). */
   content: string
-  params: ParamDef[]
   /** 'time': chạy theo thời gian. 'static': chỉ vẽ lại khi đổi tham số. */
   mode: 'time' | 'static'
   /** Bước thời gian cố định (giây), mặc định 1/120. */
