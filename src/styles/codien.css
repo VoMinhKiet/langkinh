@@ -230,3 +230,12 @@ html.projector[data-theme='codien'] .footer::before,
 html.projector[data-theme='codien'] .footer::after {
   display: none;
 }
+
+/* Máy chiếu: bỏ quầng phấn quanh chữ để nét chữ gọn, rõ. */
+html.projector[data-theme='codien'] h1,
+html.projector[data-theme='codien'] h2,
+html.projector[data-theme='codien'] h3,
+html.projector[data-theme='codien'] .ten-app,
+html.projector[data-theme='codien'] .nut {
+  text-shadow: none;
+}

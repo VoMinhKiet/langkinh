@@ -21,8 +21,18 @@ export function Header() {
         </Link>
       </nav>
       <div className="cong-cu">
-        <button type="button" className="nut" aria-pressed={projector} onClick={toggleProjector}>
+        <button
+          type="button"
+          className="nut"
+          aria-pressed={projector}
+          aria-keyshortcuts="P"
+          title="Bật/tắt chế độ máy chiếu (phím P)"
+          onClick={toggleProjector}
+        >
           Chế độ máy chiếu
+          <kbd className="phim-tat" aria-hidden="true">
+            P
+          </kbd>
         </button>
         <SettingsMenu />
       </div>

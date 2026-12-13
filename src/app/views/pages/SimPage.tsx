@@ -13,10 +13,10 @@ export function SimPage() {
 
   return (
     <>
-      <p>
+      <p className="lien-ket-ve">
         <Link to="/">← Về trang chủ</Link>
       </p>
-      <h1>{sim.entry.meta.title}</h1>
+      <h1 className="tieu-de-bai">{sim.entry.meta.title}</h1>
       {sim.status === 'dang-tai' && <p role="status">Đang tải bài mô phỏng...</p>}
       {sim.status === 'loi' && (
         <div role="alert" className="rong">

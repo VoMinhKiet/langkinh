@@ -203,3 +203,36 @@
   --particle-2: var(--c-purple);
   --particle-3: var(--c-green);
 }
+
+/*
+ * Chế độ máy chiếu: tương phản cao và nét dày hơn để đọc được từ cuối lớp.
+ * Bỏ nền trang trí (gradient, vệt phấn), làm đậm chữ, viền, đường lưới.
+ * Độ dày nét vẽ trong canvas nhân theo palette.line (xem useCanvasRenderer).
+ */
+html.projector[data-theme='sinhdong'] {
+  --bg: #f1f8ff;
+  --bg-image: none;
+  --text: #17133f;
+  --text-muted: #36326a;
+  --border-w: 4px;
+  --grid: #9fb0e0;
+  --accent: #5632e0;
+}
+
+html.projector[data-theme='codien'] {
+  --bg: #17302a;
+  --bg-image: none;
+  --text: #ffffff;
+  --text-h: #ffffff;
+  --text-muted: #e4eee6;
+  --border: #f6f3e8;
+  --border-w: 3px;
+  --grid: #6f9d89;
+  --hover-bg: #356150;
+}
+
+/* Cảnh sáng trên nền bảng: chữ phụ và lưới đậm hơn. */
+html.projector[data-theme='codien'] .canvas-sim {
+  --text-muted: #2a2755;
+  --grid: #9fb0e0;
+}

@@ -48,7 +48,7 @@ export function drawGraph<S>(
   const py = (y: number) => top + ph - ((y - yMin) / (yMax - yMin)) * ph
 
   ctx.font = font
-  ctx.lineWidth = 1
+  ctx.lineWidth = c.line
 
   // Lưới + nhãn trục.
   ctx.fillStyle = c.muted
@@ -76,7 +76,7 @@ export function drawGraph<S>(
 
   // Trục: đường y = 0 và x = xMin đậm hơn.
   ctx.strokeStyle = c.text
-  ctx.lineWidth = 1.5
+  ctx.lineWidth = 1.5 * c.line
   ctx.beginPath()
   ctx.moveTo(left, top)
   ctx.lineTo(left, top + ph)
@@ -89,7 +89,7 @@ export function drawGraph<S>(
   ctx.beginPath()
   ctx.rect(left, top, pw, ph)
   ctx.clip()
-  ctx.lineWidth = 2.5
+  ctx.lineWidth = 2.5 * c.line
   ctx.lineJoin = 'round'
   for (let s = 0; s < ys.length; s++) {
     ctx.strokeStyle = c[COLORS[s % COLORS.length]]
@@ -135,7 +135,7 @@ export function drawGraph<S>(
       lx -= ctx.measureText(label).width + fs * 0.4
       ctx.strokeStyle = c[COLORS[s % COLORS.length]]
       ctx.setLineDash(DASHES[s % DASHES.length])
-      ctx.lineWidth = 2.5
+      ctx.lineWidth = 2.5 * c.line
       ctx.beginPath()
       ctx.moveTo(lx, fs * 1.1)
       ctx.lineTo(lx - fs * 1.8, fs * 1.1)

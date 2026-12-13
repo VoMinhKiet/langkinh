@@ -26,6 +26,7 @@ function readPalette(p: Palette, el: Element): void {
   p.particle3 = readThemeColor('particle-3', el)
   p.font = readThemeColor('font', el)
   p.fontPx = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16
+  p.line = p.fontPx / 16
 }
 
 /**
@@ -48,7 +49,7 @@ export function useCanvasRenderer(
     const ctx = canvas?.getContext('2d')
     if (!canvas || !ctx) return
 
-    const palette: Palette = { text: '', muted: '', accent: '', surface: '', border: '', ink: '', blue: '', red: '', green: '', yellow: '', sky: '', ground: '', grid: '', vectorV: '', vectorA: '', vectorF: '', particle1: '', particle2: '', particle3: '', font: '', fontPx: 16 }
+    const palette: Palette = { text: '', muted: '', accent: '', surface: '', border: '', ink: '', blue: '', red: '', green: '', yellow: '', sky: '', ground: '', grid: '', vectorV: '', vectorA: '', vectorF: '', particle1: '', particle2: '', particle3: '', font: '', fontPx: 16, line: 1 }
     const view: View = { width: 0, height: 0, dpr: 1, palette }
     readPalette(palette, canvas)
 

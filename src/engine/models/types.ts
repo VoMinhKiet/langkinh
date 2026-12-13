@@ -43,6 +43,8 @@ export interface Palette {
   font: string
   /** Cỡ chữ gốc (px) hiện tại; tăng 1.5 lần khi bật chế độ máy chiếu. */
   fontPx: number
+  /** Hệ số độ dày nét vẽ: 1 ở chế độ thường, 1,5 ở chế độ máy chiếu. Nhân vào mọi lineWidth. */
+  line: number
 }
 
 /** Kích thước vẽ tính bằng pixel CSS. Engine đã xử lý devicePixelRatio, sim cứ vẽ theo pixel CSS. */

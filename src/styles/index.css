@@ -306,6 +306,21 @@ html.projector .tutor,
 html.projector .hero .mascot,
 html.projector .lap-lanh { display: none; }
 
+/* Ô nhỏ ghi phím tắt trên nút; ẩn trên thiết bị cảm ứng vì không có bàn phím. */
+.phim-tat {
+  margin-left: 0.5rem;
+  padding: 0 0.4rem;
+  font: inherit;
+  font-size: 0.8em;
+  border: 1px solid currentColor;
+  border-radius: 0.3rem;
+  opacity: 0.8;
+}
+
+@media (hover: none) {
+  .phim-tat { display: none; }
+}
+
 /* Cài đặt: nút bánh răng ở Header + bảng thả xuống */
 .cai-dat { position: relative; }
 

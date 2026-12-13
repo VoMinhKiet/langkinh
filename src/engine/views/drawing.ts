@@ -50,7 +50,7 @@ export function drawLabel(
 ): void {
   ctx.save()
   ctx.lineJoin = 'round'
-  ctx.lineWidth = 4
+  ctx.lineWidth = 4 * palette.line
   ctx.strokeStyle = palette.surface
   ctx.strokeText(text, x, y)
   ctx.fillStyle = color

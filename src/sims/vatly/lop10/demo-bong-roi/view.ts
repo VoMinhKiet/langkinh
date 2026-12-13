@@ -26,7 +26,7 @@ export function drawBall(ctx: CanvasRenderingContext2D, s: BallState, p: Params,
   ctx.fillStyle = c.ground
   ctx.fillRect(0, groundY, w, h - groundY)
   ctx.strokeStyle = c.ink
-  ctx.lineWidth = 3
+  ctx.lineWidth = 3 * c.line
   ctx.beginPath()
   ctx.moveTo(0, groundY)
   ctx.lineTo(w, groundY)
@@ -36,7 +36,7 @@ export function drawBall(ctx: CanvasRenderingContext2D, s: BallState, p: Params,
   ctx.font = `${fs}px ${c.font}`
   ctx.fillStyle = c.muted
   ctx.strokeStyle = c.muted
-  ctx.lineWidth = 1
+  ctx.lineWidth = c.line
   ctx.textAlign = 'right'
   ctx.textBaseline = 'middle'
   ctx.beginPath()
@@ -82,7 +82,7 @@ export function drawBall(ctx: CanvasRenderingContext2D, s: BallState, p: Params,
   const cy = groundY - heightPx - ry
   ctx.fillStyle = c.red
   ctx.strokeStyle = c.ink
-  ctx.lineWidth = 3
+  ctx.lineWidth = 3 * c.line
   ctx.beginPath()
   ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2)
   ctx.fill()
@@ -103,12 +103,12 @@ export function drawBall(ctx: CanvasRenderingContext2D, s: BallState, p: Params,
   if (Math.abs(s.v) > 0.05) {
     const len = Math.min(Math.abs(s.v) * (r * 0.28), r * 7)
     const dir = s.v > 0 ? -1 : 1
-    drawArrow(ctx, ax, cy, ax, cy + dir * len, c.vectorV, 4)
+    drawArrow(ctx, ax, cy, ax, cy + dir * len, c.vectorV, 4 * c.line)
     drawLabel(ctx, `v = ${formatNumber(s.v)} m/s`, ax + 8, cy + dir * len * 0.5, c, c.vectorV)
   }
   // Vectơ gia tốc g (hướng xuống) ở bên trái bóng.
   const gx = cx - r * 2.2
-  drawArrow(ctx, gx, cy, gx, cy + r * 2.6, c.ink, 4)
+  drawArrow(ctx, gx, cy, gx, cy + r * 2.6, c.ink, 4 * c.line)
   ctx.textAlign = 'right'
   drawLabel(ctx, `g = ${formatNumber(p.g)} m/s²`, gx - 8, cy + r * 1.3, c)
 }

@@ -37,6 +37,35 @@
 .canvas-sim { aspect-ratio: 16 / 10; }
 .canvas-dothi { aspect-ratio: 16 / 10; }
 
+/*
+ * Chế độ máy chiếu trên màn hình rộng: cả mô phỏng (khung vẽ + nút điều khiển + tham số) vừa một màn hình,
+ * giáo viên không phải cuộn khi đang chiếu. Khung vẽ cao theo chiều cao cửa sổ; đồ thị và nội dung nằm bên dưới.
+ */
+@media (min-width: 60rem) {
+  html.projector .lien-ket-ve,
+  html.projector .o-canvas .nhan-hinh { display: none; }
+  html.projector .tieu-de-bai { margin: 0.2rem 0 0.4rem; font-size: 1.25rem; padding-bottom: 0.4rem; }
+  html.projector .header { padding-block: 0.35rem; }
+  html.projector .noi-dung { padding-block: 0.5rem; }
+  html.projector .bai-luoi { grid-template-columns: minmax(0, 1fr) 17rem; gap: 0.6rem; }
+  html.projector .canvas-sim { aspect-ratio: auto; height: calc(100vh - 16.7rem); height: calc(100svh - 16.7rem); min-height: 10rem; }
+
+  /* Số hiển thị chuyển thành một hàng dưới thanh điều khiển; bảng tham số ở lại bên phải. */
+  html.projector .bai-luoi {
+    grid-template-areas: 'canvas bang' 'dieukhien bang' 'so bang' 'dothi dothi';
+  }
+  html.projector .o-bang { display: contents; }
+  html.projector .bang-tham-so { grid-area: bang; }
+  html.projector .so-hien-thi {
+    grid-area: so;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.1rem 1.5rem;
+    padding: 0.4rem 0.75rem;
+  }
+  html.projector .so-hien-thi div { flex-direction: column; gap: 0; padding: 0; }
+}
+
 /* Thanh điều khiển */
 .thanh-dieu-khien {
   display: flex;
