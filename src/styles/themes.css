@@ -178,7 +178,8 @@
  * Canvas khai báo lại các biến màu cho riêng nó (code vẽ đọc màu từ chính canvas, xem useCanvasRenderer).
  * Các biến alias phải khai báo lại vì chúng đã được tính xong ở <html>.
  */
-:root[data-theme='codien'] .canvas-sim {
+:root[data-theme='codien'] .canvas-sim,
+:root[data-theme='codien'] .the-bai-hinh {
   --surface: #f6fbff;
   --border: #8d86a8;
   --border-w: 1px;

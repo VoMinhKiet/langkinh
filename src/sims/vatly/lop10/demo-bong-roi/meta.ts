@@ -8,6 +8,8 @@ export const meta: SimMeta = {
   lop: 10,
   chuDe: 'Rơi tự do',
   tomTat: 'Rơi tự do có nảy lại. Dùng để thử khung mô phỏng.',
+  hinh: 'roi-tu-do',
+  chuaDuyet: true,
   params: [
     { key: 'h0', label: 'Độ cao ban đầu', unit: 'm', min: 1, max: 20, step: 0.5, default: 10 },
     { key: 'g', label: 'Gia tốc rơi tự do g', unit: 'm/s²', min: 1, max: 25, step: 0.1, default: 9.8, live: true },

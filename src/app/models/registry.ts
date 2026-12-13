@@ -13,14 +13,6 @@ export interface CatalogEntry {
   load: () => Promise<AnySimDefinition>
 }
 
-export const TEN_MON: Record<MonHoc, string> = {
-  vatly: 'Vật lý',
-  hoahoc: 'Hóa học',
-  sinhhoc: 'Sinh học',
-  toan: 'Toán',
-  tin: 'Tin học',
-}
-
 export const catalog: CatalogEntry[] = [
   {
     meta: demoMeta,

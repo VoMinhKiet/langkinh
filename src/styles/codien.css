@@ -89,8 +89,7 @@ html[data-theme='codien'] .luoi-bai li:nth-child(even) .the-bai {
   transform: rotate(0.5deg);
 }
 
-html[data-theme='codien'] .the-bai::before,
-html[data-theme='codien'] .the-mon::before {
+html[data-theme='codien'] .the-bai::before {
   content: '';
   position: absolute;
   top: -0.4rem;
@@ -103,14 +102,14 @@ html[data-theme='codien'] .the-mon::before {
   box-shadow: 0 0.12rem 0.2rem rgba(0, 0, 0, 0.5);
 }
 
-/* Thẻ môn: dán lên bảng bằng nam châm màu của môn. */
+/* Thẻ môn là tab gọn, nút phấn bo tròn. */
 html[data-theme='codien'] .the-mon {
   overflow: visible;
-  margin-top: 0.25rem;
+  background: rgba(255, 255, 255, 0.07);
 }
 
-html[data-theme='codien'] .the-mon::before {
-  background: radial-gradient(circle at 35% 30%, #ffffff 0 12%, var(--mau-mon) 14% 100%);
+html[data-theme='codien'] .the-mon[aria-pressed='true'] {
+  background: var(--mau-mon);
 }
 
 /* Tranh mô phỏng: tờ giấy trắng dán bằng hai miếng băng keo ở góc trên. */

@@ -96,6 +96,10 @@ export interface SimMeta {
   chuDe: string
   /** Một câu tóm tắt bài, hiện trên thẻ bài ở trang chủ. */
   tomTat?: string
+  /** Khóa hình minh họa của bài ở trang chủ (xem HinhBai.tsx). Không có thì dùng biểu tượng của môn. */
+  hinh?: string
+  /** true: nội dung bài còn là bản nháp AI, chưa đối chiếu SGK. Trang chủ hiện nhãn "Bản nháp". Bỏ dòng này khi MKiet duyệt (cùng lúc bỏ dòng NHAP-AI ở đầu content.md). */
+  chuaDuyet?: boolean
   /** Tham số cho giáo viên và học sinh chỉnh. */
   params: ParamDef[]
   /** 2 đến 3 câu hỏi gợi mở; nhân vật Lăng dùng để nhắc học sinh suy nghĩ. */
