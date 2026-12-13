@@ -85,40 +85,54 @@ Set-ExecutionPolicy -Scope CurrentUser -ExecutionPolicy RemoteSigned
 
 ## Cấu trúc thư mục
 
-Dự án khởi tạo từ mẫu `react-ts` của Vite. Các thư mục dưới đây là quy ước của dự án, được tạo dần khi viết mã.
+Dự án khởi tạo từ mẫu `react-ts` của Vite và tổ chức theo **MVVM**, chia theo tầng. Mỗi tầng có vai trò riêng, phụ thuộc đi một chiều: View → ViewModel → Model.
 
 ```text
 langkinh/
-├─ public/                 Tệp tĩnh (biểu tượng, phông chữ)
+├─ public/                   Tệp tĩnh (biểu tượng, phông chữ)
+├─ data/catalog/             Danh mục bài theo chương trình GDPT 2018 (JSON)
 ├─ src/
-│  ├─ main.tsx             Điểm vào của ứng dụng
-│  ├─ App.tsx              Khung ứng dụng và định tuyến
-│  ├─ shell/               Khung dùng chung cho mọi mô phỏng
-│  │                       (vùng vẽ, nút chạy/dừng/đặt lại, bảng tham số,
-│  │                        ô công thức, câu hỏi gợi mở)
-│  ├─ simulations/         Mỗi mô phỏng một thư mục con
-│  │  └─ <ma-bai>/
-│  │     ├─ model.ts       Số liệu và công thức, không chứa mã vẽ
-│  │     ├─ view.tsx       Hàm vẽ (Canvas, SVG hoặc 3Dmol.js)
-│  │     └─ meta.ts        Tên bài, môn, lớp, chủ đề SGK, câu hỏi gợi mở
-│  ├─ themes/              Hai giao diện "Sinh động" và "Cổ điển" (biến CSS)
-│  └─ catalog.ts           Danh mục tất cả mô phỏng hiển thị ở trang chủ
+│  ├─ main.tsx               Điểm vào của ứng dụng
+│  ├─ app/                   Phần vỏ ứng dụng (trang chủ, định tuyến, giao diện)
+│  │  ├─ models/             Danh mục bài (registry.ts), tùy chọn giao diện (preferences.ts)
+│  │  ├─ viewmodels/         Hook: useTheme, useProjectorMode, useRegistry
+│  │  └─ views/              pages/ (HomePage, SimPage, NotFoundPage) và components/
+│  ├─ engine/                Khung dùng chung cho mọi mô phỏng
+│  │  ├─ models/             Kiểu SimDefinition, ParamDef, bước thời gian, lịch sử đồ thị
+│  │  ├─ viewmodels/         SimRunner (vòng lặp + bước cố định), useCanvasRenderer...
+│  │  └─ views/              Vùng vẽ, thanh điều khiển, bảng tham số, đồ thị, số hiển thị
+│  ├─ sims/                  Mỗi mô phỏng một thư mục: <môn>/<lớp>/<tên-bài>/
+│  │  └─ vatly/lop10/demo-bong-roi/
+│  │     ├─ model.ts         Công thức và trạng thái, không chứa mã vẽ, không import React
+│  │     ├─ viewModel.ts     Nối model với khung: tên bài, tham số, đồ thị, số hiển thị
+│  │     ├─ view.ts          Hàm vẽ canvas (view.tsx nếu dùng SVG)
+│  │     └─ content.md       Lý thuyết, hướng dẫn, câu hỏi gợi mở, tự kiểm tra
+│  └─ styles/                Hai giao diện "Sinh động" và "Cổ điển" (biến CSS) và chế độ trình chiếu
 ├─ index.html
 ├─ package.json
 └─ vite.config.ts
 ```
 
-Nguyên tắc: tách `model.ts` (công thức) khỏi `view.tsx` (hình vẽ). Nhờ vậy có thể đối chiếu công thức với SGK mà không phải đọc mã vẽ.
+Vai trò của từng tầng:
+
+| Tầng | Chứa gì | Không được làm |
+| --- | --- | --- |
+| Model | Dữ liệu, công thức, trạng thái mô phỏng (TypeScript thuần) | Import React, chạm DOM hay canvas |
+| ViewModel | Hook hoặc hàm giữ trạng thái giao diện, biến đổi model cho View | Chứa JSX |
+| View | JSX và mã vẽ canvas/SVG, chỉ hiển thị | Chứa công thức |
+
+Nguyên tắc: tách `model.ts` (công thức) khỏi `view.ts` (hình vẽ). Nhờ vậy có thể đối chiếu công thức với SGK mà không phải đọc mã vẽ, và thêm bài mới chỉ cần tạo thư mục bài, không sửa khung `engine/`.
 
 ## Thêm một mô phỏng mới
 
-1. Tạo thư mục `src/simulations/<ma-bai>/`, ví dụ `nem-xien`. Dùng chữ thường, không dấu, nối bằng dấu gạch ngang.
+1. Tạo thư mục `src/sims/<môn>/<lớp>/<tên-bài>/`, ví dụ `src/sims/vatly/lop10/nem-xien/`. Dùng chữ thường, không dấu, nối bằng dấu gạch ngang.
 2. Viết `model.ts`: hàm nhận tham số và thời gian, trả về trạng thái. Ghi chú trong mã công thức lấy từ trang nào của SGK nào.
-3. Viết `view.tsx`: nhận trạng thái và vẽ lên Canvas, SVG hoặc 3Dmol.js. Màu và nét vẽ lấy từ biến CSS của giao diện, không ghi cứng mã màu.
-4. Viết `meta.ts`: tên bài, môn, lớp, chủ đề trong chương trình, danh sách tham số cho giáo viên chỉnh (tên, đơn vị, giá trị nhỏ nhất, lớn nhất, mặc định) và 2 đến 3 câu hỏi gợi mở.
-5. Đăng kí mô phỏng trong `src/catalog.ts`.
-6. Chạy `npm run lint` và `npm run build`. Cả hai phải không báo lỗi.
-7. Trước khi coi là xong, kiểm tra từng mục:
+3. Viết `view.ts`: nhận trạng thái và vẽ lên canvas (hoặc `view.tsx` cho SVG). Màu và nét vẽ lấy từ biến CSS của giao diện, không ghi cứng mã màu.
+4. Viết `viewModel.ts`: khai báo bài bằng `defineSim` (mã bài, tên, môn, lớp, danh sách tham số cho giáo viên chỉnh gồm tên, đơn vị, giá trị nhỏ nhất, lớn nhất, mặc định, đồ thị, số hiển thị).
+5. Viết `content.md` với 4 mục: Lý thuyết, Hướng dẫn, Câu hỏi gợi mở, Tự kiểm tra.
+6. Đăng kí mô phỏng trong `src/app/models/registry.ts`.
+7. Chạy `npm run lint` và `npm run build`. Cả hai phải không báo lỗi.
+8. Trước khi coi là xong, kiểm tra từng mục:
    - Công thức, đơn vị và kí hiệu khớp với SGK.
    - Có nút đặt lại về giá trị mặc định.
    - Hiển thị đúng ở cả hai giao diện.
@@ -223,17 +237,18 @@ Set-ExecutionPolicy -Scope CurrentUser -ExecutionPolicy RemoteSigned
 
 ## Project structure and adding a simulation
 
-The project was created from Vite's `react-ts` template. The folders listed in the Vietnamese section above (`shell/`, `simulations/`, `themes/`, `catalog.ts`) are project conventions that are created as the code is written.
+The project was created from Vite's `react-ts` template and follows **MVVM**, split by layer: `src/app/` (application shell), `src/engine/` (shared simulation framework), `src/sims/<subject>/<grade>/<lesson>/` (one folder per simulation) and `src/styles/` (themes). Each layer has `models/`, `viewmodels/` and `views/`; dependencies go one way: View → ViewModel → Model. The Model holds formulas and state in plain TypeScript (no React, no DOM), the ViewModel holds UI state and contains no JSX, and the View only displays.
 
 To add a simulation:
 
-1. Create `src/simulations/<lesson-id>/` (lowercase, no diacritics, hyphen-separated).
+1. Create `src/sims/<subject>/<grade>/<lesson>/` (lowercase, no diacritics, hyphen-separated), for example `src/sims/vatly/lop10/nem-xien/`.
 2. Write `model.ts`: pure formulas and state, no drawing code. Note in comments which textbook page each formula comes from.
-3. Write `view.tsx`: draw the state with Canvas, SVG or 3Dmol.js. Take colors from the theme's CSS variables, never hard-code them.
-4. Write `meta.ts`: title, subject, grade, curriculum topic, adjustable parameters (name, unit, min, max, default) and 2 to 3 guiding questions for teachers.
-5. Register it in `src/catalog.ts`.
-6. Run `npm run lint` and `npm run build`; both must pass.
-7. Before calling it done, check that formulas and symbols match the textbook, a reset button exists, both themes render correctly, presentation mode is legible, and it opens offline.
+3. Write `view.ts` (or `view.tsx` for SVG): draw the state. Take colors from the theme's CSS variables, never hard-code them.
+4. Write `viewModel.ts`: declare the lesson with `defineSim` (id, title, subject, grade, adjustable parameters with name, unit, min, max, default, graphs and readouts).
+5. Write `content.md` with four sections: Theory, Guide, Guiding questions, Self-check.
+6. Register it in `src/app/models/registry.ts`.
+7. Run `npm run lint` and `npm run build`; both must pass.
+8. Before calling it done, check that formulas and symbols match the textbook, a reset button exists, both themes render correctly, presentation mode is legible, and it opens offline.
 
 ## For teachers trying the app
 
