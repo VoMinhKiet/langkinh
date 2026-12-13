@@ -1,0 +1,46 @@
+export type Mood = 'vui' | 'nghi' | 'ngac'
+
+/**
+ * Nhân vật "Lăng": một lăng kính biết nói. Chỉ để trang trí, nên ẩn với trình đọc màn hình.
+ * Màu lấy từ biến CSS nên đổi theo giao diện. Mắt chớp và tia sáng nhấp nháy bằng CSS (xem fx.css).
+ */
+export function Mascot({ mood = 'vui', size = 96 }: { mood?: Mood; size?: number }) {
+  const mouth =
+    mood === 'ngac'
+      ? 'M44 68 a6 7 0 1 0 12 0 a6 7 0 1 0 -12 0'
+      : mood === 'nghi'
+        ? 'M42 70 q8 -2 16 0'
+        : 'M40 66 q10 12 20 0'
+  return (
+    <svg
+      className="mascot"
+      style={{ width: `${size / 16}rem`, height: `${size / 16}rem` }}
+      viewBox="0 0 100 100"
+      aria-hidden="true"
+      focusable="false"
+    >
+      {/* Tia sáng phát ra */}
+      <path className="mascot-tia" style={{ '--d': '0s' } as React.CSSProperties} d="M78 40 L98 30" stroke="var(--c-red)" strokeWidth="5" strokeLinecap="round" />
+      <path className="mascot-tia" style={{ '--d': '0.4s' } as React.CSSProperties} d="M80 50 L99 50" stroke="var(--c-yellow)" strokeWidth="5" strokeLinecap="round" />
+      <path className="mascot-tia" style={{ '--d': '0.8s' } as React.CSSProperties} d="M78 60 L98 71" stroke="var(--c-blue)" strokeWidth="5" strokeLinecap="round" />
+      {/* Thân lăng kính */}
+      <path
+        d="M50 8 L84 84 L16 84 Z"
+        fill="var(--sky)"
+        stroke="var(--ink)"
+        strokeWidth="4"
+        strokeLinejoin="round"
+      />
+      <path d="M50 8 L58 84 L16 84 Z" fill="var(--surface)" opacity="0.55" />
+      {/* Mắt (chớp) */}
+      <g className="mascot-mat">
+        <circle cx="40" cy="52" r="6" fill="var(--surface)" stroke="var(--ink)" strokeWidth="2" />
+        <circle cx="60" cy="52" r="6" fill="var(--surface)" stroke="var(--ink)" strokeWidth="2" />
+        <circle cx={mood === 'nghi' ? 42 : 40} cy={mood === 'nghi' ? 50 : 52} r="2.6" fill="var(--ink)" />
+        <circle cx={mood === 'nghi' ? 62 : 60} cy={mood === 'nghi' ? 50 : 52} r="2.6" fill="var(--ink)" />
+      </g>
+      {/* Miệng */}
+      <path d={mouth} fill={mood === 'ngac' ? 'var(--ink)' : 'none'} stroke="var(--ink)" strokeWidth="3" strokeLinecap="round" />
+    </svg>
+  )
+}

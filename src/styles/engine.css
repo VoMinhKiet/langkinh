@@ -135,3 +135,57 @@
 .markdown code { font-family: ui-monospace, Consolas, monospace; }
 .markdown table { border-collapse: collapse; }
 .markdown th, .markdown td { padding: 0.25rem 0.6rem; border: 1px solid var(--border); }
+
+/* Thanh trượt: nút kéo to, viền đậm, phóng nhẹ khi rê chuột (dễ bấm trên điện thoại). */
+.tham-so-nhap input[type='range'] {
+  height: 1.6rem;
+  background: transparent;
+  appearance: none;
+  -webkit-appearance: none;
+  cursor: pointer;
+}
+
+.tham-so-nhap input[type='range']::-webkit-slider-runnable-track {
+  height: 0.6rem;
+  background: var(--grid);
+  border: var(--border-w) solid var(--border);
+  border-radius: 999px;
+}
+
+.tham-so-nhap input[type='range']::-moz-range-track {
+  height: 0.6rem;
+  background: var(--grid);
+  border: var(--border-w) solid var(--border);
+  border-radius: 999px;
+}
+
+.tham-so-nhap input[type='range']::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 1.4rem;
+  height: 1.4rem;
+  margin-top: calc(-0.7rem + 0.15rem);
+  background: var(--accent);
+  border: var(--border-w) solid var(--border);
+  border-radius: 50%;
+  box-shadow: var(--shadow);
+}
+
+.tham-so-nhap input[type='range']::-moz-range-thumb {
+  width: 1.4rem;
+  height: 1.4rem;
+  background: var(--accent);
+  border: var(--border-w) solid var(--border);
+  border-radius: 50%;
+  box-shadow: var(--shadow);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root:not(.no-fx) .tham-so-nhap input[type='range']::-webkit-slider-thumb {
+    transition: transform 0.15s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  :root:not(.no-fx) .tham-so-nhap input[type='range']:hover::-webkit-slider-thumb,
+  :root:not(.no-fx) .tham-so-nhap input[type='range']:active::-webkit-slider-thumb {
+    transform: scale(1.2);
+  }
+}

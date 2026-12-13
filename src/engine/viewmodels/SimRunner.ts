@@ -33,13 +33,14 @@ export class SimRunner {
   private acc = 0
   private stepCount = 0
 
-  constructor(def: AnySimDefinition) {
+  /** autoStart = false: bài mở ra ở trạng thái dừng, chờ bấm Chạy. Mặc định tự chạy. */
+  constructor(def: AnySimDefinition, options: { autoStart?: boolean } = {}) {
     this.def = def
     this.fixedDt = def.fixedDt ?? 1 / 120
     this.sampleEvery = Math.max(1, Math.round(GRAPH_SAMPLE_DT / this.fixedDt))
     const params: Params = {}
     for (const p of def.params) params[p.key] = p.default
-    this.ui = { running: def.mode === 'time', speed: 1, params }
+    this.ui = { running: def.mode === 'time' && (options.autoStart ?? true), speed: 1, params }
     this.histories = (def.graphs ?? []).map((g) => new GraphHistory(g.series.length))
     this.state = def.init(params)
     this.recordSample()

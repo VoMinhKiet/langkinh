@@ -1,0 +1,45 @@
+import { useCallback, useEffect, useRef, useState, type FocusEvent, type RefObject } from 'react'
+
+/**
+ * Trạng thái của bảng Cài đặt thả xuống: mở/đóng, đóng khi bấm ra ngoài, nhấn Esc (trả focus về nút),
+ * hoặc khi focus bàn phím rời khỏi cả nút lẫn bảng.
+ */
+export function useSettingsMenu(): {
+  open: boolean
+  toggle: () => void
+  wrapRef: RefObject<HTMLDivElement | null>
+  triggerRef: RefObject<HTMLButtonElement | null>
+  onBlur: (e: FocusEvent<HTMLElement>) => void
+} {
+  const [open, setOpen] = useState(false)
+  const wrapRef = useRef<HTMLDivElement | null>(null)
+  const triggerRef = useRef<HTMLButtonElement | null>(null)
+
+  const toggle = useCallback(() => setOpen((o) => !o), [])
+
+  useEffect(() => {
+    if (!open) return
+    const onPointerDown = (e: PointerEvent) => {
+      if (e.target instanceof Node && !wrapRef.current?.contains(e.target)) setOpen(false)
+    }
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setOpen(false)
+        triggerRef.current?.focus()
+      }
+    }
+    document.addEventListener('pointerdown', onPointerDown)
+    document.addEventListener('keydown', onKeyDown)
+    return () => {
+      document.removeEventListener('pointerdown', onPointerDown)
+      document.removeEventListener('keydown', onKeyDown)
+    }
+  }, [open])
+
+  const onBlur = useCallback((e: FocusEvent<HTMLElement>) => {
+    const next = e.relatedTarget
+    if (next instanceof Node && !e.currentTarget.contains(next)) setOpen(false)
+  }, [])
+
+  return { open, toggle, wrapRef, triggerRef, onBlur }
+}

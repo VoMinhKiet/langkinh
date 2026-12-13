@@ -6,10 +6,11 @@ import { ParamPanel } from './ParamPanel.tsx'
 import { Readouts } from './Readouts.tsx'
 import { SimCanvas } from './SimCanvas.tsx'
 import { TimeGraph } from './TimeGraph.tsx'
+import { Tutor } from './Tutor.tsx'
 
 /** Trang chạy một bài: canvas + điều khiển + tham số + số hiển thị + đồ thị + nội dung. Dùng `key={def.id}`. */
-export function SimStage({ def }: { def: AnySimDefinition }) {
-  const runner = useSimRunner(def)
+export function SimStage({ def, autoStart = true }: { def: AnySimDefinition; autoStart?: boolean }) {
+  const runner = useSimRunner(def, autoStart)
 
   return (
     <div className="bai">
@@ -23,6 +24,7 @@ export function SimStage({ def }: { def: AnySimDefinition }) {
           </div>
         )}
         <aside className="o-bang">
+          <Tutor def={def} runner={runner} />
           <ParamPanel runner={runner} />
           <Readouts runner={runner} />
         </aside>

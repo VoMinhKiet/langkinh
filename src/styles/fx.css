@@ -1,0 +1,297 @@
+/*
+ * Hiệu ứng chuyển động. Quy ước:
+ * - Chỉ animate transform và opacity cho nhẹ (chạy được trên máy yếu).
+ * - Tắt hoàn toàn khi <html class="no-fx"> (nút "Hiệu ứng" ở Header) hoặc khi máy bật "giảm chuyển động".
+ * - Hiệu ứng nền, nhấp nháy ("ambient") tắt thêm khi bật chế độ máy chiếu.
+ * - Độ nảy lấy từ biến --lift, --tilt, --squish của từng giao diện (Cổ điển đặt bằng 0 nên đứng yên).
+ */
+
+/* Phần không cần animation. */
+.mascot-mat,
+.mascot-tia {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.gon-song {
+  position: absolute;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0.28;
+  transform: scale(0);
+  pointer-events: none;
+}
+
+/* Nền động và ngôi sao chỉ hiện khi hiệu ứng được bật (xem khối bên dưới). */
+.nen-dong,
+.nen-dong * {
+  display: none;
+}
+
+.lap-lanh {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.sao {
+  position: absolute;
+  fill: var(--c-yellow);
+  stroke: var(--ink);
+  stroke-width: 1.5;
+  left: var(--x);
+  top: var(--y);
+  width: var(--s, 0.9rem);
+  height: var(--s, 0.9rem);
+}
+
+html[data-theme='codien'] .lap-lanh,
+html[data-theme='codien'] .nen-dong {
+  display: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* ---------- Tương tác: nút, thẻ ---------- */
+  :root:not(.no-fx) .nut,
+  :root:not(.no-fx) .the-mon,
+  :root:not(.no-fx) .the-bai {
+    transition:
+      transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1),
+      box-shadow 0.2s,
+      border-color 0.2s,
+      background-color 0.2s;
+  }
+
+  @media (hover: hover) {
+    :root:not(.no-fx) .nut:hover:not(:disabled),
+    :root:not(.no-fx) .the-mon:hover:not(:disabled) {
+      transform: translateY(var(--lift)) rotate(var(--tilt));
+      box-shadow: var(--shadow-hover), var(--glow);
+    }
+
+    :root:not(.no-fx) .the-bai:hover {
+      transform: translateY(var(--lift)) rotate(calc(var(--tilt) / 3));
+      box-shadow: var(--shadow-hover), var(--glow);
+    }
+
+    :root:not(.no-fx) .the-mon:hover:not(:disabled) svg {
+      animation: nhun 0.55s ease-out;
+    }
+  }
+
+  :root:not(.no-fx) .nut:active:not(:disabled),
+  :root:not(.no-fx) .the-mon:active:not(:disabled),
+  :root:not(.no-fx) .the-bai:active {
+    transform: translateY(2px) scale(var(--squish));
+    box-shadow: none;
+    transition-duration: 0.08s;
+  }
+
+  :root:not(.no-fx) .gon-song {
+    animation: gon-song 0.55s ease-out forwards;
+  }
+
+  /* ---------- Xuất hiện ---------- */
+  :root:not(.no-fx) .hien-len {
+    animation: hien-len 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) backwards;
+    animation-delay: calc(var(--i, 0) * 70ms);
+  }
+
+  :root:not(.no-fx) .trang-vao {
+    animation: trang-vao 0.35s ease-out backwards;
+  }
+
+  :root:not(.no-fx) .tutor-nv {
+    animation: nhay 0.6s ease-out;
+  }
+
+  /* ---------- Nhân vật Lăng ---------- */
+  :root:not(.no-fx) .mascot-troi {
+    animation: troi-nhe 3.2s ease-in-out infinite;
+  }
+
+  :root:not(.no-fx) .mascot-troi:hover {
+    animation: nhay 0.6s ease-out;
+  }
+
+  /* ---------- Hiệu ứng nền (tắt khi chiếu) ---------- */
+  :root:not(.no-fx):not(.projector) .mascot-mat {
+    animation: chop-mat 4.5s ease-in-out infinite;
+  }
+
+  :root:not(.no-fx):not(.projector) .mascot-tia {
+    animation: nhap-nhay-tia 2.2s ease-in-out infinite;
+    animation-delay: var(--d, 0s);
+  }
+
+  :root:not(.no-fx):not(.projector) .header::after {
+    animation: dai-sang 7s linear infinite;
+  }
+
+  :root:not(.no-fx):not(.projector) .hero::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: -40%;
+    width: 30%;
+    background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.6), transparent);
+    transform: skewX(-15deg);
+    pointer-events: none;
+    animation: quet-sang 7s ease-in-out infinite;
+  }
+
+  :root:not(.no-fx):not(.projector) .sao {
+    animation: nhap-nhay 2.4s ease-in-out infinite;
+    animation-delay: var(--d, 0s);
+  }
+
+  :root:not(.no-fx):not(.projector)[data-theme='sinhdong'] .nen-dong {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  :root:not(.no-fx):not(.projector)[data-theme='sinhdong'] .nen-dong * {
+    display: block;
+  }
+
+  :root:not(.no-fx):not(.projector) .bong,
+  :root:not(.no-fx):not(.projector) .sao-nen {
+    position: absolute;
+    left: var(--x);
+    bottom: -12vh;
+    width: var(--s);
+    height: var(--s);
+    will-change: transform;
+    animation: troi-len var(--dur) linear infinite;
+    animation-delay: var(--delay);
+  }
+
+  :root:not(.no-fx):not(.projector) .bong {
+    border-radius: 50%;
+    border: 2px solid var(--bc);
+    background: radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.85), transparent 55%);
+    opacity: 0.55;
+  }
+
+  :root:not(.no-fx):not(.projector) .sao-nen {
+    fill: var(--bc);
+    opacity: 0.6;
+  }
+}
+
+/* Tắt tay: dập mọi animation và transition còn sót. */
+html.no-fx *,
+html.no-fx *::before,
+html.no-fx *::after {
+  animation: none !important;
+  transition: none !important;
+}
+
+@keyframes gon-song {
+  to {
+    transform: scale(1);
+    opacity: 0;
+  }
+}
+
+@keyframes hien-len {
+  from {
+    opacity: 0;
+    transform: translateY(1.2rem) scale(0.92);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes trang-vao {
+  from {
+    opacity: 0;
+    transform: translateY(0.6rem);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes nhun {
+  0%, 100% { transform: translateY(0) scale(1); }
+  35% { transform: translateY(-5px) scale(1.15, 0.9); }
+  65% { transform: translateY(0) scale(0.92, 1.1); }
+}
+
+@keyframes nhay {
+  0% { transform: translateY(0) rotate(0); }
+  25% { transform: translateY(-10px) rotate(-10deg); }
+  55% { transform: translateY(0) rotate(7deg); }
+  75% { transform: translateY(-3px) rotate(-3deg); }
+  100% { transform: translateY(0) rotate(0); }
+}
+
+@keyframes troi-nhe {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+
+@keyframes chop-mat {
+  0%, 92%, 100% { transform: scaleY(1); }
+  95% { transform: scaleY(0.1); }
+}
+
+@keyframes nhap-nhay-tia {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.45; transform: scale(0.85); }
+}
+
+@keyframes nhap-nhay {
+  0%, 100% { opacity: 0.25; transform: scale(0.4) rotate(0); }
+  50% { opacity: 1; transform: scale(1) rotate(25deg); }
+}
+
+@keyframes dai-sang {
+  to { background-position: 200% 0; }
+}
+
+@keyframes quet-sang {
+  0%, 60% { transform: skewX(-15deg) translateX(0); }
+  100% { transform: skewX(-15deg) translateX(1400%); }
+}
+
+@keyframes troi-len {
+  from { transform: translate3d(0, 0, 0) rotate(0); }
+  50% { transform: translate3d(1.5rem, -60vh, 0) rotate(40deg); }
+  to { transform: translate3d(-1rem, -125vh, 0) rotate(80deg); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root:not(.no-fx) .bang-cai-dat {
+    animation: bat-len 0.25s cubic-bezier(0.34, 1.56, 0.64, 1) backwards;
+  }
+
+  :root:not(.no-fx) .icon-banh-rang {
+    transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  :root:not(.no-fx) .nut-icon:hover .icon-banh-rang,
+  :root:not(.no-fx) .nut-icon[aria-expanded='true'] .icon-banh-rang {
+    transform: rotate(90deg);
+  }
+}
+
+@keyframes bat-len {
+  from {
+    opacity: 0;
+    transform: translateY(-0.4rem) scale(0.9);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}

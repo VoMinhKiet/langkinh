@@ -1,30 +1,30 @@
 import { Link } from 'react-router'
 import { useProjectorMode } from '../../viewmodels/useProjectorMode.ts'
-import { useTheme } from '../../viewmodels/useTheme.ts'
-import { ThemeToggle } from './ThemeToggle.tsx'
+import { LapLanh } from './LapLanh.tsx'
+import { SettingsMenu } from './SettingsMenu.tsx'
+
+const SAO_LOGO = [
+  { x: '-0.45rem', y: '-0.3rem', s: '0.8rem', d: '0s' },
+  { x: '1.9rem', y: '1.4rem', s: '0.6rem', d: '1.1s' },
+]
 
 export function Header() {
-  const { theme, setTheme } = useTheme()
   const { projector, toggleProjector } = useProjectorMode()
 
   return (
     <header className="header">
       <nav aria-label="Điều hướng chính">
         <Link to="/" className="ten-app" aria-label="Lăng Kính, về trang chủ">
-          <img src={`${import.meta.env.BASE_URL}favicon.svg`} alt="" width="32" height="32" />
+          <img className="logo-app" src={`${import.meta.env.BASE_URL}favicon.svg`} alt="" />
           Lăng Kính
+          <LapLanh sao={SAO_LOGO} />
         </Link>
       </nav>
-      <div className="cong-cu" role="group" aria-label="Tùy chọn hiển thị">
-        <ThemeToggle theme={theme} onChange={setTheme} />
-        <button
-          type="button"
-          className="nut"
-          aria-pressed={projector}
-          onClick={toggleProjector}
-        >
+      <div className="cong-cu">
+        <button type="button" className="nut" aria-pressed={projector} onClick={toggleProjector}>
           Chế độ máy chiếu
         </button>
+        <SettingsMenu />
       </div>
     </header>
   )

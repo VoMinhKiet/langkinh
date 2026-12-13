@@ -1,5 +1,6 @@
 @import './themes.css';
 @import './engine.css';
+@import './fx.css';
 
 *,
 *::before,
@@ -9,7 +10,7 @@
 
 html {
   /* Chế độ máy chiếu đổi font-size gốc; mọi kích thước dùng rem nên tự phóng theo. */
-  font-size: 100%;
+  font-size: var(--font-size-base, 100%);
 }
 
 html.projector {
@@ -21,12 +22,14 @@ body {
   font-family: var(--font);
   line-height: 1.5;
   color: var(--text);
-  background: var(--bg);
+  background: var(--bg-image), var(--bg);
+  background-attachment: fixed;
 }
 
 h1,
 h2,
 h3 {
+  font-weight: var(--font-weight-h);
   color: var(--text-h);
   line-height: 1.25;
 }
@@ -57,11 +60,25 @@ a {
   justify-content: space-between;
   gap: 0.75rem;
   padding: 0.75rem 1rem;
+  position: relative;
   background: var(--surface);
   border-bottom: var(--border-w) solid var(--border);
 }
 
+/* Dải cầu vồng như tia sáng qua lăng kính, nằm đè lên viền dưới của header. */
+.header::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(var(--border-w) * -1);
+  height: var(--border-w);
+  background: var(--rainbow);
+  background-size: 200% 100%;
+}
+
 .ten-app {
+  position: relative;
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
@@ -92,16 +109,32 @@ a {
 
 .nut {
   font: inherit;
-  padding: 0.4rem 0.8rem;
+  font-weight: 700;
+  min-height: 2.5rem;
+  padding: 0.4rem 0.9rem;
   color: var(--text-h);
   background: var(--surface);
   border: var(--border-w) solid var(--border);
   border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  position: relative;
+  overflow: hidden;
   cursor: pointer;
 }
 
 .nut:hover {
   border-color: var(--accent);
+}
+
+.nut:active {
+  transform: translateY(2px);
+  box-shadow: none;
+}
+
+.nut-nho {
+  min-height: 2rem;
+  padding: 0.2rem 0.7rem;
+  font-size: 0.9rem;
 }
 
 .nut[aria-pressed='true'] {
@@ -140,6 +173,8 @@ a {
   border: var(--border-w) solid var(--border);
   border-radius: var(--radius);
   box-shadow: var(--shadow);
+  position: relative;
+  overflow: hidden;
 }
 
 .the-bai:hover {
@@ -165,4 +200,147 @@ html.projector .chi-tiet-phu {
 
 html.projector .nut {
   padding: 0.5rem 1rem;
+}
+
+/* Nút chỉ có biểu tượng không được đệm hai bên, nếu không biểu tượng bị ép nhỏ lại. */
+html.projector .nut-icon {
+  padding: 0;
+}
+
+/* Trang chủ trực quan */
+.hero {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1rem 1.25rem;
+  background: var(--hero-bg);
+  border: var(--border-w) solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+.hero h1 { margin: 0 0 0.25rem; font-size: 1.6rem; }
+.hero p { margin: 0; }
+
+.the-mon-hang {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(7.5rem, 1fr));
+  gap: 0.75rem;
+  margin-top: 1.25rem;
+}
+
+.the-mon {
+  --mau-mon: var(--accent);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.15rem;
+  padding: 0.75rem 0.5rem;
+  font: inherit;
+  color: var(--mau-mon);
+  background: var(--surface);
+  border: var(--border-w) solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  position: relative;
+  overflow: hidden;
+  cursor: pointer;
+}
+
+.the-mon strong { color: var(--text-h); }
+.the-mon[aria-pressed='true'] { background: var(--mau-mon); color: var(--on-accent); }
+.the-mon[aria-pressed='true'] strong,
+.the-mon[aria-pressed='true'] .chi-tiet-phu { color: var(--on-accent); }
+.the-mon:disabled { cursor: default; opacity: 0.6; box-shadow: none; }
+
+.tieu-de-mon { display: flex; align-items: center; gap: 0.5rem; color: var(--mau-mon); }
+.khoi .the-bai { border-top: 0.5rem solid var(--mau-mon); }
+
+.nhan-lop {
+  align-self: flex-start;
+  padding: 0 0.6rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--on-accent);
+  background: var(--mau-mon);
+  border-radius: 999px;
+}
+
+.the-bai-chay { margin-top: auto; padding-top: 0.5rem; font-weight: 700; color: var(--accent); }
+
+/* Nhân vật Lăng + gợi ý */
+.mascot { flex: none; }
+
+.tutor {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 0.25rem 0.75rem;
+  padding: 0.5rem 0.75rem;
+  background: var(--surface);
+  border: var(--border-w) solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+.tutor-noi { margin: 0; font-weight: 600; color: var(--text-h); }
+.tutor .nut { grid-column: 2; justify-self: start; }
+.tutor-nv { display: inline-flex; }
+
+/* Máy chiếu: bỏ nhân vật để dành chỗ cho hình và chữ. */
+html.projector .tutor,
+html.projector .hero .mascot,
+html.projector .lap-lanh { display: none; }
+
+/* Cài đặt: nút bánh răng ở Header + bảng thả xuống */
+.cai-dat { position: relative; }
+
+.nut-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.5rem;
+  padding: 0;
+}
+
+.bang-cai-dat {
+  position: absolute;
+  top: calc(100% + 0.6rem);
+  right: 0;
+  z-index: 30;
+  width: 20rem;
+  max-width: calc(100vw - 2rem);
+  padding: 0.9rem 1rem;
+  color: var(--text);
+  background: var(--surface);
+  border: var(--border-w) solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  transform-origin: top right;
+}
+
+.bang-cai-dat-tieu-de { margin: 0 0 0.6rem; font-size: 1.1rem; }
+
+.dong-cai-dat {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.6rem 0;
+  font-weight: 700;
+  color: var(--text-h);
+  border-top: 1px dashed var(--border);
+}
+
+/* Kích thước icon theo rem để phóng đúng tỉ lệ khi bật chế độ máy chiếu. */
+.logo-app { width: 2rem; height: 2rem; }
+.icon-banh-rang { width: 1.4rem; height: 1.4rem; }
+
+.ghi-chu-cai-dat {
+  display: block;
+  font-weight: 400;
+  color: var(--text-muted);
 }

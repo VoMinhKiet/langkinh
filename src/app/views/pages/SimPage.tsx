@@ -1,11 +1,13 @@
 import { Link, useParams } from 'react-router'
 import { SimStage } from '../../../engine/views/SimStage.tsx'
+import { useAutoPlay } from '../../viewmodels/useAutoPlay.ts'
 import { useSim } from '../../viewmodels/useSim.ts'
 import { NotFoundPage } from './NotFoundPage.tsx'
 
 export function SimPage() {
   const { id } = useParams()
   const sim = useSim(id)
+  const { autoPlay } = useAutoPlay()
 
   if (sim.status === 'khong-co') return <NotFoundPage />
 
@@ -24,7 +26,7 @@ export function SimPage() {
           </button>
         </div>
       )}
-      {sim.status === 'san-sang' && <SimStage key={sim.def.id} def={sim.def} />}
+      {sim.status === 'san-sang' && <SimStage key={sim.def.id} def={sim.def} autoStart={autoPlay} />}
     </>
   )
 }
