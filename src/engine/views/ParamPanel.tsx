@@ -1,8 +1,12 @@
-import { useState } from 'react'
+import { useState, type KeyboardEvent } from 'react'
+import { decimalsOf, formatDecimal, parseDecimal } from '../models/decimal.ts'
 import { useRunnerUi } from '../viewmodels/useRunnerUi.ts'
 import type { SimRunner } from '../viewmodels/SimRunner.ts'
 
-/** Tự sinh thanh trượt + ô nhập số từ `def.params`. */
+/**
+ * Tự sinh thanh trượt + ô nhập số từ `def.params`.
+ * Ô nhập là ô chữ (không phải type=number) để hiện và nhận dấu phẩy như SGK ("9,8"), nhận cả dấu chấm.
+ */
 export function ParamPanel({ runner }: { runner: SimRunner }) {
   const ui = useRunnerUi(runner)
   // Chữ người dùng đang gõ trong ô số, để gõ dở dang (vd "-" hoặc rỗng) không bị ghi đè.
@@ -17,6 +21,15 @@ export function ParamPanel({ runner }: { runner: SimRunner }) {
         const id = `tham-so-${pd.key}`
         const value = ui.params[pd.key]
         const name = pd.unit ? `${pd.label} (${pd.unit})` : pd.label
+        const digits = decimalsOf(pd.step)
+        // Mũi tên lên/xuống đổi một bước như ô số thông thường.
+        const onKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
+          if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return
+          e.preventDefault()
+          const next = Math.min(pd.max, Math.max(pd.min, Number((value + (e.key === 'ArrowUp' ? pd.step : -pd.step)).toFixed(digits))))
+          setDrafts((d) => ({ ...d, [pd.key]: formatDecimal(next, digits) }))
+          runner.setParam(pd.key, next)
+        }
         return (
           <div className="tham-so" key={pd.key}>
             <label htmlFor={id}>{name}</label>
@@ -31,16 +44,16 @@ export function ParamPanel({ runner }: { runner: SimRunner }) {
                 onChange={(e) => runner.setParam(pd.key, e.target.valueAsNumber)}
               />
               <input
-                type="number"
+                type="text"
+                inputMode={pd.min >= 0 ? 'decimal' : 'text'}
+                autoComplete="off"
                 aria-label={`${name}, nhập số`}
-                min={pd.min}
-                max={pd.max}
-                step={pd.step}
-                value={drafts[pd.key] ?? String(value)}
+                value={drafts[pd.key] ?? formatDecimal(value, digits)}
+                onKeyDown={onKeyDown}
                 onChange={(e) => {
                   const text = e.target.value
                   setDrafts((d) => ({ ...d, [pd.key]: text }))
-                  const n = parseFloat(text)
+                  const n = parseDecimal(text)
                   if (Number.isFinite(n) && n >= pd.min && n <= pd.max) runner.setParam(pd.key, n)
                 }}
                 onBlur={() =>

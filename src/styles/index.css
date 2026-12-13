@@ -265,7 +265,19 @@ html.projector .nut-icon {
 .the-mon[aria-pressed='true'] { background: var(--mau-mon); color: var(--on-accent); }
 .the-mon[aria-pressed='true'] strong,
 .the-mon[aria-pressed='true'] .chi-tiet-phu { color: var(--on-accent); }
-.the-mon:disabled { cursor: default; opacity: 0.6; box-shadow: none; }
+/* Môn chưa có bài: vẫn đọc rõ chữ, chỉ viền nét đứt và biểu tượng nhạt; nhãn "Sắp có" luôn hiện kể cả khi chiếu. */
+.the-mon:disabled { cursor: default; box-shadow: none; border-style: dashed; }
+.the-mon:disabled svg { opacity: 0.55; }
+.the-mon:disabled .chi-tiet-phu,
+html.projector .the-mon:disabled .chi-tiet-phu {
+  display: inline-block;
+  padding: 0 0.6rem;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+}
 
 .tieu-de-mon { display: flex; align-items: center; gap: 0.5rem; color: var(--mau-mon); }
 .khoi .the-bai { border-top: var(--card-top, 0.5rem) solid var(--mau-mon); }

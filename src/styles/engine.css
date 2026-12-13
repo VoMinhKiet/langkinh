@@ -105,7 +105,7 @@
   accent-color: var(--accent);
 }
 
-.tham-so-nhap input[type='number'] {
+.tham-so-nhap input[type='text'] {
   width: 5.5rem;
   font: inherit;
   padding: 0.25rem 0.4rem;
