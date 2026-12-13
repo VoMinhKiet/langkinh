@@ -1,17 +1,31 @@
 import { useEffect, useRef, type RefObject } from 'react'
 import type { Palette, View } from '../models/types.ts'
+import { readThemeColor } from './readThemeColor.ts'
 import type { SimRunner } from './SimRunner.ts'
 
-function readPalette(p: Palette): void {
-  const cs = getComputedStyle(document.documentElement)
-  const get = (name: string) => cs.getPropertyValue(name).trim()
-  p.text = get('--text')
-  p.muted = get('--text-muted')
-  p.accent = get('--accent')
-  p.surface = get('--surface')
-  p.border = get('--border')
-  p.font = get('--font')
-  p.fontPx = parseFloat(cs.fontSize) || 16
+/** Đọc màu từ chính canvas (kế thừa từ <html>, canvas có thể khai báo lại biến riêng); cỡ chữ gốc đọc từ <html>. */
+function readPalette(p: Palette, el: Element): void {
+  p.text = readThemeColor('text', el)
+  p.muted = readThemeColor('text-muted', el)
+  p.accent = readThemeColor('accent', el)
+  p.surface = readThemeColor('surface', el)
+  p.border = readThemeColor('border', el)
+  p.ink = readThemeColor('ink', el)
+  p.blue = readThemeColor('c-blue', el)
+  p.red = readThemeColor('c-red', el)
+  p.green = readThemeColor('c-green', el)
+  p.yellow = readThemeColor('c-yellow', el)
+  p.sky = readThemeColor('sky', el)
+  p.ground = readThemeColor('ground', el)
+  p.grid = readThemeColor('grid', el)
+  p.vectorV = readThemeColor('vector-v', el)
+  p.vectorA = readThemeColor('vector-a', el)
+  p.vectorF = readThemeColor('vector-f', el)
+  p.particle1 = readThemeColor('particle-1', el)
+  p.particle2 = readThemeColor('particle-2', el)
+  p.particle3 = readThemeColor('particle-3', el)
+  p.font = readThemeColor('font', el)
+  p.fontPx = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16
 }
 
 /**
@@ -34,9 +48,9 @@ export function useCanvasRenderer(
     const ctx = canvas?.getContext('2d')
     if (!canvas || !ctx) return
 
-    const palette: Palette = { text: '', muted: '', accent: '', surface: '', border: '', font: '', fontPx: 16 }
+    const palette: Palette = { text: '', muted: '', accent: '', surface: '', border: '', ink: '', blue: '', red: '', green: '', yellow: '', sky: '', ground: '', grid: '', vectorV: '', vectorA: '', vectorF: '', particle1: '', particle2: '', particle3: '', font: '', fontPx: 16 }
     const view: View = { width: 0, height: 0, dpr: 1, palette }
-    readPalette(palette)
+    readPalette(palette, canvas)
 
     const paint = () => {
       if (view.width === 0 || view.height === 0) return
@@ -60,7 +74,7 @@ export function useCanvasRenderer(
 
     // Đổi theme / chế độ máy chiếu: thay đổi thuộc tính của <html>.
     const themeObserver = new MutationObserver(() => {
-      readPalette(palette)
+      readPalette(palette, canvas)
       paint()
     })
     themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'class'] })

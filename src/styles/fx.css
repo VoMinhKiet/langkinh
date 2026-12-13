@@ -295,3 +295,15 @@ html.no-fx *::after {
     transform: none;
   }
 }
+
+/* Giao diện Cổ điển đứng yên: không chuyển động, không gợn sóng. */
+html[data-theme='codien'] *,
+html[data-theme='codien'] *::before,
+html[data-theme='codien'] *::after {
+  animation: none !important;
+  transition: none !important;
+}
+
+html[data-theme='codien'] .gon-song {
+  display: none;
+}

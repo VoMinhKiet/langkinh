@@ -39,6 +39,11 @@ export function Mascot({ mood = 'vui', size = 96 }: { mood?: Mood; size?: number
         <circle cx={mood === 'nghi' ? 42 : 40} cy={mood === 'nghi' ? 50 : 52} r="2.6" fill="var(--ink)" />
         <circle cx={mood === 'nghi' ? 62 : 60} cy={mood === 'nghi' ? 50 : 52} r="2.6" fill="var(--ink)" />
       </g>
+      {/* Tay cầm viên phấn: chỉ hiện ở giao diện Cổ điển (xem codien.css) */}
+      <g className="mascot-phan">
+        <path d="M20 74 Q10 70 6 58" fill="none" stroke="var(--ink)" strokeWidth="4" strokeLinecap="round" />
+        <rect x="-1" y="44" width="7" height="17" rx="2" transform="rotate(-16 2 52)" fill="var(--c-yellow)" stroke="var(--ink)" strokeWidth="2" />
+      </g>
       {/* Miệng */}
       <path d={mouth} fill={mood === 'ngac' ? 'var(--ink)' : 'none'} stroke="var(--ink)" strokeWidth="3" strokeLinecap="round" />
     </svg>

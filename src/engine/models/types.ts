@@ -23,6 +23,23 @@ export interface Palette {
   accent: string
   surface: string
   border: string
+  /** Màu nét viền / bóng đổ của giao diện. */
+  ink: string
+  blue: string
+  red: string
+  green: string
+  yellow: string
+  /** Màu nền bầu trời và mặt đất cho cảnh minh họa. */
+  sky: string
+  ground: string
+  /** Màu lưới, vectơ (vận tốc, gia tốc, lực) và hạt theo giao diện. */
+  grid: string
+  vectorV: string
+  vectorA: string
+  vectorF: string
+  particle1: string
+  particle2: string
+  particle3: string
   font: string
   /** Cỡ chữ gốc (px) hiện tại; tăng 1.5 lần khi bật chế độ máy chiếu. */
   fontPx: number

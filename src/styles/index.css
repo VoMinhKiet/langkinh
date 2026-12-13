@@ -1,6 +1,7 @@
 @import './themes.css';
 @import './engine.css';
 @import './fx.css';
+@import './codien.css';
 
 *,
 *::before,
@@ -23,12 +24,20 @@ body {
   line-height: 1.5;
   color: var(--text);
   background: var(--bg-image), var(--bg);
-  background-attachment: fixed;
+  background-attachment: var(--bg-attach, fixed);
+  background-size: var(--bg-size, auto);
+}
+
+h2 {
+  /* Giao diện Cổ điển gạch chân tiêu đề mục bằng nét phấn (--h2-underline); Sinh động không gạch. */
+  padding-bottom: 0.45rem;
+  background: var(--h2-underline, none) left bottom / 24px 6px repeat-x;
 }
 
 h1,
 h2,
 h3 {
+  font-family: var(--font-h, var(--font));
   font-weight: var(--font-weight-h);
   color: var(--text-h);
   line-height: 1.25;
@@ -61,8 +70,8 @@ a {
   gap: 0.75rem;
   padding: 0.75rem 1rem;
   position: relative;
-  background: var(--surface);
-  border-bottom: var(--border-w) solid var(--border);
+  background: var(--header-bg, var(--surface));
+  border-bottom: var(--border-w) solid var(--header-line, var(--border));
 }
 
 /* Dải cầu vồng như tia sáng qua lăng kính, nằm đè lên viền dưới của header. */
@@ -82,6 +91,7 @@ a {
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
+  font-family: var(--font-h, var(--font));
   font-size: 1.4rem;
   font-weight: 700;
   color: var(--text-h);
@@ -109,6 +119,7 @@ a {
 
 .nut {
   font: inherit;
+  font-family: var(--font-h, var(--font));
   font-weight: 700;
   min-height: 2.5rem;
   padding: 0.4rem 0.9rem;
@@ -123,6 +134,7 @@ a {
 }
 
 .nut:hover {
+  background: var(--hover-bg, var(--surface));
   border-color: var(--accent);
 }
 
@@ -256,7 +268,7 @@ html.projector .nut-icon {
 .the-mon:disabled { cursor: default; opacity: 0.6; box-shadow: none; }
 
 .tieu-de-mon { display: flex; align-items: center; gap: 0.5rem; color: var(--mau-mon); }
-.khoi .the-bai { border-top: 0.5rem solid var(--mau-mon); }
+.khoi .the-bai { border-top: var(--card-top, 0.5rem) solid var(--mau-mon); }
 
 .nhan-lop {
   align-self: flex-start;
@@ -343,4 +355,34 @@ html.projector .lap-lanh { display: none; }
   display: block;
   font-weight: 400;
   color: var(--text-muted);
+}
+
+/* Hình có chú thích kiểu sách giáo khoa: "Hình 1. ...", chỉ hiện ở giao diện Cổ điển. */
+.bai { counter-reset: hinh; }
+.hinh { margin: 0; counter-increment: hinh; }
+.nhan-hinh { display: none; }
+
+html[data-theme='codien'] .nhan-hinh {
+  display: block;
+  margin-top: 0.35rem;
+  font-size: 0.95rem;
+  font-style: italic;
+  text-align: center;
+  color: var(--text-muted);
+}
+
+html[data-theme='codien'] .nhan-hinh::before {
+  content: 'Hình ' counter(hinh) '. ';
+  font-style: normal;
+  font-weight: 700;
+  color: var(--text-h);
+}
+
+/* Đánh số các mục trong nội dung bài: 1. Lý thuyết, 2. Hướng dẫn... */
+html[data-theme='codien'] .markdown { counter-reset: muc; }
+
+html[data-theme='codien'] .markdown h2::before {
+  counter-increment: muc;
+  content: counter(muc) '. ';
+  color: var(--accent);
 }

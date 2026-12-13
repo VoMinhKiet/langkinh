@@ -4,7 +4,7 @@ import type { GraphDef, View } from '../models/types.ts'
 
 // Nhiều đường thì phân biệt bằng kiểu nét (không chỉ bằng màu) và chú thích.
 const DASHES: number[][] = [[], [8, 4], [2, 3], [10, 3, 2, 3]]
-const COLORS = ['accent', 'text', 'muted', 'accent'] as const
+const COLORS = ['accent', 'red', 'blue', 'green'] as const
 
 const withUnit = (label: string, unit?: string) => (unit ? `${label} (${unit})` : label)
 
@@ -52,7 +52,7 @@ export function drawGraph<S>(
 
   // Lưới + nhãn trục.
   ctx.fillStyle = c.muted
-  ctx.strokeStyle = c.border
+  ctx.strokeStyle = c.grid
   ctx.textAlign = 'center'
   ctx.textBaseline = 'top'
   for (const t of tx.ticks) {

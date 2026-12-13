@@ -2,6 +2,7 @@
 :root,
 :root[data-theme='sinhdong'] {
   --font: 'Trebuchet MS', 'Segoe UI', system-ui, Roboto, sans-serif;
+  --font-h: var(--font);
   --font-weight-h: 800;
   --bg: #eaf6ff;
   --surface: #ffffff;
@@ -60,45 +61,63 @@
   --tilt: -1.5deg;
   --squish: 0.92;
   --shadow-hover: 0 0.4rem 0 var(--ink);
+
+  /* Biến dùng chung, giá trị riêng từng giao diện. */
+  --hover-bg: var(--surface);
+  --bg-size: auto;
+  --bg-attach: fixed;
+  --h2-underline: none;
+  --card-top: 0.5rem;
+  --header-bg: var(--surface);
+  --header-line: var(--border);
 }
 
-/* Giao diện "Cổ điển": gọn, nét mảnh như hình trong sách giáo khoa. */
+/*
+ * Giao diện "Cổ điển": bảng xanh lá đậm, phấn trắng như bảng lớp học ở Việt Nam.
+ * Nền bảng xanh lá thẫm, chữ phấn trắng ngà, nhấn bằng phấn vàng; header là khung gỗ nâu.
+ * Đứng yên, không hiệu ứng. Tiêu đề và nút viết tay (Ink Free, Segoe Print, hỗ trợ đủ tiếng Việt);
+ * chữ nội dung dùng phông không chân cho dễ đọc khi chiếu.
+ */
 :root[data-theme='codien'] {
-  --font: Georgia, 'Times New Roman', serif;
+  color-scheme: dark;
+  --font: 'Segoe UI', system-ui, Roboto, 'Helvetica Neue', sans-serif;
+  --font-h: 'Ink Free', 'Segoe Print', 'Bradley Hand', 'Comic Sans MS', cursive;
   --font-weight-h: 700;
-  --bg: #f4f4f2;
-  --surface: #ffffff;
-  --text: #222222;
-  --text-h: #000000;
-  --text-muted: #555555;
-  --ink: #222222;
-  --border: #888888;
-  --border-w: 1px;
-  --accent: #1a3d7c;
-  --on-accent: #ffffff;
-  --radius: 0.125rem;
+  --bg: #1d3a2f;
+  --surface: #244538;
+  --text: #f1eedf;
+  --text-h: #fffdf0;
+  --text-muted: #b9cdbf;
+  --ink: #f1eedf; /* nét vẽ trong canvas: màu phấn */
+  --border: #c9d6c6;
+  --border-w: 2px;
+  --accent: #ffd966; /* phấn vàng */
+  --on-accent: #1b3329;
+  /* Bo góc lệch nhau chút ít cho giống nét vẽ phấn bằng tay. */
+  --radius: 0.5rem 0.8rem 0.55rem 0.85rem / 0.8rem 0.55rem 0.85rem 0.5rem;
   --shadow: none;
 
-  --c-blue: #1a3d7c;
-  --c-red: #8c1c13;
-  --c-green: #2d5a27;
-  --c-yellow: #8a6d00;
-  --c-purple: #4a3c7a;
-  --sky: #ffffff;
-  --ground: #e2e2de;
+  /* Màu phấn: sáng, đủ tương phản trên nền bảng. */
+  --c-blue: #8ec9ff;
+  --c-red: #ff9a8a;
+  --c-green: #9fe0c0;
+  --c-yellow: #ffd966;
+  --c-purple: #cbb5ff;
+  --sky: #2d5646;
+  --ground: #16291f;
 
-  --mon-vatly: #1a3d7c;
-  --mon-hoahoc: #2d5a27;
-  --mon-sinhhoc: #7a4a12;
-  --mon-toan: #4a3c7a;
-  --mon-tin: #7a2a4a;
+  --mon-vatly: #8ec9ff;
+  --mon-hoahoc: #9fe0c0;
+  --mon-sinhhoc: #ffb77a;
+  --mon-toan: #cbb5ff;
+  --mon-tin: #ff9fc0;
 
-  --hero-bg: #ffffff;
+  --hero-bg: #2a5042;
 
   --fg: var(--text);
   --muted: var(--text-muted);
   --line: var(--border);
-  --grid: #d0d0d0;
+  --grid: #4d7a66;
   --vector-v: var(--c-blue);
   --vector-a: var(--c-red);
   --vector-f: var(--c-green);
@@ -108,12 +127,79 @@
   --font-body: var(--font);
   --font-size-base: 100%;
 
-  --rainbow: linear-gradient(var(--border), var(--border));
-  --bg-image: none;
+  /* Khung gỗ nâu ở header; dải dưới header là thanh gỗ. */
+  --header-bg: #3a2a1b;
+  --header-line: #8a5a2b;
+  --rainbow: linear-gradient(#b27a3d, #8a5a2b);
+
+  /* Mặt bảng: vệt lau phấn chéo, vài vết phấn mờ, bụi phấn li ti, tối dần ra mép. */
+  --bg-image:
+    radial-gradient(ellipse at 50% 40%, transparent 55%, rgba(0, 0, 0, 0.28) 100%),
+    radial-gradient(rgba(255, 255, 255, 0.07) 1px, transparent 1.6px),
+    radial-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1.4px),
+    repeating-linear-gradient(-8deg, transparent 0 3.2rem, rgba(255, 255, 255, 0.035) 3.2rem 4.6rem, transparent 4.6rem 7rem),
+    radial-gradient(ellipse at 22% 18%, rgba(255, 255, 255, 0.11), transparent 50%),
+    radial-gradient(ellipse at 80% 78%, rgba(255, 255, 255, 0.09), transparent 46%);
+  --bg-size: auto, 43px 47px, 29px 31px, auto, auto, auto;
+  --bg-attach: fixed;
   --glow: none;
 
+  /* Nút đứng yên: không nhún, không nghiêng, không nảy. */
   --lift: 0px;
   --tilt: 0deg;
   --squish: 1;
   --shadow-hover: none;
+
+  --hover-bg: #31594a;
+  /* Gạch chân tiêu đề bằng nét phấn vàng lượn sóng nhẹ. */
+  --h2-underline: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='6' viewBox='0 0 24 6'%3E%3Cpath d='M0 3 Q6 0.2 12 3 T24 3' fill='none' stroke='%23ffd966' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E");
+
+  /* Nét phấn vẽ tay quanh tiêu đề trang: gạch chân đôi và ngôi sao nhỏ. */
+  --h1-underline: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 10' preserveAspectRatio='none'%3E%3Cpath d='M3 6 C60 2 120 9 200 5 S330 7 397 3' fill='none' stroke='%23ffd966' stroke-width='3' stroke-linecap='round'/%3E%3Cpath d='M30 9 C130 7 250 9.5 350 8' fill='none' stroke='%23ffd966' stroke-opacity='0.55' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E");
+  --h1-star: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2 L14.8 9 L22 9.5 L16.4 14.2 L18.2 21.5 L12 17.5 L5.8 21.5 L7.6 14.2 L2 9.5 L9.2 9 Z' fill='none' stroke='%23ffd966' stroke-width='1.8' stroke-linejoin='round' stroke-linecap='round'/%3E%3C/svg%3E");
+
+  /* Mẩu giấy ghim lên bảng (thẻ bài, tranh mô phỏng): giấy kem, chữ mực xanh tím, băng keo vàng nhạt. */
+  --paper: #fbf6e4;
+  --paper-edge: #d8cfae;
+  --paper-ink: #34315c;
+  --paper-muted: #5a5683;
+  --paper-accent: #8a4b00;
+  --tape: rgba(255, 232, 150, 0.82);
+
+  /* Khung gỗ quanh mặt bảng và máng phấn ở chân trang. */
+  --wood: #8a5a2b;
+  --wood-dark: #5e3b1a;
+  --wood-light: #b27a3d;
+  --card-top: 4px;
+}
+
+/*
+ * Cảnh mô phỏng trong giao diện Cổ điển: tranh màu sáng dán lên mặt bảng, nên nổi bật hơn nền xanh đậm.
+ * Canvas khai báo lại các biến màu cho riêng nó (code vẽ đọc màu từ chính canvas, xem useCanvasRenderer).
+ * Các biến alias phải khai báo lại vì chúng đã được tính xong ở <html>.
+ */
+:root[data-theme='codien'] .canvas-sim {
+  --surface: #f6fbff;
+  --border: #8d86a8;
+  --border-w: 1px;
+  --text: #34315c;
+  --text-h: #1f1b4d;
+  --text-muted: #4f4b7a;
+  --ink: #2b2566;
+  --c-blue: #2f8cff;
+  --c-red: #ff5a5f;
+  --c-green: #22b573;
+  --c-yellow: #ffc933;
+  --c-purple: #8a63ff;
+  --sky: #bfe6ff;
+  --ground: #7bd36b;
+  --grid: #c9d3f2;
+  --fg: var(--text);
+  --muted: var(--text-muted);
+  --vector-v: var(--c-blue);
+  --vector-a: var(--c-red);
+  --vector-f: var(--c-green);
+  --particle-1: var(--c-yellow);
+  --particle-2: var(--c-purple);
+  --particle-3: var(--c-green);
 }

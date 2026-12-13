@@ -16,7 +16,10 @@ export function SimStage({ def, autoStart = true }: { def: AnySimDefinition; aut
     <div className="bai">
       <div className="bai-luoi">
         <div className="o-canvas">
-          <SimCanvas runner={runner} />
+          <figure className="hinh">
+            <SimCanvas runner={runner} />
+            <figcaption className="nhan-hinh">{def.title}</figcaption>
+          </figure>
         </div>
         {def.mode === 'time' && (
           <div className="o-dieukhien">
@@ -31,7 +34,10 @@ export function SimStage({ def, autoStart = true }: { def: AnySimDefinition; aut
         {def.graphs && def.graphs.length > 0 && (
           <div className="o-dothi">
             {def.graphs.map((g, i) => (
-              <TimeGraph key={g.title} runner={runner} index={i} />
+              <figure key={g.title} className="hinh">
+                <TimeGraph runner={runner} index={i} />
+                <figcaption className="nhan-hinh">{g.title}</figcaption>
+              </figure>
             ))}
           </div>
         )}

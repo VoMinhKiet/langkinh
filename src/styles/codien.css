@@ -1,0 +1,232 @@
+/*
+ * Giao diện Cổ điển (bảng xanh, phấn trắng): phần trang trí và chi tiết riêng.
+ * Màu và biến lấy từ themes.css. Chỉ CSS tĩnh, không chuyển động (fx.css đã tắt animation/transition cho giao diện này).
+ */
+
+/* Khung gỗ quanh mặt bảng. */
+html[data-theme='codien'] body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  pointer-events: none;
+  border: 0.45rem solid var(--wood);
+  border-image: linear-gradient(135deg, var(--wood-light), var(--wood) 45%, var(--wood-dark)) 1;
+  box-shadow: inset 0 0 0 2px var(--wood-dark), inset 0 0 2rem rgba(0, 0, 0, 0.5);
+}
+
+/* Chữ phấn: tiêu đề và nhãn có quầng phấn mờ, nét hơi thô. Nội dung giữ nét rõ để đọc khi chiếu. */
+html[data-theme='codien'] h1,
+html[data-theme='codien'] h2,
+html[data-theme='codien'] h3,
+html[data-theme='codien'] .ten-app,
+html[data-theme='codien'] .nut {
+  text-shadow: 0 0 0.12rem rgba(255, 255, 255, 0.55), 0.04rem 0.05rem 0 rgba(255, 255, 255, 0.18);
+}
+
+/* Tiêu đề trang: gạch chân đôi bằng nét phấn vàng và ngôi sao nhỏ. */
+html[data-theme='codien'] h1 {
+  display: inline-block;
+  padding-bottom: 0.6rem;
+  background: var(--h1-underline, none) left bottom / 100% 0.5rem no-repeat;
+}
+
+html[data-theme='codien'] h1::after {
+  content: '';
+  display: inline-block;
+  width: 1.1em;
+  height: 1.1em;
+  margin-left: 0.4em;
+  vertical-align: -0.1em;
+  background: var(--h1-star, none) center / contain no-repeat;
+}
+
+/* Nút: viên phấn (bo tròn hai đầu); trong header là tấm gỗ. */
+html[data-theme='codien'] .nut {
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.07);
+}
+
+html[data-theme='codien'] .nut:hover {
+  background: var(--hover-bg);
+}
+
+html[data-theme='codien'] .nut[aria-pressed='true'] {
+  background: var(--accent);
+  text-shadow: none;
+}
+
+html[data-theme='codien'] .header .nut {
+  color: #fff3dc;
+  background: repeating-linear-gradient(95deg, rgba(0, 0, 0, 0.07) 0 0.15rem, transparent 0.15rem 0.6rem), linear-gradient(var(--wood-light), var(--wood));
+  border-color: var(--wood-light);
+  border-radius: 0.5rem;
+  text-shadow: 0 0.06rem 0 rgba(0, 0, 0, 0.5);
+}
+
+html[data-theme='codien'] .header .nut:hover {
+  background: linear-gradient(#c78d4b, var(--wood-light));
+}
+
+/* Thẻ bài: mẩu giấy kem ghim lên bảng, có nam châm tròn ở trên. */
+html[data-theme='codien'] .the-bai {
+  --text: var(--paper-ink);
+  --text-h: var(--paper-ink);
+  --text-muted: var(--paper-muted);
+  --accent: var(--paper-accent);
+  --border: var(--paper-edge);
+  overflow: visible;
+  color: var(--paper-ink);
+  background: var(--paper);
+  box-shadow: 0 0.25rem 0.5rem rgba(0, 0, 0, 0.4);
+}
+
+html[data-theme='codien'] .luoi-bai li:nth-child(odd) .the-bai {
+  transform: rotate(-0.6deg);
+}
+
+html[data-theme='codien'] .luoi-bai li:nth-child(even) .the-bai {
+  transform: rotate(0.5deg);
+}
+
+html[data-theme='codien'] .the-bai::before,
+html[data-theme='codien'] .the-mon::before {
+  content: '';
+  position: absolute;
+  top: -0.4rem;
+  left: 50%;
+  width: 0.85rem;
+  height: 0.85rem;
+  margin-left: -0.425rem;
+  background: radial-gradient(circle at 35% 30%, #ffffff 0 12%, var(--c-red) 14% 100%);
+  border-radius: 50%;
+  box-shadow: 0 0.12rem 0.2rem rgba(0, 0, 0, 0.5);
+}
+
+/* Thẻ môn: dán lên bảng bằng nam châm màu của môn. */
+html[data-theme='codien'] .the-mon {
+  overflow: visible;
+  margin-top: 0.25rem;
+}
+
+html[data-theme='codien'] .the-mon::before {
+  background: radial-gradient(circle at 35% 30%, #ffffff 0 12%, var(--mau-mon) 14% 100%);
+}
+
+/* Tranh mô phỏng: tờ giấy trắng dán bằng hai miếng băng keo ở góc trên. */
+html[data-theme='codien'] .o-canvas .hinh {
+  --text: var(--paper-ink);
+  --text-h: var(--paper-ink);
+  --text-muted: var(--paper-muted);
+  position: relative;
+  padding: 0.65rem 0.65rem 0.4rem;
+  background: var(--paper);
+  border-radius: 0.2rem;
+  box-shadow: 0 0.35rem 0.7rem rgba(0, 0, 0, 0.5);
+}
+
+html[data-theme='codien'] .o-canvas .hinh::before,
+html[data-theme='codien'] .o-canvas .hinh::after {
+  content: '';
+  position: absolute;
+  z-index: 2;
+  top: -0.35rem;
+  width: 3.6rem;
+  height: 1.1rem;
+  background: var(--tape);
+  box-shadow: 0 0.05rem 0.15rem rgba(0, 0, 0, 0.25);
+}
+
+html[data-theme='codien'] .o-canvas .hinh::before {
+  left: -0.6rem;
+  transform: rotate(-38deg);
+}
+
+html[data-theme='codien'] .o-canvas .hinh::after {
+  right: -0.6rem;
+  transform: rotate(38deg);
+}
+
+/* Nhân vật Lăng cầm viên phấn (chỉ hiện ở giao diện này). */
+.mascot-phan {
+  display: none;
+}
+
+html[data-theme='codien'] .mascot {
+  overflow: visible;
+}
+
+html[data-theme='codien'] .mascot-phan {
+  display: inline;
+}
+
+/* Gợi ý của Lăng: bong bóng thoại viết phấn, có đuôi chỉ về phía nhân vật. */
+html[data-theme='codien'] .tutor {
+  padding: 0;
+  background: none;
+  border: 0;
+  column-gap: 1rem;
+}
+
+html[data-theme='codien'] .tutor-noi {
+  position: relative;
+  padding: 0.6rem 0.8rem;
+  font-family: var(--font-h);
+  font-size: 1.05rem;
+  background: var(--surface);
+  border: var(--border-w) solid var(--border);
+  border-radius: var(--radius);
+}
+
+html[data-theme='codien'] .tutor-noi::before {
+  content: '';
+  position: absolute;
+  top: 1.1rem;
+  left: -0.5rem;
+  width: 0.8rem;
+  height: 0.8rem;
+  background: var(--surface);
+  border-bottom: var(--border-w) solid var(--border);
+  border-left: var(--border-w) solid var(--border);
+  transform: rotate(45deg);
+}
+
+/* Chân trang: máng phấn bằng gỗ, có hai viên phấn và cục tẩy. */
+html[data-theme='codien'] .footer {
+  position: relative;
+  margin-top: 0.6rem;
+  padding-top: 1.1rem;
+  color: #e9d9bf;
+  background: linear-gradient(var(--wood-light), var(--wood) 35%, var(--wood-dark));
+  border-top: 2px solid var(--wood-dark);
+}
+
+html[data-theme='codien'] .footer::before {
+  content: '';
+  position: absolute;
+  left: 12%;
+  top: -0.45rem;
+  width: 2.4rem;
+  height: 0.5rem;
+  background: #fffdf0;
+  border-radius: 0.25rem;
+  box-shadow: 3rem 0.12rem 0 -0.02rem var(--accent), 0 0.08rem 0 rgba(0, 0, 0, 0.35);
+}
+
+html[data-theme='codien'] .footer::after {
+  content: '';
+  position: absolute;
+  right: 12%;
+  top: -0.7rem;
+  width: 3.6rem;
+  height: 0.9rem;
+  background: linear-gradient(#c9a26b 0 35%, #2b2f33 35%);
+  border-radius: 0.2rem;
+  box-shadow: 0 0.08rem 0 rgba(0, 0, 0, 0.35);
+}
+
+/* Máy chiếu: bớt trang trí cho gọn. */
+html.projector[data-theme='codien'] .footer::before,
+html.projector[data-theme='codien'] .footer::after {
+  display: none;
+}
