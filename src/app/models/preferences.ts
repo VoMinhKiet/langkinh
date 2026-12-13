@@ -1,4 +1,7 @@
-// Model: tùy chọn giao diện (theme, máy chiếu, hiệu ứng, tự chạy, âm thanh). Thuần TS + localStorage, không React.
+// Model: các tùy chọn giao diện (theme, máy chiếu, hiệu ứng, tự chạy, âm thanh). Thuần TS + localStorage, không React.
+// Mỗi tùy chọn là một `Pref` (khóa lưu + cách mã hóa + hàm áp lên trang); cách lưu an toàn nằm ở storage.ts.
+
+import { boolCodec, enumCodec, loadPref, type Pref } from './storage.ts'
 
 export type Theme = 'sinhdong' | 'codien'
 
@@ -6,80 +9,6 @@ export const THEMES: { id: Theme; ten: string }[] = [
   { id: 'sinhdong', ten: 'Sinh động' },
   { id: 'codien', ten: 'Cổ điển' },
 ]
-
-const KEY_THEME = 'langkinh.theme'
-const KEY_PROJECTOR = 'langkinh.projector'
-const KEY_EFFECTS = 'langkinh.effects'
-const KEY_AUTOPLAY = 'langkinh.autoplay'
-const KEY_SOUND = 'langkinh.sound'
-
-function readStorage(key: string): string | null {
-  try {
-    return localStorage.getItem(key)
-  } catch {
-    return null
-  }
-}
-
-function writeStorage(key: string, value: string): void {
-  try {
-    localStorage.setItem(key, value)
-  } catch {
-    // Trình duyệt chặn localStorage (chế độ riêng tư...): bỏ qua, chỉ không nhớ được lựa chọn.
-  }
-}
-
-export function loadTheme(): Theme {
-  const v = readStorage(KEY_THEME)
-  return v === 'codien' ? 'codien' : 'sinhdong'
-}
-
-export function saveTheme(theme: Theme): void {
-  writeStorage(KEY_THEME, theme)
-}
-
-export function loadProjector(): boolean {
-  return readStorage(KEY_PROJECTOR) === '1'
-}
-
-export function saveProjector(on: boolean): void {
-  writeStorage(KEY_PROJECTOR, on ? '1' : '0')
-}
-
-/** Hiệu ứng chuyển động: mặc định bật, chỉ tắt khi người dùng đã chọn tắt. */
-export function loadEffects(): boolean {
-  return readStorage(KEY_EFFECTS) !== '0'
-}
-
-export function saveEffects(on: boolean): void {
-  writeStorage(KEY_EFFECTS, on ? '1' : '0')
-}
-
-export function applyEffects(on: boolean): void {
-  document.documentElement.classList.toggle('no-fx', !on)
-}
-
-/** Tự chạy khi mở bài: mặc định bật. */
-export function loadAutoPlay(): boolean {
-  return readStorage(KEY_AUTOPLAY) !== '0'
-}
-
-export function saveAutoPlay(on: boolean): void {
-  writeStorage(KEY_AUTOPLAY, on ? '1' : '0')
-}
-
-/** Âm thanh hiệu ứng khi bấm nút: mặc định TẮT (phòng học, phòng máy). */
-export function loadSound(): boolean {
-  return readStorage(KEY_SOUND) === '1'
-}
-
-export function saveSound(on: boolean): void {
-  writeStorage(KEY_SOUND, on ? '1' : '0')
-}
-
-export function applySound(on: boolean): void {
-  document.documentElement.dataset.sound = on ? 'on' : 'off'
-}
 
 export function applyTheme(theme: Theme): void {
   document.documentElement.dataset.theme = theme
@@ -89,9 +18,50 @@ export function applyProjector(on: boolean): void {
   document.documentElement.classList.toggle('projector', on)
 }
 
+export function applyEffects(on: boolean): void {
+  document.documentElement.classList.toggle('no-fx', !on)
+}
+
+export function applySound(on: boolean): void {
+  document.documentElement.dataset.sound = on ? 'on' : 'off'
+}
+
+export const PREF_THEME: Pref<Theme> = {
+  key: 'langkinh.theme',
+  codec: enumCodec(THEMES.map((t) => t.id), 'sinhdong'),
+  apply: applyTheme,
+}
+
+export const PREF_PROJECTOR: Pref<boolean> = {
+  key: 'langkinh.projector',
+  codec: boolCodec(false),
+  apply: applyProjector,
+}
+
+/** Hiệu ứng chuyển động: mặc định bật, chỉ tắt khi người dùng đã chọn tắt. */
+export const PREF_EFFECTS: Pref<boolean> = {
+  key: 'langkinh.effects',
+  codec: boolCodec(true),
+  apply: applyEffects,
+}
+
+/** Tự chạy khi mở bài: mặc định bật. */
+export const PREF_AUTOPLAY: Pref<boolean> = {
+  key: 'langkinh.autoplay',
+  codec: boolCodec(true),
+}
+
+/** Âm thanh hiệu ứng khi bấm nút: mặc định TẮT (phòng học, phòng máy). */
+export const PREF_SOUND: Pref<boolean> = {
+  key: 'langkinh.sound',
+  codec: boolCodec(false),
+  apply: applySound,
+}
+
+/** Áp mọi tùy chọn đã lưu lên trang lúc khởi động (trước khi vẽ React, để không bị nháy giao diện). */
 export function applyPreferences(): void {
-  applyTheme(loadTheme())
-  applyProjector(loadProjector())
-  applyEffects(loadEffects())
-  applySound(loadSound())
+  applyTheme(loadPref(PREF_THEME))
+  applyProjector(loadPref(PREF_PROJECTOR))
+  applyEffects(loadPref(PREF_EFFECTS))
+  applySound(loadPref(PREF_SOUND))
 }

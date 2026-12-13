@@ -1,18 +1,10 @@
-import { useCallback, useState } from 'react'
-import { applyEffects, loadEffects, saveEffects } from '../models/preferences.ts'
+import { useCallback } from 'react'
+import { PREF_EFFECTS } from '../models/preferences.ts'
+import { usePersistentState } from './usePersistentState.ts'
 
-/** Bật/tắt hiệu ứng chuyển động (nút trong Header). Lựa chọn được nhớ lại. */
+/** Bật/tắt hiệu ứng chuyển động (trong bảng Cài đặt). Lựa chọn được nhớ lại. */
 export function useEffectsMode() {
-  const [effects, setEffectsState] = useState<boolean>(loadEffects)
-
-  const toggleEffects = useCallback(() => {
-    setEffectsState((prev) => {
-      const next = !prev
-      applyEffects(next)
-      saveEffects(next)
-      return next
-    })
-  }, [])
-
+  const [effects, setEffects] = usePersistentState(PREF_EFFECTS)
+  const toggleEffects = useCallback(() => setEffects((prev) => !prev), [setEffects])
   return { effects, toggleEffects }
 }

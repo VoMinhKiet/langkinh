@@ -1,14 +1,7 @@
-import { useCallback, useState } from 'react'
-import { applyTheme, loadTheme, saveTheme, type Theme } from '../models/preferences.ts'
+import { PREF_THEME, type Theme } from '../models/preferences.ts'
+import { usePersistentState } from './usePersistentState.ts'
 
 export function useTheme() {
-  const [theme, setThemeState] = useState<Theme>(loadTheme)
-
-  const setTheme = useCallback((t: Theme) => {
-    setThemeState(t)
-    applyTheme(t)
-    saveTheme(t)
-  }, [])
-
+  const [theme, setTheme] = usePersistentState<Theme>(PREF_THEME)
   return { theme, setTheme }
 }

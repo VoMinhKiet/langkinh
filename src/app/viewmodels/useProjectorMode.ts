@@ -1,5 +1,6 @@
-import { useCallback, useEffect, useState } from 'react'
-import { applyProjector, loadProjector, saveProjector } from '../models/preferences.ts'
+import { useCallback, useEffect } from 'react'
+import { PREF_PROJECTOR } from '../models/preferences.ts'
+import { usePersistentState } from './usePersistentState.ts'
 
 /** Phím tắt bật/tắt chế độ máy chiếu. */
 export const PHIM_TAT_MAY_CHIEU = 'p'
@@ -16,16 +17,8 @@ function dangGoVan(target: EventTarget | null): boolean {
 }
 
 export function useProjectorMode() {
-  const [projector, setProjectorState] = useState<boolean>(loadProjector)
-
-  const toggleProjector = useCallback(() => {
-    setProjectorState((prev) => {
-      const next = !prev
-      applyProjector(next)
-      saveProjector(next)
-      return next
-    })
-  }, [])
+  const [projector, setProjector] = usePersistentState(PREF_PROJECTOR)
+  const toggleProjector = useCallback(() => setProjector((prev) => !prev), [setProjector])
 
   // Phím P bật/tắt. Bỏ qua khi giữ phím, có Ctrl/Alt/Meta (vd Ctrl+P là in) hoặc đang gõ vào ô nhập.
   useEffect(() => {
