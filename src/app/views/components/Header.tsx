@@ -9,11 +9,13 @@ export function Header() {
 
   return (
     <header className="header">
-      <Link to="/" className="ten-app">
-        <img src="/favicon.svg" alt="" width="32" height="32" />
-        Lăng Kính
-      </Link>
-      <div className="cong-cu">
+      <nav aria-label="Điều hướng chính">
+        <Link to="/" className="ten-app" aria-label="Lăng Kính, về trang chủ">
+          <img src={`${import.meta.env.BASE_URL}favicon.svg`} alt="" width="32" height="32" />
+          Lăng Kính
+        </Link>
+      </nav>
+      <div className="cong-cu" role="group" aria-label="Tùy chọn hiển thị">
         <ThemeToggle theme={theme} onChange={setTheme} />
         <button
           type="button"
