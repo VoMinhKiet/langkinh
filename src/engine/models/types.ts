@@ -5,12 +5,19 @@ export type MonHoc = 'vatly' | 'hoahoc' | 'sinhhoc' | 'toan' | 'tin'
 export type Params = Record<string, number>
 
 export interface ParamDef {
+  /** Khóa trong `Params`, dùng trong công thức (vd 'h0', 'g'). */
   key: string
+  /** Tên hiển thị trên bảng tham số (vd "Độ cao ban đầu"). */
   label: string
+  /** Đơn vị hiển thị cạnh số (vd 'm', 'm/s²'). Không có thì không hiện. */
   unit?: string
+  /** Giá trị nhỏ nhất cho phép. */
   min: number
+  /** Giá trị lớn nhất cho phép. */
   max: number
+  /** Bước của thanh trượt và mũi tên ô nhập. Cũng quyết định số chữ số thập phân hiển thị (0,05 -> 2 chữ số, xem decimalsOf). */
   step: number
+  /** Giá trị ban đầu và giá trị khi bấm "Đặt lại". */
   default: number
   /** true: đổi khi đang chạy thì sim cập nhật ngay (step/draw đọc thẳng p). false/không có: đổi là reset. */
   live?: boolean
@@ -56,23 +63,32 @@ export interface View {
 }
 
 export interface GraphSeries<S> {
+  /** Tên đường, hiện ở chú giải (vd "v"). */
   label: string
+  /** Lấy giá trị cần vẽ từ trạng thái hiện tại. */
   value: (s: S) => number
 }
 
 /** Đồ thị đường theo thời gian (hoặc theo biến x bất kỳ). */
 export interface GraphDef<S> {
+  /** Tiêu đề đồ thị (vd "Đồ thị v theo t"). */
   title: string
+  /** Giá trị trục hoành lấy từ trạng thái (thường là thời gian t). */
   x: (s: S) => number
+  /** Tên và đơn vị trục hoành. */
   xLabel: string
   xUnit?: string
+  /** Tên và đơn vị trục tung. */
   yLabel: string
   yUnit?: string
+  /** Các đường vẽ trên đồ thị. */
   series: GraphSeries<S>[]
 }
 
 export interface ReadoutDef<S> {
+  /** Tên đại lượng hiển thị (vd "Vận tốc"). */
   label: string
+  /** Đơn vị hiển thị cạnh số. */
   unit?: string
   /** Số chữ số sau dấu phẩy, mặc định 2. */
   digits?: number
@@ -114,10 +130,15 @@ export interface SimDefinition<S> extends SimMeta {
   mode: 'time' | 'static'
   /** Bước thời gian cố định (giây), mặc định 1/120. */
   fixedDt?: number
+  /** Tạo trạng thái ban đầu từ tham số. Được gọi lại mỗi khi đặt lại hoặc đổi tham số không `live`. */
   init(p: Params): S
+  /** Tiến trạng thái thêm `dt` giây (bước cố định, sửa thẳng `s`). Bài 'static' không cần. */
   step?(s: S, dt: number, p: Params): void
+  /** Vẽ trạng thái hiện tại lên canvas, theo pixel CSS (engine đã xử lý devicePixelRatio). Không đổi `s`. */
   draw(ctx: CanvasRenderingContext2D, s: S, p: Params, view: View): void
+  /** Đồ thị theo thời gian (không bắt buộc). */
   graphs?: GraphDef<S>[]
+  /** Các số hiển thị bên cạnh hình (không bắt buộc). */
   readouts?: ReadoutDef<S>[]
 }
 
