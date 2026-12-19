@@ -12,6 +12,8 @@ export interface RunnerUi {
 const MAX_FRAME_DT = 0.1
 const MAX_STEPS_PER_FRAME = 20
 const GRAPH_SAMPLE_DT = 1 / 30
+/** Một lần bấm "Từng bước" (tiến hoặc lùi) đi một nhịp 1/30 s (4 bước cố định), đủ để thấy hình đổi. */
+const STEP_ONCE_DT = 1 / 30
 
 /**
  * Giữ trạng thái một sim đang chạy: vòng lặp requestAnimationFrame với bước thời gian cố định,
@@ -82,6 +84,43 @@ export class SimRunner {
     else this.stop()
   }
 
+  /**
+   * Từng bước: tạm dừng (nếu đang chạy) rồi tiến đúng một nhịp STEP_ONCE_DT (làm tròn thành số bước cố định).
+   * Không tác dụng với bài 'static'.
+   */
+  stepOnce(): void {
+    if (this.def.mode !== 'time') return
+    this.setRunning(false)
+    this.advance(this.stepsPerBeat())
+    this.acc = 0
+    this.notifyFrame()
+  }
+
+  /** Có thể lùi được không: đã chạy ít nhất một bước (chỉ bài 'time'). */
+  canStepBack = (): boolean => this.def.mode === 'time' && this.stepCount > 0
+
+  /**
+   * Lùi một nhịp: tạm dừng, rồi tính lại từ đầu đến thời điểm sớm hơn một nhịp (mô phỏng là tất định theo bước cố định,
+   * nên cách này không tốn bộ nhớ và đồ thị tự khớp). Dùng tham số hiện tại. Bài có số ngẫu nhiên sẽ không lùi đúng.
+   */
+  stepBack(): void {
+    if (!this.canStepBack()) return
+    this.setRunning(false)
+    const target = Math.max(0, this.stepCount - this.stepsPerBeat())
+    this.state = this.def.init(this.ui.params)
+    for (const h of this.histories) h.reset()
+    this.time = 0
+    this.acc = 0
+    this.stepCount = 0
+    this.recordSample()
+    this.advance(target)
+    this.notifyFrame()
+  }
+
+  private stepsPerBeat(): number {
+    return Math.max(1, Math.round(STEP_ONCE_DT / this.fixedDt))
+  }
+
   setSpeed(speed: number): void {
     if (speed === this.ui.speed) return
     this.ui = { ...this.ui, speed }
@@ -121,14 +160,19 @@ export class SimRunner {
     this.last = now
     const plan = planSteps(this.acc, frameDt, this.ui.speed, this.fixedDt, MAX_FRAME_DT, MAX_STEPS_PER_FRAME)
     this.acc = plan.acc
+    this.advance(plan.steps)
+    if (plan.steps > 0) this.notifyFrame()
+    this.schedule()
+  }
+
+  /** Chạy `n` bước cố định: tiến trạng thái, thời gian và lấy mẫu đồ thị. */
+  private advance(n: number): void {
     const { step } = this.def
-    for (let i = 0; i < plan.steps; i++) {
+    for (let i = 0; i < n; i++) {
       step?.(this.state, this.fixedDt, this.ui.params)
       this.time += this.fixedDt
       if (++this.stepCount % this.sampleEvery === 0) this.recordSample()
     }
-    if (plan.steps > 0) this.notifyFrame()
-    this.schedule()
   }
 
   private recordSample(): void {

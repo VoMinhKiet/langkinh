@@ -64,6 +64,11 @@
     padding: 0.4rem 0.75rem;
   }
   html.projector .so-hien-thi div { flex-direction: column; gap: 0; padding: 0; }
+  /* Nút điều khiển đã to; bỏ nhãn phím để thanh vẫn vừa một hàng (phím tắt vẫn dùng được). */
+  html.projector .thanh-dieu-khien .phim-tat { display: none; }
+  html.projector .thanh-dieu-khien { gap: 0.35rem; }
+  html.projector .thanh-dieu-khien .nut { padding-inline: 0.4rem; font-size: 0.95em; }
+  html.projector .thanh-dieu-khien .nhom-nut { gap: 0.25rem; }
 }
 
 /* Thanh điều khiển */
