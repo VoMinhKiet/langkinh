@@ -58,6 +58,12 @@ export const PREF_SOUND: Pref<boolean> = {
   apply: applySound,
 }
 
+/** Đã xem phần giới thiệu (intro) chưa: mặc định chưa, xem hoặc bỏ qua xong thì nhớ. */
+export const PREF_INTRO_SEEN: Pref<boolean> = {
+  key: 'langkinh.introSeen',
+  codec: boolCodec(false),
+}
+
 /** Áp mọi tùy chọn đã lưu lên trang lúc khởi động (trước khi vẽ React, để không bị nháy giao diện). */
 export function applyPreferences(): void {
   applyTheme(loadPref(PREF_THEME))

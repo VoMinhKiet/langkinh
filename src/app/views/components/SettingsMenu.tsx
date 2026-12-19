@@ -1,3 +1,4 @@
+import { introStore } from '../../models/intro.ts'
 import { useAutoPlay } from '../../viewmodels/useAutoPlay.ts'
 import { useEffectsMode } from '../../viewmodels/useEffectsMode.ts'
 import { useSettingsMenu } from '../../viewmodels/useSettingsMenu.ts'
@@ -83,6 +84,12 @@ export function SettingsMenu() {
               }}
             >
               {sound ? 'Bật' : 'Tắt'}
+            </button>
+          </div>
+          <div className="dong-cai-dat">
+            <span id="nhan-gioi-thieu">Phần giới thiệu</span>
+            <button type="button" className="nut" onClick={() => introStore.show()}>
+              Xem lại
             </button>
           </div>
         </div>
