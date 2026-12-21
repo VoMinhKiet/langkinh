@@ -197,7 +197,7 @@ Mở đường dẫn `http://localhost:4173/langkinh/` (có `/langkinh/` ở cu�
 5. Đổi giữa giao diện **Sinh động** và **Cổ điển** trong bảng Cài đặt (biểu tượng bánh răng).
 6. Mỗi bài có 2 đến 3 câu hỏi gợi mở để đặt cho học sinh trước khi đổi tham số.
 
-**Dùng khi không có mạng.** Tính năng này đang được làm, chưa dùng được. Hiện cần có mạng để mở ứng dụng.
+**Dùng khi không có mạng.** Mở ứng dụng một lần khi có mạng. Khi thấy thông báo "Đã sẵn sàng dùng khi mất mạng", từ đó mở lại được dù tắt Wi-Fi. Có thể cài lên màn hình chính từ menu của trình duyệt ("Cài đặt ứng dụng" hoặc "Thêm vào màn hình chính"). Khi có bản mới sẽ hiện thông báo "Có bản mới – tải lại".
 
 **Gửi góp ý.** Điền biểu mẫu góp ý: `<DAN-VAO-LINK-GOOGLE-FORM>`. Hai câu hỏi giúp ích nhất cho tác giả:
 
@@ -253,7 +253,7 @@ Lăng Kính ("prism" in Vietnamese) is a web app of interactive simulations for 
 | Rendering | Canvas 2D (motion, graphs), SVG (icons, illustrations) |
 | Lesson content | `content.md` rendered with `marked` |
 | Linting | ESLint |
-| Planned, not yet present | Vitest, PWA (offline), KaTeX, 3Dmol.js |
+| Planned, not yet present | KaTeX, 3Dmol.js |
 
 **Status.** Work in progress: the app shell and one demo simulation (a bouncing ball) exist. Offline support, automated tests, step-by-step play and real textbook-based lessons are still to come.
 

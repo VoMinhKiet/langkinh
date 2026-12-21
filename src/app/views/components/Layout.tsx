@@ -7,6 +7,7 @@ import { Footer } from './Footer.tsx'
 import { Header } from './Header.tsx'
 import { Intro } from './Intro.tsx'
 import { NenDong } from './NenDong.tsx'
+import { UpdateToast } from './UpdateToast.tsx'
 
 export function Layout() {
   const { pathname } = useLocation()
@@ -17,6 +18,7 @@ export function Layout() {
   return (
     <>
       <Intro />
+      <UpdateToast />
       {/* inert: đang chiếu intro thì phần trang phía sau không nhận focus hay click. */}
       <div className="trang" inert={dangChieuIntro}>
         {/* Nền động nằm ngoài khung chuyển trang để không bị lệch vị trí khi đang chạy hiệu ứng. Chỉ ở trang chủ. */}

@@ -606,3 +606,25 @@ html[data-theme='codien'] .markdown h2::before {
   content: counter(muc) '. ';
   color: var(--accent);
 }
+
+/* Thông báo nhỏ góc dưới (PWA: sẵn sàng offline, có bản mới). */
+.toast {
+  position: fixed;
+  inset-inline: 0.75rem;
+  bottom: 0.75rem;
+  margin-inline: auto;
+  max-width: 34rem;
+  z-index: 50;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+  padding: 0.6rem 0.9rem;
+  color: var(--text-h);
+  background: var(--surface);
+  border: var(--border-w) solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+.toast-chu { flex: 1 1 12rem; font-weight: 700; }
+html.projector .toast { font-size: 1.2rem; }
