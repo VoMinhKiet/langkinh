@@ -35,5 +35,6 @@ export function formatNumber(v: number, digits = 2, fixed = false): string {
   }
   // Làm tròn trước để số âm rất nhỏ không hiện thành "-0".
   const rounded = Number(v.toFixed(digits))
-  return f.format(rounded === 0 ? 0 : rounded)
+  // Dấu trừ toán học (−) cho khớp với công thức, thay cho gạch nối.
+  return f.format(rounded === 0 ? 0 : rounded).replace('-', '−')
 }

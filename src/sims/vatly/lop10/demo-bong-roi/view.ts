@@ -47,7 +47,9 @@ export function drawBall(ctx: CanvasRenderingContext2D, s: BallState, p: Params,
     const y = groundY - t * scale
     ctx.moveTo(left - fs * 0.4, y)
     ctx.lineTo(left, y)
-    ctx.fillText(`${formatNumber(t)} m`, left - fs * 0.6, y)
+    // Nhãn "0 m" nằm đúng trên vạch mặt đất nên đặt cao lên một chút để không bị vạch gạch ngang qua chữ.
+    ctx.textBaseline = t === 0 ? 'bottom' : 'middle'
+    ctx.fillText(`${formatNumber(t)} m`, left - fs * 0.6, t === 0 ? y - 2 : y)
   }
   ctx.stroke()
 

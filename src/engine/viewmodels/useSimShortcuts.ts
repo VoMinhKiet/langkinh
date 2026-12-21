@@ -8,13 +8,13 @@ export const PHIM_LUI = 'ArrowLeft'
 export const PHIM_DAT_LAI = 'r'
 
 /**
- * Đang đứng trên một điều khiển có cách dùng phím riêng (ô nhập, thanh trượt, nút, ô chọn, liên kết...):
+ * Đang đứng trên một điều khiển có cách dùng phím riêng (ô nhập, thanh trượt, nút, ô chọn, tiêu đề thẻ gập/mở, liên kết...):
  * để phím đó làm việc của nó (Space bấm nút, → chỉnh thanh trượt, gõ chữ vào ô nhập), không bắt làm phím tắt.
  */
 function dangDungTrenDieuKhien(target: EventTarget | null): boolean {
   if (!(target instanceof HTMLElement)) return false
   if (target.isContentEditable) return true
-  return target.closest('input, textarea, select, button, a[href], [role="slider"], [role="button"]') !== null
+  return target.closest('input, textarea, select, button, summary, a[href], [role="slider"], [role="button"]') !== null
 }
 
 /** Space chạy/dừng, → từng bước, ← lùi một bước, R đặt lại. Chỉ nhận khi không có Ctrl/Alt/Meta và không đứng trên điều khiển. */

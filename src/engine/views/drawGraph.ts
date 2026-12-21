@@ -1,4 +1,5 @@
 import type { GraphHistory } from '../models/history.ts'
+import { createScale } from '../models/scale.ts'
 import { formatNumber, niceTicks } from '../models/ticks.ts'
 import type { GraphDef, View } from '../models/types.ts'
 
@@ -19,7 +20,27 @@ export function drawGraph<S>(
   const font = `${fs}px ${c.font}`
   const left = fs * 4.5
   const right = fs
-  const top = fs * 2.2
+
+  // Chú giải (chỉ khi từ 2 đường): xếp từ trái sang phải dưới tiêu đề, hết chỗ thì xuống hàng, nên không đè lên tiêu đề.
+  const LEGEND_ROW = fs * 1.5
+  const LEGEND_TOP = fs * 1.8
+  const legend: { s: number; x: number; row: number }[] = []
+  let legendRows = 0
+  if (graph.series.length > 1) {
+    ctx.font = font
+    let lx = left
+    for (let s = 0; s < graph.series.length; s++) {
+      const entryW = fs * 2.2 + ctx.measureText(graph.series[s].label).width
+      if (lx > left && lx + entryW > w - right) {
+        lx = left
+        legendRows++
+      }
+      legend.push({ s, x: lx, row: legendRows })
+      lx += entryW + fs * 1.2
+    }
+    legendRows++
+  }
+  const top = legendRows > 0 ? LEGEND_TOP + legendRows * LEGEND_ROW + fs * 0.4 : fs * 2.2
   const bottom = fs * 3
   const pw = w - left - right
   const ph = h - top - bottom
@@ -44,8 +65,9 @@ export function drawGraph<S>(
   xMax = tx.max
   yMin = ty.min
   yMax = ty.max
-  const px = (x: number) => left + ((x - xMin) / (xMax - xMin)) * pw
-  const py = (y: number) => top + ph - ((y - yMin) / (yMax - yMin)) * ph
+  const scale = createScale({ xMin, xMax, yMin, yMax }, { left, top, width: pw, height: ph })
+  const px = scale.px
+  const py = scale.py
 
   ctx.font = font
   ctx.lineWidth = c.line
@@ -103,6 +125,21 @@ export function drawGraph<S>(
   }
   ctx.restore()
 
+  // Vạch dọc đứt nét tại thời điểm hiện tại (điểm cuối của dữ liệu).
+  if (xs.length > 0) {
+    const xNow = xs[xs.length - 1]
+    const x = px(xNow)
+    ctx.save()
+    ctx.strokeStyle = c.muted
+    ctx.lineWidth = c.line
+    ctx.setLineDash([4, 4])
+    ctx.beginPath()
+    ctx.moveTo(x, top)
+    ctx.lineTo(x, top + ph)
+    ctx.stroke()
+    ctx.restore()
+  }
+
   // Tiêu đề, nhãn trục, chú thích.
   ctx.fillStyle = c.text
   ctx.font = `bold ${fs * 1.05}px ${c.font}`
@@ -124,24 +161,19 @@ export function drawGraph<S>(
   ctx.fillText(withUnit(graph.yLabel, graph.yUnit), 0, 0)
   ctx.restore()
 
-  if (graph.series.length > 1) {
-    ctx.textAlign = 'right'
+  for (const e of legend) {
+    const y = LEGEND_TOP + (e.row + 0.5) * LEGEND_ROW
+    ctx.strokeStyle = c[COLORS[e.s % COLORS.length]]
+    ctx.setLineDash(DASHES[e.s % DASHES.length])
+    ctx.lineWidth = 2.5 * c.line
+    ctx.beginPath()
+    ctx.moveTo(e.x, y)
+    ctx.lineTo(e.x + fs * 1.8, y)
+    ctx.stroke()
+    ctx.setLineDash([])
+    ctx.fillStyle = c.text
+    ctx.textAlign = 'left'
     ctx.textBaseline = 'middle'
-    let lx = w - right
-    for (let s = graph.series.length - 1; s >= 0; s--) {
-      const label = graph.series[s].label
-      ctx.fillStyle = c.text
-      ctx.fillText(label, lx, fs * 1.1)
-      lx -= ctx.measureText(label).width + fs * 0.4
-      ctx.strokeStyle = c[COLORS[s % COLORS.length]]
-      ctx.setLineDash(DASHES[s % DASHES.length])
-      ctx.lineWidth = 2.5 * c.line
-      ctx.beginPath()
-      ctx.moveTo(lx, fs * 1.1)
-      ctx.lineTo(lx - fs * 1.8, fs * 1.1)
-      ctx.stroke()
-      ctx.setLineDash([])
-      lx -= fs * 2.6
-    }
+    ctx.fillText(graph.series[e.s].label, e.x + fs * 2.2, y)
   }
 }

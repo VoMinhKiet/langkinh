@@ -29,7 +29,20 @@ describe('formatDecimal (làm tròn và dấu phẩy)', () => {
   })
 })
 
+describe('formatDecimal fixed (ô nhập luôn đủ chữ số)', () => {
+  it('10 với bước 0,5 hiện "10,0"; 9,8 hiện "9,8"; bước 1 hiện "10"', () => {
+    expect(formatDecimal(10, 1, true)).toBe('10,0')
+    expect(formatDecimal(9.8, 1, true)).toBe('9,8')
+    expect(formatDecimal(0.6, 2, true)).toBe('0,60')
+    expect(formatDecimal(10, 0, true)).toBe('10')
+    expect(formatDecimal(-0.001, 2, true)).toBe('0,00')
+  })
+})
+
 describe('parseDecimal', () => {
+  it('nhận dấu trừ toán học (−) ở đầu số', () => {
+    expect(parseDecimal('−9,8')).toBe(-9.8)
+  })
   it('nhận cả dấu phẩy lẫn dấu chấm', () => {
     expect(parseDecimal('9,8')).toBe(9.8)
     expect(parseDecimal('9.8')).toBe(9.8)

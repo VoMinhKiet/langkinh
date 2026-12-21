@@ -27,7 +27,8 @@ export class GraphHistory {
   }
 
   private decimate(): void {
-    const keep = (_: number, i: number) => i % 2 === 0
+    const last = this.xs.length - 1
+    const keep = (_: number, i: number) => i % 2 === 0 || i === last
     this.xs = this.xs.filter(keep)
     this.ys = this.ys.map((y) => y.filter(keep))
     this.stride *= 2

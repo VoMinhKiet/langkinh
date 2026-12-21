@@ -1,7 +1,8 @@
 /* Giao diện "Sinh động": sáng, vui, nét viền đậm và bóng đổ cứng như truyện tranh. Dành cho HS cấp 2–3. */
 :root,
 :root[data-theme='sinhdong'] {
-  --font: 'Trebuchet MS', 'Segoe UI', system-ui, Roboto, sans-serif;
+  /* Segoe UI đứng đầu vì có đủ chữ Việt (ư, ơ, ê...). Trebuchet MS thiếu ư/ơ nên trình duyệt chèn phông khác, làm chữ lệch cỡ. */
+  --font: 'Segoe UI', system-ui, 'Helvetica Neue', Roboto, Arial, sans-serif;
   --font-h: var(--font);
   --font-weight-h: 800;
   --bg: #eaf6ff;

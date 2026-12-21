@@ -1,4 +1,4 @@
-import { useState, type KeyboardEvent } from 'react'
+import { useState, useSyncExternalStore, type KeyboardEvent } from 'react'
 import { decimalsOf, formatDecimal, parseDecimal } from '../models/decimal.ts'
 import { useRunnerUi } from '../viewmodels/useRunnerUi.ts'
 import type { SimRunner } from '../viewmodels/SimRunner.ts'
@@ -11,6 +11,7 @@ export function ParamPanel({ runner }: { runner: SimRunner }) {
   const ui = useRunnerUi(runner)
   // Chữ người dùng đang gõ trong ô số, để gõ dở dang (vd "-" hoặc rỗng) không bị ghi đè.
   const [drafts, setDrafts] = useState<Record<string, string>>({})
+  const daDoi = useSyncExternalStore(runner.subscribeUi, runner.hasChangedParams)
 
   if (runner.def.params.length === 0) return null
 
@@ -22,12 +23,28 @@ export function ParamPanel({ runner }: { runner: SimRunner }) {
         const value = ui.params[pd.key]
         const name = pd.unit ? `${pd.label} (${pd.unit})` : pd.label
         const digits = decimalsOf(pd.step)
+        const boBan = () =>
+          setDrafts((d) => {
+            const { [pd.key]: _bo, ...rest } = d
+            void _bo
+            return rest
+          })
+        // Enter hoặc rời ô: số ngoài khoảng được kẹp vào [min, max]; chữ không hợp lệ thì trả về giá trị đang dùng.
+        const chot = () => {
+          const n = parseDecimal(drafts[pd.key] ?? '')
+          if (Number.isFinite(n)) runner.setParam(pd.key, n)
+          boBan()
+        }
         // Mũi tên lên/xuống đổi một bước như ô số thông thường.
         const onKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
+          if (e.key === 'Enter') {
+            chot()
+            return
+          }
           if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return
           e.preventDefault()
           const next = Math.min(pd.max, Math.max(pd.min, Number((value + (e.key === 'ArrowUp' ? pd.step : -pd.step)).toFixed(digits))))
-          setDrafts((d) => ({ ...d, [pd.key]: formatDecimal(next, digits) }))
+          setDrafts((d) => ({ ...d, [pd.key]: formatDecimal(next, digits, true) }))
           runner.setParam(pd.key, next)
         }
         return (
@@ -48,7 +65,7 @@ export function ParamPanel({ runner }: { runner: SimRunner }) {
                 inputMode={pd.min >= 0 ? 'decimal' : 'text'}
                 autoComplete="off"
                 aria-label={`${name}, nhập số`}
-                value={drafts[pd.key] ?? formatDecimal(value, digits)}
+                value={drafts[pd.key] ?? formatDecimal(value, digits, true)}
                 onKeyDown={onKeyDown}
                 onChange={(e) => {
                   const text = e.target.value
@@ -56,18 +73,15 @@ export function ParamPanel({ runner }: { runner: SimRunner }) {
                   const n = parseDecimal(text)
                   if (Number.isFinite(n) && n >= pd.min && n <= pd.max) runner.setParam(pd.key, n)
                 }}
-                onBlur={() =>
-                  setDrafts((d) => {
-                    const { [pd.key]: _bo, ...rest } = d
-                    void _bo
-                    return rest
-                  })
-                }
+                onBlur={chot}
               />
             </div>
           </div>
         )
       })}
+      <button type="button" className="nut ve-mac-dinh" disabled={!daDoi} onClick={() => runner.resetParams()}>
+        ↺ Về mặc định
+      </button>
     </fieldset>
   )
 }

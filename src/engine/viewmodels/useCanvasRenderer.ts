@@ -80,12 +80,27 @@ export function useCanvasRenderer(
     })
     themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'class'] })
 
+    // Kéo cửa sổ sang màn hình khác tỉ lệ (hoặc zoom trình duyệt) làm devicePixelRatio đổi mà kích thước CSS giữ nguyên:
+    // ResizeObserver không báo, nên nghe riêng thay đổi độ phân giải.
+    let dprQuery: MediaQueryList | null = null
+    const onDprChange = () => {
+      resize()
+      listenDpr()
+    }
+    const listenDpr = () => {
+      dprQuery?.removeEventListener('change', onDprChange)
+      dprQuery = window.matchMedia?.(`(resolution: ${window.devicePixelRatio || 1}dppx)`) ?? null
+      dprQuery?.addEventListener('change', onDprChange)
+    }
+    listenDpr()
+
     const unsubscribe = runner.subscribe(paint)
     resize()
 
     return () => {
       resizeObserver.disconnect()
       themeObserver.disconnect()
+      dprQuery?.removeEventListener('change', onDprChange)
       unsubscribe()
     }
   }, [runner])

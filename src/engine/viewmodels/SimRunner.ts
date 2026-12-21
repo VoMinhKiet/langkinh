@@ -130,13 +130,30 @@ export class SimRunner {
   setParam(key: string, value: number): void {
     const pd = this.def.params.find((p) => p.key === key)
     if (!pd || !Number.isFinite(value)) return
-    const v = Number(Math.min(pd.max, Math.max(pd.min, value)).toFixed(6))
+    // Kẹp vào [min, max] rồi làm tròn về bước gần nhất (tính từ min), để ô nhập "12,25" với bước 0,5
+    // không để lại giá trị lệch lưới mà ô hiển thị làm tròn khác (12,3) còn thanh trượt chỉ 12,5.
+    const clamped = Math.min(pd.max, Math.max(pd.min, value))
+    const snapped = pd.step > 0 ? pd.min + Math.round((clamped - pd.min) / pd.step) * pd.step : clamped
+    const v = Number(Math.min(pd.max, Math.max(pd.min, snapped)).toFixed(6))
     if (v === this.ui.params[key]) return
     this.ui = { ...this.ui, params: { ...this.ui.params, [key]: v } }
     this.notifyUi()
     if (this.def.mode === 'time' && pd.live) this.notifyFrame()
     else this.reset()
   }
+
+  /** Đưa mọi tham số về giá trị mặc định rồi đặt lại mô phỏng (t = 0). Không làm gì nếu đã ở mặc định. */
+  resetParams(): void {
+    const params: Params = {}
+    for (const p of this.def.params) params[p.key] = p.default
+    if (this.def.params.every((p) => this.ui.params[p.key] === p.default)) return
+    this.ui = { ...this.ui, params }
+    this.notifyUi()
+    this.reset()
+  }
+
+  /** Đã có tham số nào khác mặc định chưa (để bật/tắt nút "Về mặc định"). */
+  hasChangedParams = (): boolean => this.def.params.some((p) => this.ui.params[p.key] !== p.default)
 
   reset(): void {
     this.state = this.def.init(this.ui.params)
