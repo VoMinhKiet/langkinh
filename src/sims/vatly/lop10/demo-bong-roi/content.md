@@ -64,7 +64,8 @@ Khi chạm sàn, vận tốc đổi chiều và độ lớn nhân với hệ s�
 <summary>Xem đáp án</summary>
 
 1. Vận tốc ngay sau va chạm: $v' = e * 14,0 ≈ 7,0 "m/s"$.
-2. Độ cao cực đại: $$h = frac(v'^2, 2 g) = frac(7,0^2, 2 * 9,8) = 2,5 "m"$$
+2. Độ cao cực đại: $$h = frac(v'^2, 2 g) = frac(7,0^2, 2 * 9,8)$$
+   $$h = 2,5 "m"$$
 3. Nhận xét: kết quả bằng $h_0 e^2 = 10 * 0,5^2 = 2,5 "m"$.
 
 <p class="kq">Đáp số: h = 2,5 m</p>

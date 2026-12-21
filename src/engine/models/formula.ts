@@ -1,12 +1,16 @@
-// Vẽ công thức toán/lý bằng HTML + CSS, không dùng thư viện. Thuần TS, không React/DOM.
+// Viết công thức toán/lý bằng cú pháp ngắn trong content.md, đổi thành MathML để trình duyệt tự dàn trang. Thuần TS, không React/DOM.
 //
-// Cú pháp trong content.md (đặt công thức giữa $...$ trong dòng, hoặc $$...$$ để đứng riêng một dòng):
+// Vì sao MathML: Chrome và Edge (từ bản 109), Firefox và Safari đều vẽ MathML có sẵn, theo luật dàn trang kiểu TeX
+// (vạch phân số nằm đúng trục toán học, chỉ số trên/dưới đúng vị trí, dấu căn tự giãn theo biểu thức, ngoặc tự giãn),
+// nên không cần thư viện hay font tải thêm và chạy được khi mất mạng.
+//
+// Cú pháp (đặt công thức giữa $...$ trong dòng, hoặc $$...$$ để đứng riêng một dòng):
 //   căn bậc hai   sqrt(2h/g)        căn bậc n     root(3, x)
-//   phân số       frac(a + b, 2c)   (dùng dấu phẩy ngăn tử và mẫu; viết "frac(1, 2)" có dấu cách, vì "1,2" dính liền được hiểu là số thập phân)
-//   chỉ số        h_0   x_(max)     lũy thừa  t^2   x^(n+1)   10^-3
-//   chữ thường    "m/s"  (trong ngoặc kép: giữ nguyên, không nghiêng)
-//   toán tử       + - * = <= >= != ~= ->   (tự đổi thành + − · = ≤ ≥ ≠ ≈ →)
-// Chữ cái đơn là biến (in nghiêng); sin, cos, tan, cot, log, ln, lg, exp, max, min in thẳng. Chữ Hy Lạp gõ thẳng (Δ, π, ω).
+//   phân số       frac(a + b, 2c)   (dấu phẩy ngăn tử và mẫu; viết "frac(1, 2)" có dấu cách, vì "1,2" dính liền được hiểu là số thập phân)
+//   chỉ số        h_0   x_(max)     lũy thừa  t^2   x^(n+1)   10^-3     dấu phẩy trên  v'   v'^2
+//   chữ thẳng     "m/s"  (trong ngoặc kép: không nghiêng, dùng cho đơn vị và chữ)
+//   toán tử       + - * = < > <= >= != ~= ->   (tự đổi thành + − · = < > ≤ ≥ ≠ ≈ →)
+// Chữ cái đơn là biến (in nghiêng); sin, cos, tan, cot, log, ln, lg, exp, max, min, lim in thẳng. Chữ Hy Lạp gõ thẳng (Δ, π, ω).
 
 const HAM = new Set(['sin', 'cos', 'tan', 'cot', 'log', 'ln', 'lg', 'exp', 'max', 'min', 'lim'])
 
@@ -17,11 +21,12 @@ const esc = (s: string) => s.replace(/[&<>"\\_*|`[\]~#]/g, (c) => ESC[c] ?? `&#$
 const CHU = /\p{L}/u
 const SO = /[0-9]/
 
-/** Dấu căn: SVG kéo giãn theo chiều cao biểu thức bên trong (chân nét ngoài cùng nối liền với vạch ngang ở đỉnh). */
-const DAU_CAN =
-  '<svg class="ct-can-dau" viewBox="0 0 10 20" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="M0 12 L2.6 10 L5.2 18.5 L10 0"/></svg>'
-
 const TOAN_TU_HAI_KY_TU: Record<string, string> = { '<=': '≤', '>=': '≥', '!=': '≠', '~=': '≈', '->': '→' }
+const TOAN_TU_MOT_KY_TU = new Set(['+', '-', '=', '*', '×', '·', '<', '>', '≈', '≤', '≥', '≠', '→'])
+
+const mo = (s: string) => `<mo>${esc(s)}</mo>`
+/** Gói một dãy phần tử thành một nhóm; rỗng thì vẫn trả nhóm rỗng để không vỡ cấu trúc (mfrac, msqrt cần đủ con). */
+const mrow = (inner: string) => `<mrow>${inner}</mrow>`
 
 class Parser {
   private i = 0
@@ -31,14 +36,13 @@ class Parser {
   }
 
   parse(): string {
-    const html = this.seq(false)
-    return html
+    return this.seq(false)
   }
 
   /** Đọc một dãy phần tử tới khi gặp `)` hoặc (nếu `dungOPhay`) dấu `,` ở mức ngoài cùng. */
   private seq(dungOPhay: boolean): string {
     let out = ''
-    let truocLaSo = false // phần tử trước là "toán hạng" (để phân biệt dấu trừ một ngôi và hai ngôi)
+    let truocLaToanHang = false // để phân biệt dấu trừ/cộng một ngôi (−gt) với hai ngôi (a − b)
     while (this.i < this.s.length) {
       const c = this.s[this.i]
       if (c === ')') break
@@ -50,31 +54,31 @@ class Parser {
       const hai = this.s.slice(this.i, this.i + 2)
       if (hai in TOAN_TU_HAI_KY_TU) {
         this.i += 2
-        out += `<span class="ct-op">${TOAN_TU_HAI_KY_TU[hai]}</span>`
-        truocLaSo = false
+        out += mo(TOAN_TU_HAI_KY_TU[hai])
+        truocLaToanHang = false
         continue
       }
-      if (c === '+' || c === '-' || c === '=' || c === '*' || c === '×' || c === '·' || c === '<' || c === '>' || c === '≈' || c === '≤' || c === '≥' || c === '≠' || c === '→') {
+      if (TOAN_TU_MOT_KY_TU.has(c)) {
         this.i++
-        const kyHieu = c === '-' ? '−' : c === '*' ? '·' : c === '<' ? '&lt;' : c === '>' ? '&gt;' : c
-        const motNgoi = (c === '-' || c === '+') && !truocLaSo
-        out += `<span class="${motNgoi ? 'ct-mot-ngoi' : 'ct-op'}">${kyHieu}</span>`
-        truocLaSo = false
+        const ky = c === '-' ? '−' : c === '*' ? '·' : c
+        const motNgoi = (c === '-' || c === '+') && !truocLaToanHang
+        out += motNgoi ? `<mo form="prefix">${ky}</mo>` : mo(ky)
+        truocLaToanHang = false
         continue
       }
       if (c === ',') {
         this.i++
-        out += '<span class="ct-phay">,</span> '
-        truocLaSo = false
+        out += mo(',')
+        truocLaToanHang = false
         continue
       }
       out += this.atomVaChiSo()
-      truocLaSo = true
+      truocLaToanHang = true
     }
     return out
   }
 
-  /** Một phần tử cùng các chỉ số dưới/trên theo sau nó. */
+  /** Một phần tử cùng dấu phẩy trên và các chỉ số dưới/trên theo sau nó. */
   private atomVaChiSo(): string {
     const goc = this.atom()
     let duoi = ''
@@ -84,6 +88,7 @@ class Parser {
       this.i++
       phay += '′'
     }
+    const dauPhay = phay ? `<mo lspace="0" rspace="0">${phay}</mo>` : ''
     for (;;) {
       const c = this.s[this.i]
       if (c === '_' && !duoi) {
@@ -94,30 +99,36 @@ class Parser {
         tren = this.doiSo()
       } else break
     }
-    return goc + (phay ? `<sup class="ct-phay-tren">${phay}</sup>` : '') + (duoi ? `<sub>${duoi}</sub>` : '') + (tren ? `<sup>${tren}</sup>` : '')
+    // Dấu phẩy trên và số mũ cùng nằm ở vị trí chỉ số trên (v′², như TeX).
+    const phanTren = dauPhay + tren
+    if (duoi && phanTren) return `<msubsup>${mrow(goc)}${mrow(duoi)}${mrow(phanTren)}</msubsup>`
+    if (duoi) return `<msub>${mrow(goc)}${mrow(duoi)}</msub>`
+    if (phanTren) return `<msup>${mrow(goc)}${mrow(phanTren)}</msup>`
+    return goc
   }
 
   /** Đối số của chỉ số: nhóm trong ngoặc, hoặc (dấu âm tuỳ chọn) một dãy số / một chữ cái. */
   private doiSo(): string {
     if (this.s[this.i] === '(') {
       this.i++
-      const html = this.seq(false)
+      const trong = this.seq(false)
       if (this.s[this.i] === ')') this.i++
-      return html
+      return trong
     }
     let dau = ''
     if (this.s[this.i] === '-' || this.s[this.i] === '+') {
-      dau = this.s[this.i] === '-' ? '−' : '+'
+      dau = mo(this.s[this.i] === '-' ? '−' : '+')
       this.i++
     }
     const batDau = this.i
     if (SO.test(this.s[this.i] ?? '')) {
       while (SO.test(this.s[this.i] ?? '') || ((this.s[this.i] === '.' || this.s[this.i] === ',') && SO.test(this.s[this.i + 1] ?? ''))) this.i++
-      return dau + esc(this.s.slice(batDau, this.i))
+      return `${dau}<mn>${esc(this.s.slice(batDau, this.i))}</mn>`
     }
     if (CHU.test(this.s[this.i] ?? '')) {
-      this.i++
-      return `${dau}<i>${esc(this.s[batDau])}</i>`
+      const ch = [...this.s.slice(this.i)][0]
+      this.i += ch.length
+      return `${dau}<mi>${esc(ch)}</mi>`
     }
     return dau
   }
@@ -129,20 +140,20 @@ class Parser {
       this.i++
       const trong = this.seq(false)
       if (this.s[this.i] === ')') this.i++
-      return `<span class="ct-ngoac">(</span>${trong}<span class="ct-ngoac">)</span>`
+      return `<mrow>${mo('(')}${trong}${mo(')')}</mrow>`
     }
 
     if (c === '"') {
       const het = this.s.indexOf('"', this.i + 1)
       const text = this.s.slice(this.i + 1, het < 0 ? undefined : het)
       this.i = het < 0 ? this.s.length : het + 1
-      return `<span class="ct-chu">${esc(text)}</span>`
+      return `<mtext class="ct-chu">${esc(text)}</mtext>`
     }
 
     if (SO.test(c)) {
       const batDau = this.i
       while (SO.test(this.s[this.i] ?? '') || ((this.s[this.i] === '.' || this.s[this.i] === ',') && SO.test(this.s[this.i + 1] ?? ''))) this.i++
-      return `<span class="ct-so">${esc(this.s.slice(batDau, this.i))}</span>`
+      return `<mn>${esc(this.s.slice(batDau, this.i))}</mn>`
     }
 
     if (CHU.test(c)) {
@@ -155,16 +166,18 @@ class Parser {
       }
       if (HAM.has(tu)) {
         this.i = j
-        return `<span class="ct-ham">${tu}</span>`
+        return `<mi>${tu}</mi>` // nhiều chữ cái: MathML tự in thẳng
       }
       // Mỗi chữ cái là một biến riêng (gt = g·t); chữ Unicode (Hy Lạp, tiếng Việt) cũng vậy.
       const ch = [...this.s.slice(this.i)][0]
       this.i += ch.length
-      return `<i>${esc(ch)}</i>`
+      return `<mi>${esc(ch)}</mi>`
     }
 
     this.i++
-    return `<span class="ct-ky-hieu">${esc(c)}</span>`
+    if (c === '|') return '<mo stretchy="false" lspace="0" rspace="0">&#124;</mo>' // giá trị tuyệt đối: sát biểu thức, không như toán tử hai ngôi
+    if (c === '–' || c === '—') return `<mtext>${c}</mtext>` // gạch ngang trong chữ (y–t), không phải dấu trừ
+    return mo(c)
   }
 
   /** Đọc phần trong ngoặc của sqrt(...), frac(a, b), root(n, x); con trỏ đang ở sau dấu `(`. */
@@ -176,9 +189,9 @@ class Parser {
       b = this.seq(false)
     }
     if (this.s[this.i] === ')') this.i++
-    if (ten === 'sqrt') return `<span class="ct-can">${DAU_CAN}<span class="ct-can-noi">${a}</span></span>`
-    if (ten === 'frac') return `<span class="ct-ps"><span class="ct-tu">${a}</span><span class="ct-mau">${b}</span></span>`
-    return `<span class="ct-can"><sup class="ct-bac">${a}</sup>${DAU_CAN}<span class="ct-can-noi">${b}</span></span>`
+    if (ten === 'sqrt') return `<msqrt>${mrow(a)}</msqrt>`
+    if (ten === 'frac') return `<mfrac>${mrow(a)}${mrow(b)}</mfrac>`
+    return `<mroot>${mrow(b)}${mrow(a)}</mroot>` // mroot: gốc trước, bậc sau
   }
 }
 
@@ -197,13 +210,15 @@ function docThanhChu(src: string): string {
     .trim()
 }
 
-/** Chuyển một công thức (cú pháp ở đầu file) thành HTML. `khoi` = true: công thức đứng riêng một dòng, chữ to (thẻ span display:block để dùng được cả trong mục danh sách). */
+/**
+ * Chuyển một công thức (cú pháp ở đầu file) thành HTML chứa MathML.
+ * `khoi` = true: công thức đứng riêng một dòng, chữ to, căn giữa (bọc span display:block để dùng được cả trong mục danh sách).
+ */
 export function veCongThuc(src: string, khoi = false): string {
-  const html = new Parser(src.trim()).parse()
+  const inner = new Parser(src.trim()).parse()
   const nhan = esc(docThanhChu(src))
-  return khoi
-    ? `<span class="ct ct-khoi" role="math" aria-label="${nhan}">${html}</span>`
-    : `<span class="ct" role="math" aria-label="${nhan}">${html}</span>`
+  const math = `<math${khoi ? ' display="block"' : ''} aria-label="${nhan}">${inner}</math>`
+  return khoi ? `<span class="ct ct-khoi">${math}</span>` : `<span class="ct">${math}</span>`
 }
 
 /**

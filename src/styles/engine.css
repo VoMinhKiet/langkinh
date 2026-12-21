@@ -259,50 +259,24 @@ html.no-fx .khoi-noi-dung > summary::before, html[data-theme='codien'] .khoi-noi
 
 /* Nút về mặc định ở cuối bảng tham số. */
 .bang-tham-so .ve-mac-dinh { margin-top: 0.9rem; }
-.bang-tham-so .ve-mac-dinh:disabled { opacity: 0.5; cursor: default; }
 
 /* Vùng vẽ SVG cho bài tĩnh: đúng tỉ lệ theo viewBox, co giãn theo bề rộng khung. */
 .svg-sim { display: block; width: 100%; height: auto; }
 
-/* Công thức (xem engine/models/formula.ts): font toán, chữ to hơn thân bài, căn có vạch ngang, phân số xếp tầng. */
-.ct {
-  --font-toan: 'Cambria Math', 'STIX Two Math', 'Latin Modern Math', 'Times New Roman', 'Noto Serif', serif;
-  font-family: var(--font-toan);
-  font-size: 1.2em;
-  line-height: 1.25;
-  color: var(--text-h);
-  white-space: nowrap;
+/* Công thức (xem engine/models/formula.ts): trình duyệt tự dàn trang MathML kiểu TeX, ở đây chỉ chỉnh phông, cỡ chữ và khung. */
+.ct { color: var(--text-h); white-space: nowrap; }
+
+.ct math {
+  font-family: 'Cambria Math', 'STIX Two Math', 'Latin Modern Math', 'Noto Sans Math', 'Times New Roman', math, serif;
+  font-size: 1.25em;
+  math-style: normal;
 }
 
-.ct i { font-style: italic; }
-.ct .ct-so, .ct .ct-ham, .ct .ct-chu, .ct .ct-ky-hieu { font-style: normal; }
-.ct .ct-ham { margin: 0 0.12em 0 0.05em; }
-.ct .ct-chu { font-family: var(--font); font-size: 0.85em; margin-left: 0.2em; }
-.ct .ct-op { margin: 0 0.3em; }
-.ct .ct-mot-ngoi { margin: 0 0.05em 0 0.1em; }
-.ct .ct-phay { margin-right: 0.1em; }
-.ct sub, .ct sup { font-size: 0.7em; line-height: 0; }
-.ct sub + sup { margin-left: -0.5em; }
-.ct .ct-phay-tren { font-size: 0.95em; vertical-align: baseline; position: relative; top: -0.32em; margin: 0 0.04em 0 0.02em; }
-.ct sup.ct-phay-tren + sup { margin-left: -0.3em; }
-
-.ct .ct-can { display: inline-flex; align-items: stretch; vertical-align: middle; }
-.ct .ct-can-dau { flex: none; width: 0.7em; margin-right: -0.02em; overflow: visible; }
-.ct .ct-can-dau path { fill: none; stroke: currentColor; stroke-width: max(1.6px, 0.07em); stroke-linejoin: miter; vector-effect: non-scaling-stroke; }
-.ct .ct-can-noi { border-top: max(1.6px, 0.07em) solid currentColor; padding: 0.12em 0.15em 0.12em 0.1em; margin-top: 0.04em; }
-.ct .ct-bac { align-self: flex-start; font-size: 0.6em; margin-right: -0.4em; }
-
-/* Phân số: hai hàng cao bằng nhau nên vạch phân số luôn nằm đúng giữa hộp, thẳng với trục của dòng chữ dù tử và mẫu cao thấp khác nhau. */
-.ct .ct-ps { display: inline-grid; grid-template-rows: 1fr 1fr; justify-items: stretch; text-align: center; vertical-align: middle; margin: 0 0.15em; }
-.ct .ct-tu { align-self: end; padding: 0 0.25em 0.08em; border-bottom: max(1.6px, 0.07em) solid transparent; }
-.ct .ct-mau { align-self: start; padding: 0.08em 0.25em 0; border-top: max(1.6px, 0.07em) solid currentColor; }
-
-/* Công thức đứng riêng một dòng: to hơn, căn giữa, có nền nhạt để nổi bật. */
+/* Công thức đứng riêng một dòng: to hơn, căn giữa, nền nhạt, cuộn ngang nếu quá dài. */
 .ct.ct-khoi {
   display: block;
   margin: 0.9rem 0;
-  padding: 0.7rem 1rem;
-  font-size: 1.45em;
+  padding: 0.6rem 1rem;
   text-align: center;
   overflow-x: auto;
   background: color-mix(in srgb, var(--accent) 8%, var(--surface));
@@ -310,11 +284,17 @@ html.no-fx .khoi-noi-dung > summary::before, html[data-theme='codien'] .khoi-noi
   border-radius: calc(var(--radius) * 0.5);
 }
 
+/* Đơn vị đứng ngay sau số thì cách một khoảng mảnh: 10 m, 9,8 m/s². */
+.ct mn + mtext.ct-chu, .ct mn + msup > mrow:first-child > mtext.ct-chu { padding-inline-start: 0.22em; }
+.ct.ct-khoi math { font-size: 1.6em; display: block math; math-style: normal; }
+
 /* Lời giải từng bước trong đáp án: số bước rõ, mỗi bước một dòng. */
 .markdown details ol { margin: 0.4rem 0; padding-left: 1.6rem; }
 .markdown details ol li { margin: 0.35rem 0; padding-left: 0.2rem; }
 .markdown details ol li::marker { color: var(--accent); font-weight: 700; }
 .markdown details .kq { margin: 0.5rem 0 0; font-weight: 700; color: var(--text-h); }
 
-html.projector .ct { font-size: 1.25em; }
-.ct:not(.ct-khoi) { margin: 0 0.04em; }
+html.projector .ct math { font-size: 1.35em; }
+
+/* Nút bị khóa (vd "Lùi" khi t = 0, "Về mặc định" khi đã mặc định): mờ đi và bỏ bóng nổi để nhìn là biết không bấm được. */
+.nut:disabled { opacity: 0.45; cursor: not-allowed; box-shadow: none; transform: none; }

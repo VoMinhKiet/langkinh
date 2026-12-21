@@ -2,66 +2,75 @@ import { describe, expect, it } from 'vitest'
 import { marked } from 'marked'
 import { chenCongThuc, veCongThuc } from './formula.ts'
 
-describe('veCongThuc', () => {
-  it('căn bậc hai có dấu căn và vạch ngang phủ toàn bộ biểu thức bên trong', () => {
+describe('veCongThuc (xuất MathML)', () => {
+  it('căn bậc hai là <msqrt> bao trọn biểu thức bên trong', () => {
     const h = veCongThuc('sqrt(2h/g)')
-    expect(h).toContain('class="ct-can"')
-    expect(h).toContain('ct-can-dau')
-    expect(h).toMatch(/<span class="ct-can-noi">.*<i>h<\/i>.*<i>g<\/i>.*<\/span>/)
+    expect(h).toMatch(/<msqrt><mrow>.*<mi>h<\/mi>.*<mi>g<\/mi>.*<\/mrow><\/msqrt>/)
   })
-  it('căn lồng nhau và căn bậc n', () => {
-    expect(veCongThuc('sqrt(1 + sqrt(x))').match(/ct-can-noi/g)).toHaveLength(2)
-    expect(veCongThuc('root(3, x)')).toContain('<sup class="ct-bac">')
+  it('căn lồng nhau và căn bậc n (gốc trước, bậc sau)', () => {
+    expect(veCongThuc('sqrt(1 + sqrt(x))').match(/<msqrt>/g)).toHaveLength(2)
+    expect(veCongThuc('root(3, x)')).toContain('<mroot><mrow><mi>x</mi></mrow><mrow><mn>3</mn></mrow></mroot>')
   })
   it('phân số: tử và mẫu tách bằng dấu phẩy ở mức ngoài cùng', () => {
     const h = veCongThuc('frac(a + b, 2c)')
-    expect(h).toContain('<span class="ct-tu">')
-    expect(h).toContain('<span class="ct-mau">')
-    expect(h.indexOf('ct-tu')).toBeLessThan(h.indexOf('ct-mau'))
+    expect(h).toMatch(/<mfrac><mrow><mi>a<\/mi><mo>\+<\/mo><mi>b<\/mi><\/mrow><mrow><mn>2<\/mn><mi>c<\/mi><\/mrow><\/mfrac>/)
   })
   it('chỉ số dưới, lũy thừa, cả hai, nhóm trong ngoặc, số mũ âm', () => {
-    expect(veCongThuc('h_0')).toContain('<sub>0</sub>')
-    expect(veCongThuc('t^2')).toContain('<sup>2</sup>')
-    expect(veCongThuc('x_1^2')).toMatch(/<sub>.*<\/sub><sup>.*<\/sup>/)
-    expect(veCongThuc('x^(n+1)')).toMatch(/<sup><i>n<\/i>.*<span class="ct-op">\+<\/span>.*1.*<\/sup>/)
-    expect(veCongThuc('10^-3')).toContain('<sup>−3</sup>')
+    expect(veCongThuc('h_0')).toContain('<msub><mrow><mi>h</mi></mrow><mrow><mn>0</mn></mrow></msub>')
+    expect(veCongThuc('t^2')).toContain('<msup><mrow><mi>t</mi></mrow><mrow><mn>2</mn></mrow></msup>')
+    expect(veCongThuc('x_1^2')).toContain('<msubsup>')
+    expect(veCongThuc('x^(n+1)')).toMatch(/<msup>.*<mi>n<\/mi><mo>\+<\/mo><mn>1<\/mn>.*<\/msup>/)
+    expect(veCongThuc('10^-3')).toContain('<mo>−</mo><mn>3</mn>')
   })
-  it('chữ cái là biến nghiêng, tên hàm in thẳng, chữ trong ngoặc kép giữ nguyên', () => {
-    expect(veCongThuc('gt')).toBe('<span class="ct" role="math" aria-label="gt"><i>g</i><i>t</i></span>')
-    expect(veCongThuc('sin x')).toContain('<span class="ct-ham">sin</span>')
-    expect(veCongThuc('v = 3 "m/s"')).toContain('<span class="ct-chu">m/s</span>')
+  it("dấu phẩy trên v' và v'^2 nằm cùng vị trí chỉ số trên (như TeX)", () => {
+    expect(veCongThuc("v'")).toMatch(/<msup><mrow><mi>v<\/mi><\/mrow><mrow><mo [^>]*>′<\/mo><\/mrow><\/msup>/)
+    expect(veCongThuc("v'^2")).toMatch(/<msup><mrow><mi>v<\/mi><\/mrow><mrow><mo [^>]*>′<\/mo><mn>2<\/mn><\/mrow><\/msup>/)
   })
-  it('toán tử: - thành −, * thành ·, <= thành ≤; dấu trừ đầu biểu thức là một ngôi', () => {
-    const h = veCongThuc('-g*t <= 0')
-    expect(h).toContain('<span class="ct-mot-ngoi">−</span>')
-    expect(h).toContain('<span class="ct-op">·</span>')
-    expect(h).toContain('<span class="ct-op">≤</span>')
-    expect(veCongThuc('a - b')).toContain('<span class="ct-op">−</span>')
+  it('chữ cái là <mi>, tên hàm một <mi> nhiều chữ, chữ trong ngoặc kép là <mtext>', () => {
+    expect(veCongThuc('gt')).toContain('<mi>g</mi><mi>t</mi>')
+    expect(veCongThuc('sin x')).toContain('<mi>sin</mi><mi>x</mi>')
+    expect(veCongThuc('v = 3 "m/s"')).toContain('<mtext class="ct-chu">m/s</mtext>')
+  })
+  it('toán tử: - thành −, * thành ·, <= thành ≤, < và > là toán tử có thoát', () => {
+    const h = veCongThuc('-g*t <= 0 < 1')
+    expect(h).toContain('<mo form="prefix">−</mo>') // dấu trừ đầu biểu thức là một ngôi
+    expect(veCongThuc('a - b')).toContain('<mo>−</mo>')
+    expect(h).toContain('<mo>·</mo>')
+    expect(h).toContain('<mo>≤</mo>')
+    expect(h).toContain('<mo>&lt;</mo>')
+  })
+  it('|v| sát biểu thức, gạch ngang y–t là chữ chứ không phải dấu trừ', () => {
+    expect(veCongThuc('|v|')).toContain('lspace="0"')
+    expect(veCongThuc('y–t')).toContain('<mtext>–</mtext>')
   })
   it('số thập phân dùng dấu phẩy hoặc chấm vẫn là một số', () => {
-    expect(veCongThuc('9,8')).toContain('<span class="ct-so">9,8</span>')
-    expect(veCongThuc('2.5')).toContain('<span class="ct-so">2.5</span>')
+    expect(veCongThuc('9,8')).toContain('<mn>9,8</mn>')
+    expect(veCongThuc('2.5')).toContain('<mn>2.5</mn>')
   })
   it('chữ Hy Lạp và chữ Việt đứng riêng một biến', () => {
-    expect(veCongThuc('Δt')).toContain('<i>Δ</i><i>t</i>')
+    expect(veCongThuc('Δt')).toContain('<mi>Δ</mi><mi>t</mi>')
   })
   it('thiếu ngoặc đóng không gây lỗi hay lặp vô hạn', () => {
-    expect(() => veCongThuc('sqrt(2h')).not.toThrow()
-    expect(() => veCongThuc('frac(a')).not.toThrow()
-    expect(() => veCongThuc('((x')).not.toThrow()
-    expect(() => veCongThuc(')')).not.toThrow()
-    expect(() => veCongThuc('"chưa đóng')).not.toThrow()
-    expect(() => veCongThuc('x^')).not.toThrow()
+    for (const s of ['sqrt(2h', 'frac(a', '((x', ')', '"chưa đóng', 'x^', 'root(', "'"]) expect(() => veCongThuc(s)).not.toThrow()
   })
   it('thoát ký tự HTML, không chèn được thẻ', () => {
     const h = veCongThuc('a<b & "<script>"')
     expect(h).not.toContain('<script>')
     expect(h).toContain('&lt;script&gt;')
   })
-  it('khối thì có lớp ct-khoi và nhãn đọc cho trình đọc màn hình', () => {
+  it('khối thì có display="block" và nhãn đọc cho trình đọc màn hình', () => {
     const h = veCongThuc('t = sqrt(2h_0/g)', true)
     expect(h).toContain('class="ct ct-khoi"')
+    expect(h).toContain('<math display="block"')
     expect(h).toContain('aria-label="t = căn bậc hai của (2h chỉ số 0/g)"')
+  })
+  it('mọi thẻ MathML đều mở và đóng cân bằng', () => {
+    const h = veCongThuc("t = sqrt(frac(2 h_0, g)) + root(3, x^2)_a - v'^2 \"m/s\"")
+    for (const t of ['math', 'mrow', 'msqrt', 'mfrac', 'msub', 'msup', 'msubsup', 'mroot', 'mi', 'mn', 'mo', 'mtext']) {
+      const mo = (h.match(new RegExp('<' + t + '[ >]', 'g')) ?? []).length
+      const dong = (h.match(new RegExp('</' + t + '>', 'g')) ?? []).length
+      expect(mo, t).toBe(dong)
+    }
   })
 })
 
@@ -84,7 +93,7 @@ describe('chenCongThuc', () => {
     expect(chenCongThuc('có 5 $ và 6 $ nữa')).toBe('có 5 $ và 6 $ nữa')
   })
   it('công thức khối nhiều dòng', () => {
-    expect(chenCongThuc('$$\nx = frac(1,\n2)\n$$')).toContain('ct-ps')
+    expect(chenCongThuc('$$\nx = frac(1,\n2)\n$$')).toContain('<mfrac>')
   })
 })
 
@@ -104,16 +113,16 @@ describe('qua marked thật', () => {
   })
   it('lồng sqrt/frac nhiều tầng, số mũ nhiều chữ số, chữ Việt có dấu', () => {
     const h = html('$sqrt(frac(sqrt(a), frac(1, sqrt(b))))$ $x^12$ $10^-12$ $đường đi s$')
-    expect(h.match(/ct-can-noi/g)).toHaveLength(3)
-    expect(h).toContain('<sup>12</sup>')
-    expect(h).toContain('<sup>−12</sup>')
-    expect(h).toContain('<i>đ</i>')
+    expect(h.match(/<msqrt>/g)).toHaveLength(3)
+    expect(h).toContain('<mn>12</mn>')
+    expect(h).toContain('<mo>−</mo><mn>12</mn>')
+    expect(h).toContain('<mi>đ</mi>')
   })
   it('$$ trong mục danh sách vẫn nằm trong <li>', () => {
     expect(html('1. Công thức: $$x^2$$')).toMatch(/<li>Công thức: <span class="ct ct-khoi"/)
   })
   it('dấu phẩy thập phân và dấu phẩy ngăn đối số', () => {
-    expect(veCongThuc('frac(2 * 10, 9,8)')).toContain('<span class="ct-so">9,8</span>')
-    expect(veCongThuc('frac(1, 2)')).toMatch(/ct-tu.*1.*ct-mau.*2/)
+    expect(veCongThuc('frac(2 * 10, 9,8)')).toContain('<mn>9,8</mn>')
+    expect(veCongThuc('frac(1, 2)')).toMatch(/<mfrac><mrow><mn>1<\/mn><\/mrow><mrow><mn>2<\/mn><\/mrow><\/mfrac>/)
   })
 })
