@@ -1,0 +1,25 @@
+import { hetVet } from '../../../../engine/models/tungDong.ts'
+import { defineSim } from '../../../../engine/models/types.ts'
+import content from './content.md?raw'
+import { meta } from './meta.ts'
+import { canhDang, init, loiKe, NHIP, step, type TrangThai } from './model.ts'
+import { draw, drawMa } from './view.ts'
+
+export const sim = defineSim<TrangThai>({
+  ...meta,
+  content,
+  mode: 'time',
+  fixedDt: 1 / 60,
+  nhip: NHIP,
+  init,
+  step,
+  xong: hetVet,
+  loiKe,
+  draw,
+  moSanHinhPhu: true,
+  hinhPhu: [{ ten: 'Chương trình', tenHinhChinh: 'Các bạn xếp hàng', draw: drawMa }],
+  readouts: [
+    { label: 'Số lần so sánh', digits: 0, value: (s) => canhDang(s).soSanh },
+    { label: 'Số lần đổi hoặc dời chỗ', digits: 0, value: (s) => canhDang(s).doiCho },
+  ],
+})

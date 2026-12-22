@@ -1,0 +1,323 @@
+// Sân khấu nhỏ: mỗi cảnh là một danh sách vật có tên, vị trí theo tỉ lệ khung. Hai cảnh liền nhau thì vật cùng tên tự trượt từ chỗ cũ tới chỗ mới.
+// Chỉ có hình học và màu; chữ do model của từng bài đưa vào.
+import type { DiemVe, Palette, View } from '../models/types.ts'
+import { BIEU_TUONG, veBieuTuong, type TenBieuTuong } from './bieuTuong.ts'
+import { drawArrow, mauChu, phaMau } from './drawing.ts'
+import type { NetMat } from './nhanVat.ts'
+import { MAU_AO, veBanNho, veDau, veDauDungSai, veDienThoai, veKhoa, veLaptop, veLoiThoai, veMayChu, veMayTinh, veRobot, veRouter, veSwitch, veTep, veThu, veThuMuc } from './veDoVat.ts'
+import { veBangNho, type BangNho } from './veBangNho.ts'
+import { chuaNut, chuVua, coTo, nenPhang, ngatDong, phongChu, phongMa, PHONG_MA, veKhung } from './veTin.ts'
+
+type Ctx = CanvasRenderingContext2D
+export type MauVat = 'red' | 'blue' | 'green' | 'yellow' | 'accent' | 'particle2' | 'surface' | 'grid' | 'sky' | 'muted'
+/** ban0–ban2: bạn nhỏ đứng; dau0–dau2: chỉ cái đầu; o: thẻ chữ nhật có chữ; tron: hình tròn có chữ. */
+export type HinhVat = TenBieuTuong | 'ban0' | 'ban1' | 'ban2' | 'dau0' | 'dau1' | 'dau2' | 'mayTinh' | 'laptop' | 'dienThoai' | 'mayChu' | 'router' | 'switch' | 'robot' | 'tep' | 'thuMuc' | 'khoa' | 'moKhoa' | 'thu' | 'dung' | 'sai' | 'o' | 'tron'
+
+export interface Vat {
+  /** Tên riêng: cùng tên ở hai cảnh là cùng một vật. */
+  k: string
+  hinh: HinhVat
+  /** Tâm, theo tỉ lệ bề rộng và chiều cao khung (0–1). */
+  x: number
+  y: number
+  /** Độ lệch thêm so với (x, y), theo cạnh chuẩn S: để cụm nhiều vật (lưới ô) không bị kéo giãn khi khung rộng. */
+  dx?: number
+  dy?: number
+  /** Nửa cỡ, theo cạnh chuẩn S của khung (khoảng bằng chiều cao). */
+  r: number
+  /** Chữ dưới vật. */
+  nhan?: string
+  /** Đặt nhãn phía trên vật, khi phía dưới có trục số hoặc chữ khác. */
+  nhanTren?: boolean
+  net?: NetMat | null
+  /** Độ đậm, 0–1. */
+  mo?: number
+  mau?: MauVat
+  /** Quầng vàng làm nổi vật. */
+  noi?: boolean
+  /** Chữ trong thẻ `o`, `tron`. Có \n thì xuống hàng. */
+  chu?: string
+  /** Bề ngang thẻ `o` so với chiều cao (mặc định 2). */
+  rong?: number
+  /** Bề ngang thẻ `o` không nhỏ hơn tỉ lệ này của bề rộng khung, để khung rộng và thấp (máy chiếu) thẻ vẫn đủ chỗ cho chữ. */
+  rk?: number
+  /** Chữ kiểu mã. */
+  ma?: boolean
+  /** Vật mới hiện ra thì đi từ chỗ của vật có tên này. */
+  tu?: string
+}
+export interface NoiVat {
+  a: string
+  b: string
+  mui?: boolean
+  dut?: boolean
+  dam?: boolean
+  mau?: MauVat
+  chu?: string
+}
+export interface ChuSan {
+  chu: string
+  x: number
+  y: number
+  /** Bề rộng tối đa, theo tỉ lệ khung. */
+  w?: number
+  /** Cỡ so với cỡ chữ chuẩn. */
+  co?: number
+  dam?: boolean
+  mau?: MauVat
+  /** Có khung nền màu này. */
+  nen?: MauVat
+  trai?: boolean
+  ma?: boolean
+}
+export interface ThoaiSan {
+  /** Vật đang nói. */
+  k: string
+  chu: string
+  x: number
+  y: number
+  w: number
+}
+export interface San {
+  vat: readonly Vat[]
+  noi?: readonly NoiVat[]
+  chu?: readonly ChuSan[]
+  thoai?: readonly ThoaiSan[]
+  /** Bảng nhỏ đặt trong một ô chữ nhật (tỉ lệ khung, x y là góc trên bên trái). */
+  bang?: readonly (BangNho & { x: number; y: number; w: number; h: number })[]
+  /** Nét vẽ riêng của bài, nằm dưới các vật. `p` đổi tỉ lệ khung thành pixel, `s` là cạnh chuẩn. */
+  rieng?(ctx: Ctx, p: (x: number, y: number) => readonly [number, number], s: number, c: Palette, co: number): void
+  /** Chừa hàng nút ở trên cả khi chỉ mở một hình (cảnh có vật nằm sát góc trên bên phải). */
+  chua?: boolean
+  /** Mặt đất bắt đầu từ tỉ lệ này của chiều cao. */
+  dat?: number
+}
+
+const laBan = (h: string): boolean => /^ban\d$/.test(h)
+/** Hàng nút chừa ở lần vẽ gần nhất, để bấm trên hình khớp với chỗ đã vẽ. */
+let trenVe = 0
+const khungSan = (w: number, h: number, tren: number) => ({ s: Math.min(w * 0.62, h - tren), tren, w, h: h - tren })
+const rongThe = (v: Vat, g: { s: number; w: number }) => Math.max(v.rong ?? 2, v.rk ? (v.rk * g.w) / (2 * v.r * g.s) : 0)
+const lerp = (a: number, b: number, u: number) => a + (b - a) * u
+
+function veVat(ctx: Ctx, v: Vat, x: number, y: number, r: number, co: number, c: Palette): void {
+  const mau = v.mau ? c[v.mau] : undefined
+  const net = v.net === undefined ? 'vui' : v.net
+  const h = v.hinh
+  if (laBan(h)) {
+    const n = Number(h[3])
+    return veBanNho(ctx, x, y + r, r * 2, r * 1.02, mau ?? c[MAU_AO[(n * 2 + 1) % MAU_AO.length]], net ?? 'vui', c, n)
+  }
+  if (/^dau\d$/.test(h)) return veDau(ctx, x, y, r * 0.9, net ?? 'vui', c, Number(h[3]))
+  switch (h) {
+    case 'mayTinh': return veMayTinh(ctx, x, y, r, net, c, mau)
+    case 'laptop': return veLaptop(ctx, x, y, r, net, c, mau)
+    case 'dienThoai': return veDienThoai(ctx, x, y, r, net, c, mau)
+    case 'mayChu': return veMayChu(ctx, x, y, r, net, c, mau)
+    case 'router': return veRouter(ctx, x, y, r, net, c, mau)
+    case 'switch': return veSwitch(ctx, x, y, r, c, mau)
+    case 'robot': return veRobot(ctx, x, y, r, net ?? 'vui', c, mau)
+    case 'tep': return veTep(ctx, x, y, r, c, mau)
+    case 'thuMuc': return veThuMuc(ctx, x, y, r, c, mau)
+    case 'thu': return veThu(ctx, x, y, r, c, mau)
+    case 'khoa': return veKhoa(ctx, x, y, r, true, c, mau)
+    case 'moKhoa': return veKhoa(ctx, x, y, r, false, c, mau)
+    case 'dung': return veDauDungSai(ctx, x, y, r, true, c)
+    case 'sai': return veDauDungSai(ctx, x, y, r, false, c)
+    case 'tron': {
+      ctx.fillStyle = phaMau(ctx, c.surface, mau ?? c.surface, 0.5)
+      ctx.strokeStyle = c.ink
+      ctx.lineWidth = 2.2 * c.line
+      ctx.beginPath()
+      ctx.arc(x, y, r, 0, Math.PI * 2)
+      ctx.fill()
+      ctx.stroke()
+      if (v.chu) {
+        ctx.fillStyle = c.text
+        ctx.textAlign = 'center'
+        ctx.textBaseline = 'middle'
+        chuVua(ctx, v.chu, x, y + r * 0.05, r * 1.7, Math.min(r * 1.05, co * 1.6), v.ma ? PHONG_MA : c.font, true)
+      }
+      return
+    }
+    case 'o': {
+      const w = r * 2 * (v.rong ?? 2)
+      veKhung(ctx, x - w / 2, y - r, w, r * 2, Math.min(r * 0.35, 10), phaMau(ctx, c.surface, mau ?? c.surface, 0.42), c.ink, 2.2 * c.line)
+      const dong = (v.chu ?? '').split('\n')
+      ctx.fillStyle = c.text
+      ctx.textAlign = 'center'
+      ctx.textBaseline = 'middle'
+      const cd = Math.min(co * 1.15, (r * 1.7) / dong.length / 1.2)
+      dong.forEach((d, i) => chuVua(ctx, d, x, y + (i - (dong.length - 1) / 2) * cd * 1.25 + cd * 0.04, w - cd * 0.7, cd, v.ma ? PHONG_MA : c.font, true))
+      return
+    }
+    default:
+      if (h in BIEU_TUONG) veBieuTuong(ctx, h as TenBieuTuong, x, y, r, c)
+  }
+}
+
+/** Vẽ cảnh `a` đang chuyển sang cảnh `b` ở mức `u` (0 là đúng cảnh a). */
+export function veSan(ctx: Ctx, view: View, a: San, b: San = a, u = 0): void {
+  const { width: w, height: h, palette: c } = view
+  nenPhang(ctx, view)
+  trenVe = view.haiHinh ? chuaNut(view) * 0.8 : a.chua ? chuaNut(view) : 0
+  const g = khungSan(w, h, trenVe)
+  const co = coTo(view)
+  ctx.save()
+  if (a.dat !== undefined) {
+    const y = g.tren + a.dat * g.h
+    ctx.fillStyle = phaMau(ctx, c.surface, c.ground, 0.75)
+    ctx.fillRect(0, y, w, h - y)
+    ctx.strokeStyle = c.ink
+    ctx.lineWidth = 1.8 * c.line
+    ctx.beginPath()
+    ctx.moveTo(0, y)
+    ctx.lineTo(w, y)
+    ctx.stroke()
+  }
+  const canhVe = u < 0.5 ? a : b
+  if (canhVe.rieng) {
+    ctx.save()
+    canhVe.rieng(ctx, (x, y) => [x * g.w, g.tren + y * g.h], g.s, c, co)
+    ctx.restore()
+  }
+  for (const t of canhVe.bang ?? []) veBangNho(ctx, { x: t.x * g.w, y: g.tren + t.y * g.h, w: t.w * g.w, h: t.h * g.h }, t, c, co)
+  // Vị trí đang có của từng vật.
+  const ma = new Map(a.vat.map((v) => [v.k, v]))
+  const mb = new Map(b.vat.map((v) => [v.k, v]))
+  /** Thẻ có `rk` thì nới bề ngang theo khung. */
+  const noi_ = (v: Vat): Vat => (v.rk ? { ...v, rong: rongThe(v, g) } : v)
+  const cho = new Map<string, { v: Vat; x: number; y: number; r: number; mo: number }>()
+  const px = (v: Vat) => ({ x: v.x + ((v.dx ?? 0) * g.s) / g.w, y: v.y + ((v.dy ?? 0) * g.s) / g.h, r: v.r })
+  const dat = (v: Vat, p: { x: number; y: number; r: number }, mo: number) => cho.set(v.k, { v: noi_(v), x: p.x * g.w, y: g.tren + p.y * g.h, r: p.r * g.s, mo })
+  for (const v of a.vat) {
+    const n = mb.get(v.k)
+    const [p, q] = [px(v), n ? px(n) : null]
+    if (!n || !q) dat(v, p, (v.mo ?? 1) * (1 - u))
+    else dat(u < 0.5 ? v : n, { x: lerp(p.x, q.x, u), y: lerp(p.y, q.y, u), r: lerp(p.r, q.r, u) }, lerp(v.mo ?? 1, n.mo ?? 1, u))
+  }
+  if (u > 0) {
+    for (const n of b.vat) {
+      if (ma.has(n.k)) continue
+      const goc = px(n.tu ? (ma.get(n.tu) ?? n) : n)
+      const q = px(n)
+      dat(n, { x: lerp(goc.x, q.x, u), y: lerp(goc.y, q.y, u), r: n.r * (0.6 + 0.4 * u) }, (n.mo ?? 1) * Math.min(1, u * 1.6))
+    }
+  }
+  const canh = u < 0.5 ? a : b
+  // Dây nối ở dưới cùng.
+  for (const d of canh.noi ?? []) {
+    const [p, q] = [cho.get(d.a), cho.get(d.b)]
+    if (!p || !q) continue
+    const dai = Math.hypot(q.x - p.x, q.y - p.y)
+    if (dai < 4) continue
+    const [ux, uy] = [(q.x - p.x) / dai, (q.y - p.y) / dai]
+    const rongCua = (v: { v: Vat; r: number }) => (v.v.hinh === 'o' ? Math.min(v.r / Math.max(0.01, Math.abs(uy)), (v.r * (v.v.rong ?? 2)) / Math.max(0.01, Math.abs(ux))) : v.r * (v.v.noi ? 1.36 : 1.08))
+    const [k1, k2] = [d.mui ? rongCua(p) + 4 : 0, d.mui ? rongCua(q) + 5 : 0]
+    if (k1 + k2 > dai - 6) continue
+    ctx.globalAlpha = Math.min(p.mo, q.mo)
+    const [x1, y1, x2, y2] = [p.x + ux * k1, p.y + uy * k1, q.x - ux * k2, q.y - uy * k2]
+    const mau = d.mau ? c[d.mau] : c.ink
+    if (d.mui && !d.dut) drawArrow(ctx, x1, y1, x2, y2, mau, (d.dam ? 5 : 3) * c.line)
+    else {
+      ctx.strokeStyle = mau
+      ctx.lineWidth = (d.dam ? 5 : 2.6) * c.line
+      ctx.setLineDash(d.dut ? [7, 6] : [])
+      ctx.beginPath()
+      ctx.moveTo(x1, y1)
+      ctx.lineTo(x2, y2)
+      ctx.stroke()
+      ctx.setLineDash([])
+    }
+    if (d.chu) {
+      const [mx, my] = [(x1 + x2) / 2, (y1 + y2) / 2]
+      phongChu(ctx, c, co * 0.95, true)
+      const wc = ctx.measureText(d.chu).width + co * 0.8
+      veKhung(ctx, mx - wc / 2, my - co * 0.75, wc, co * 1.5, co * 0.5, c.surface, c.ink, 1.5 * c.line)
+      ctx.fillStyle = c.text
+      ctx.textAlign = 'center'
+      ctx.textBaseline = 'middle'
+      ctx.fillText(d.chu, mx, my + co * 0.04)
+    }
+  }
+  for (const { v, x, y, r, mo } of cho.values()) {
+    if (mo <= 0.02 || r < 1) continue
+    ctx.globalAlpha = mo
+    if (v.noi) {
+      const wn = v.hinh === 'o' ? r * (v.rong ?? 2) + 7 : r * 1.28
+      const hn = v.hinh === 'o' ? r + 7 : r * 1.28
+      veKhung(ctx, x - wn, y - hn, wn * 2, hn * 2, Math.min(18, hn * 0.4), phaMau(ctx, c.surface, c.yellow, 0.45), c.accent, 2.6 * c.line)
+    }
+    veVat(ctx, v, x, y, r, co, c)
+    if (v.nhan) {
+      ctx.textAlign = 'center'
+      ctx.textBaseline = 'middle'
+      ctx.lineJoin = 'round'
+      phongChu(ctx, c, co, true)
+      const dong = v.nhan.split('\n')
+      // Nhãn ở sát đáy khung thì lùi lên, thà chạm vào vật còn hơn bị cắt.
+      const yN = v.nhanTren ? y - r - co * 0.95 : Math.min(y + r + (v.noi ? r * 0.28 : 0) + co * 0.95, h - co * (0.7 + (dong.length - 1) * 1.2))
+      dong.forEach((d, i) => {
+        // Nhãn ở sát mép thì lùi vào cho khỏi bị cắt.
+        const nua = ctx.measureText(d).width / 2 + 5
+        const xN = nua * 2 > w ? w / 2 : Math.max(nua, Math.min(w - nua, x))
+        ctx.strokeStyle = c.surface
+        ctx.lineWidth = 4 * c.line
+        ctx.strokeText(d, xN, yN + i * co * 1.2)
+        ctx.fillStyle = c.text
+        ctx.fillText(d, xN, yN + i * co * 1.2)
+      })
+    }
+  }
+  ctx.globalAlpha = 1
+  for (const t of canh.thoai ?? []) {
+    const p = cho.get(t.k)
+    if (!p) continue
+    phongChu(ctx, c, co, true)
+    const wT = t.w * g.w
+    const dong = ngatDong(ctx, t.chu, wT - co * 1.4)
+    const hT = co * (dong.length * 1.32 + 0.9)
+    const [x, y] = [Math.max(4, Math.min(w - wT - 4, t.x * g.w - wT / 2)), Math.max(4, Math.min(h - hT - 4, g.tren + t.y * g.h - hT / 2))]
+    // Đuôi chỉ tới mép vật.
+    const [tx, ty] = [p.x, laBan(p.v.hinh) ? p.y - p.r * 0.5 : p.y]
+    const [dx, dy] = [x + wT / 2 - tx, y + hT / 2 - ty]
+    const d = Math.hypot(dx, dy) || 1
+    const lui = p.r * (laBan(p.v.hinh) ? 0.62 : 0.95)
+    veLoiThoai(ctx, x, y, wT, hT, tx + (dx / d) * lui, ty + (dy / d) * lui, c)
+    ctx.fillStyle = c.text
+    ctx.textAlign = 'center'
+    ctx.textBaseline = 'middle'
+    phongChu(ctx, c, co, true)
+    dong.forEach((s, i) => ctx.fillText(s, x + wT / 2, y + hT / 2 + (i - (dong.length - 1) / 2) * co * 1.32))
+  }
+  for (const t of canh.chu ?? []) {
+    const cc = co * (t.co ?? 1)
+    const wM = (t.w ?? 0.9) * g.w
+    if (t.ma) phongMa(ctx, cc, t.dam)
+    else phongChu(ctx, c, cc, t.dam)
+    const dong = t.chu.split('\n').flatMap((d) => (t.ma ? [d] : ngatDong(ctx, d, wM - (t.nen ? cc : 0))))
+    const hT = cc * dong.length * 1.32
+    const rong = Math.min(wM, Math.max(...dong.map((d) => ctx.measureText(d).width)) + (t.nen ? cc * 1.2 : 0))
+    const x = t.x * g.w
+    const y = g.tren + t.y * g.h
+    if (t.nen) veKhung(ctx, t.trai ? x : x - rong / 2, y - hT / 2 - cc * 0.32, rong, hT + cc * 0.64, cc * 0.45, phaMau(ctx, c.surface, c[t.nen], 0.42), c.ink, 1.8 * c.line)
+    ctx.fillStyle = t.mau ? (t.mau === 'muted' ? c.muted : mauChu(ctx, c[t.mau], c)) : c.text
+    ctx.textAlign = t.trai ? 'left' : 'center'
+    ctx.textBaseline = 'middle'
+    dong.forEach((d, i) => chuVua(ctx, d, t.trai ? x + (t.nen ? cc * 0.6 : 0) : x, y + (i - (dong.length - 1) / 2) * cc * 1.32, rong, cc, t.ma ? PHONG_MA : c.font, t.dam))
+  }
+  ctx.restore()
+}
+
+/** Vật nằm dưới con trỏ (vật vẽ sau ở trên thì được ưu tiên), dùng cho bước không có hình thứ hai. */
+export function vatTai(san: San, d: DiemVe, chon?: (k: string) => boolean): string | null {
+  const g = khungSan(d.width, d.height, trenVe)
+  for (let i = san.vat.length - 1; i >= 0; i--) {
+    const v = san.vat[i]
+    if (chon && !chon(v.k)) continue
+    const r = Math.max(12, v.r * g.s * 1.1)
+    const rx = v.hinh === 'o' ? r * rongThe(v, g) : r
+    if (Math.abs(d.x - v.x * g.w - (v.dx ?? 0) * g.s) <= rx && Math.abs(d.y - g.tren - v.y * g.h - (v.dy ?? 0) * g.s) <= r) return v.k
+  }
+  return null
+}

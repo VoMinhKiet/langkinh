@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import type { SimMeta } from '../../models/registry.ts'
+import { HinhTin } from './HinhTin.tsx'
 import { MonIcon } from './MonIcon.tsx'
 
 /** Hình vẽ riêng của từng bài, khóa là `meta.hinh`. */
@@ -9,6 +10,7 @@ const HINH: Record<string, () => ReactNode> = {
   'va-cham-hat': HinhVaCham,
   'mang-te-bao': HinhMang,
   parabol: HinhParabol,
+  'day-bit': HinhDayBit,
   'giao-thoa-song': HinhGiaoThoa,
   'chuan-do': HinhChuanDo,
   'quang-hop': HinhQuangHop,
@@ -27,7 +29,7 @@ export function HinhBai({ meta }: { meta: SimMeta }) {
   const Hinh = meta.hinh ? HINH[meta.hinh] : undefined
   return (
     <span className="the-bai-hinh" aria-hidden="true">
-      {Hinh ? <Hinh /> : <MonIcon mon={meta.mon} size={56} />}
+      {Hinh ? <Hinh /> : meta.mon === 'tin' && meta.hinh ? <HinhTin ten={meta.hinh} /> : <MonIcon mon={meta.mon} size={56} />}
     </span>
   )
 }
@@ -148,6 +150,28 @@ function HinhParabol() {
         <circle cx="102.4" cy="58" r="4.5" fill="var(--c-red)" />
         <rect x="75.5" y="78.5" width="9" height="9" fill="var(--c-green)" />
       </g>
+    </svg>
+  )
+}
+
+/** Dãy đèn biểu diễn số nhị phân 11001 = 25. */
+function HinhDayBit() {
+  return (
+    <svg {...SVG}>
+      {[1, 1, 0, 0, 1].map((b, i) => (
+        <g key={i}>
+          <text x={24 + i * 28} y="22" fontSize="12" fontWeight="700" textAnchor="middle" fill="var(--text-muted)">
+            {2 ** (4 - i)}
+          </text>
+          <circle cx={24 + i * 28} cy="46" r="11.5" fill={b ? 'var(--c-yellow)' : 'var(--surface)'} stroke="var(--ink)" strokeWidth="2.5" />
+          <text x={24 + i * 28} y="51" fontSize="14" fontWeight="700" textAnchor="middle" fill={b ? 'var(--ink)' : 'var(--text-muted)'}>
+            {b}
+          </text>
+        </g>
+      ))}
+      <text x="80" y="84" fontSize="16" fontWeight="700" textAnchor="middle" fill="var(--text-h)">
+        = 25
+      </text>
     </svg>
   )
 }
