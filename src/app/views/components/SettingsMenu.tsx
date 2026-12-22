@@ -1,6 +1,7 @@
 import { introStore } from '../../models/intro.ts'
 import { useAutoPlay } from '../../viewmodels/useAutoPlay.ts'
 import { useEffectsMode } from '../../viewmodels/useEffectsMode.ts'
+import { useProjectorMode } from '../../viewmodels/useProjectorMode.ts'
 import { useSettingsMenu } from '../../viewmodels/useSettingsMenu.ts'
 import { useSoundMode } from '../../viewmodels/useSoundMode.ts'
 import { useTheme } from '../../viewmodels/useTheme.ts'
@@ -12,6 +13,7 @@ export function SettingsMenu() {
   const { effects, toggleEffects } = useEffectsMode()
   const { autoPlay, toggleAutoPlay } = useAutoPlay()
   const { sound, toggleSound, testSound } = useSoundMode()
+  const { projector, toggleProjector } = useProjectorMode()
   const { open, toggle, wrapRef, triggerRef, onBlur } = useSettingsMenu()
 
   return (
@@ -43,6 +45,13 @@ export function SettingsMenu() {
           <div className="dong-cai-dat">
             <span id="nhan-giao-dien">Giao diện</span>
             <ThemeToggle theme={theme} onChange={setTheme} />
+          </div>
+          {/* Màn hình rộng đã có nút này ở đầu trang (xem didong.css). */}
+          <div className="dong-cai-dat dong-may-chieu">
+            <span id="nhan-may-chieu">Chế độ máy chiếu</span>
+            <button type="button" className="nut" aria-pressed={projector} aria-labelledby="nhan-may-chieu" onClick={toggleProjector}>
+              {projector ? 'Bật' : 'Tắt'}
+            </button>
           </div>
           <div className="dong-cai-dat">
             <span id="nhan-hieu-ung">Hiệu ứng chuyển động</span>

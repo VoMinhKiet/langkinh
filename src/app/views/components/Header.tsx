@@ -23,7 +23,7 @@ export function Header() {
       <div className="cong-cu">
         <button
           type="button"
-          className="nut"
+          className="nut nut-may-chieu"
           aria-pressed={projector}
           aria-keyshortcuts="P"
           title="Bật/tắt chế độ máy chiếu (phím P)"

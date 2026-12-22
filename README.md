@@ -49,7 +49,7 @@ Lăng Kính là ứng dụng web mô phỏng trực quan các môn Khoa học t�
 
 | Đã có | Chưa có |
 | --- | --- |
-| Trang chủ chọn môn → lớp, ô tìm bài (gõ không dấu cũng được), thẻ bài có hình minh họa, nhóm theo chủ đề | Bài mô phỏng thật theo SGK (bài demo còn là bản nháp, chưa đối chiếu SGK) |
+| Trang chủ hỏi lớp một lần rồi chỉ hiện bài của lớp đó, lọc theo môn, ô tìm bài trong mọi lớp (gõ không dấu cũng được), mục Vừa xem | Bài mô phỏng thật theo SGK (bài demo còn là bản nháp, chưa đối chiếu SGK) |
 | Khung mô phỏng chung: chạy, tạm dừng, đặt lại, chọn tốc độ, thanh trượt và ô nhập số (nhận cả dấu phẩy lẫn dấu chấm), đồ thị theo thời gian, số hiển thị | Nút chạy từng bước, phím tắt điều khiển, nút về mặc định |
 | Hai giao diện, bảng Cài đặt (giao diện, hiệu ứng, tự chạy, âm thanh), nhân vật Lăng gợi ý | Chạy khi mất mạng (PWA) |
 | Chế độ trình chiếu, phím **P**, nhớ lựa chọn trong trình duyệt | Kiểm thử tự động (Vitest) |
@@ -154,7 +154,7 @@ Nguyên tắc: tách `model.ts` (công thức) khỏi `view.ts` (hình vẽ). Nh
 3. Viết `view.ts`: nhận trạng thái và vẽ lên canvas (hoặc `view.tsx` cho SVG). Màu lấy từ bảng màu `palette` (đọc từ biến CSS bằng `readThemeColor`), không ghi cứng mã màu; độ dày nét nhân với `palette.line` để dày hơn khi trình chiếu.
 4. Viết `meta.ts`: mã bài, tên, môn, lớp, chủ đề trong chương trình, danh sách tham số cho giáo viên chỉnh (tên, đơn vị, giá trị nhỏ nhất, lớn nhất, mặc định), 2 đến 3 câu hỏi gợi mở, khóa hình minh họa `hinh` (tùy chọn, vẽ SVG trong `HinhBai.tsx`) và `chuaDuyet: true` khi nội dung còn là bản nháp chưa đối chiếu SGK.
 5. Viết `viewModel.ts`: ghép `meta`, công thức, hình vẽ, đồ thị và số hiển thị bằng `defineSim`.
-6. Viết `content.md` với 4 mục: Lý thuyết, Hướng dẫn, Câu hỏi gợi mở, Tự kiểm tra.
+6. Viết `content.md` với 5 mục: Ghi nhớ (đúng 3 gạch đầu dòng, luôn hiện ở đầu), Lý thuyết, Hướng dẫn, Câu hỏi gợi mở, Tự kiểm tra.
 7. Đăng kí mô phỏng trong `src/app/models/registry.ts`: thêm một dòng gồm `meta` và hàm `load` (nạp `viewModel.ts` bằng `import()`).
 8. Chạy `npm run lint` và `npm run build`. Cả hai phải không báo lỗi.
 9. Trước khi coi là xong, kiểm tra từng mục:
@@ -190,7 +190,7 @@ Mở đường dẫn `http://localhost:4173/langkinh/` (có `/langkinh/` ở cu�
 
 **Dùng trong tiết học.**
 
-1. Chọn môn, lớp và bài ở trang chủ.
+1. Chọn lớp ở trang chủ (app nhớ lại cho lần sau), rồi chọn môn và bài. Xem nhiều khối thì chọn "Mọi lớp".
 2. Kéo thanh hoặc nhập số vào bảng tham số. Hình vẽ cập nhật ngay.
 3. Dùng nút chạy, tạm dừng, đặt lại và chọn tốc độ chậm để trình bày từng giai đoạn của hiện tượng.
 4. Bật **chế độ trình chiếu** (nút trên đầu trang hoặc phím **P**) trước khi chiếu lên máy chiếu hoặc TV: chữ to, tương phản cao, cả bài vừa một màn hình.

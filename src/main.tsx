@@ -1,6 +1,8 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import './styles/index.css'
+import './styles/trangchu.css'
+import './styles/didong.css'
 import { applyPreferences } from './app/models/preferences.ts'
 import App from './app/App.tsx'
 

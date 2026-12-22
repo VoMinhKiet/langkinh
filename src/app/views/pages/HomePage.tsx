@@ -1,9 +1,9 @@
-import { Link } from 'react-router'
 import { Mascot } from '../../../engine/views/Mascot.tsx'
-import { TEN_MON, THU_TU_MON } from '../../models/mon.ts'
-import type { SimMeta } from '../../models/registry.ts'
+import { dongPhu, tenLop } from '../../models/trangChu.ts'
+import { useTieuDeTrang } from '../../viewmodels/useTieuDeTrang.ts'
 import { useTrangChu } from '../../viewmodels/useTrangChu.ts'
-import { HinhBai } from '../components/HinhBai.tsx'
+import { DongBai } from '../components/DongBai.tsx'
+import { HinhLop } from '../components/HinhLop.tsx'
 import { LapLanh } from '../components/LapLanh.tsx'
 import { MonIcon } from '../components/MonIcon.tsx'
 
@@ -14,34 +14,12 @@ const SAO_HERO = [
   { x: '93%', y: '62%', s: '1.2rem', d: '0.5s' },
 ]
 
-/** Thẻ một bài: hình minh họa lớn, nhãn (lớp, chủ đề, bản nháp), tên, tóm tắt, nút chạy. */
-function TheBai({ meta: s, hienChuDe }: { meta: SimMeta; hienChuDe: boolean }) {
-  return (
-    <Link to={`/bai/${s.id}`} className="the-bai">
-      <HinhBai meta={s} />
-      <span className="the-bai-noi">
-        <span className="the-bai-nhan">
-          <span className="nhan-lop">Lớp {s.lop}</span>
-          {hienChuDe && <span className="nhan-chu-de">{s.chuDe}</span>}
-          {s.chuaDuyet && (
-            <span className="nhan-nhap" title="Nội dung đang chờ đối chiếu với SGK">
-              Bản nháp
-            </span>
-          )}
-        </span>
-        <strong>{s.title}</strong>
-        {s.tomTat && <span className="chi-tiet-phu">{s.tomTat}</span>}
-        <span className="the-bai-chay">Chạy mô phỏng ▶</span>
-      </span>
-    </Link>
-  )
-}
-
+/** Trang chủ: chọn lớp một lần (app nhớ lại), sau đó chỉ hiện bài của lớp đó; gõ vào ô tìm thì tìm trong mọi lớp. */
 export function HomePage() {
-  const { mon, chonMon, lop, cacLop, chonLop, tuKhoa, setTuKhoa, nhom, soBai, coBaiNao, dangLoc, xoaBoLoc } =
-    useTrangChu()
-
-  let stt = 0 // thứ tự để các thẻ hiện lần lượt
+  useTieuDeTrang()
+  const tc = useTrangChu()
+  const { lop, mon, nhom, dangTim } = tc
+  const chonLop = !dangTim && lop === null
 
   return (
     <>
@@ -51,102 +29,129 @@ export function HomePage() {
           <Mascot size={72} />
         </span>
         <div className="hero-noi">
-          <h1>Chào em! Cùng khám phá khoa học nhé</h1>
-          <p className="chi-tiet-phu">Mô phỏng sinh động cho học sinh lớp 6–12, theo chương trình GDPT 2018.</p>
-          {coBaiNao && (
-            <input
-              type="search"
-              className="o-tim"
-              aria-label="Tìm bài"
-              placeholder="Tìm bài: tên, chủ đề..."
-              autoComplete="off"
-              value={tuKhoa}
-              onChange={(e) => setTuKhoa(e.target.value)}
-            />
-          )}
+          <h1>Chào bạn! Cùng khám phá khoa học nhé</h1>
+          <p className="chi-tiet-phu">{tc.tongSoBai} mô phỏng theo chương trình GDPT 2018</p>
         </div>
+        <input
+          type="search"
+          className="o-tim"
+          aria-label="Tìm bài trong mọi lớp"
+          placeholder="Tìm bài, ví dụ: parabol"
+          autoComplete="off"
+          enterKeyHint="search"
+          value={tc.tuKhoa}
+          onChange={(e) => tc.setTuKhoa(e.target.value)}
+        />
       </section>
 
-      <div className="thanh-loc">
-      <div className="the-mon-hang" role="group" aria-label="Chọn môn học">
-        {THU_TU_MON.map((m, i) => {
-          const n = soBai(m)
-          return (
-            <button
-              key={m}
-              type="button"
-              className="the-mon hien-len"
-              style={{ '--mau-mon': `var(--mon-${m})`, '--i': i + 1 } as React.CSSProperties}
-              aria-pressed={mon === m}
-              disabled={n === 0}
-              onClick={() => chonMon(m)}
-            >
-              <MonIcon mon={m} size={22} />
-              <strong>{TEN_MON[m]}</strong>
-              <span className="chi-tiet-phu">{n > 0 ? `${n} bài` : 'Sắp có'}</span>
-            </button>
-          )
-        })}
-      </div>
-
-      {coBaiNao && (
-        <div className="nhom-nut bo-loc" role="group" aria-label="Chọn lớp">
-          <button type="button" className="nut nut-nho" aria-pressed={lop === null} onClick={() => chonLop(null)}>
-            Tất cả lớp
+      {chonLop && (
+        <section className="chon-lop">
+          <h2>Bạn muốn xem lớp mấy?</h2>
+          <div className="cac-cap">
+            {tc.oLop.map((cap) => (
+              <div key={cap.ten} role="group" aria-label={cap.ten}>
+                <h3>{cap.ten}</h3>
+                <ul>
+                  {cap.lop.map(({ lop: l, so, mon: cacMon }) => (
+                    <li key={l}>
+                      <button
+                        type="button"
+                        className="nut o-lop"
+                        aria-label={`Lớp ${l}, ${so} bài: ${cacMon.map((m) => m.ten).join(', ')}`}
+                        disabled={so === 0}
+                        onClick={() => tc.chonLop(l)}
+                      >
+                        <HinhLop lop={l} />
+                        <strong>Lớp {l}</strong>
+                        <span className="o-lop-so">{so} bài</span>
+                        <span className="o-lop-mon">
+                          {cacMon.map((m) => (
+                            <span key={m.mon} style={{ color: `var(--mon-${m.mon}-chu)` }}>
+                              <MonIcon mon={m.mon} size={18} />
+                            </span>
+                          ))}
+                        </span>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+          <button type="button" className="nut nut-moi-lop" onClick={() => tc.chonLop('moi-lop')}>
+            Xem bài của mọi lớp ({tc.tongSoBai} bài) ›
           </button>
-          {cacLop.map((l) => (
-            <button key={l} type="button" className="nut nut-nho" aria-pressed={lop === l} onClick={() => chonLop(l)}>
-              Lớp {l}
-            </button>
-          ))}
+        </section>
+      )}
+
+      {!dangTim && lop !== null && (
+        <div className="thanh-loc">
+          <button type="button" className="nut nut-doi-lop" aria-label={`Đang xem ${tenLop(lop).toLowerCase()}, bấm để đổi lớp`} onClick={() => tc.chonLop(null)}>
+            {tenLop(lop)} <span aria-hidden="true">▾</span>
+          </button>
+          <div className="the-mon-hang" role="group" aria-label="Lọc theo môn">
+            {tc.cacMon.map((m) => (
+              <button
+                key={m.mon}
+                type="button"
+                className="the-mon"
+                style={{ '--mau-mon': `var(--mon-${m.mon})`, '--mau-mon-chu': `var(--mon-${m.mon}-chu)` } as React.CSSProperties}
+                aria-pressed={mon === m.mon}
+                aria-label={`${m.ten}, ${m.so} bài`}
+                onClick={(e) => {
+                  tc.chonMon(m.mon)
+                  e.currentTarget.scrollIntoView({ block: 'nearest', inline: 'center' })
+                }}
+              >
+                <MonIcon mon={m.mon} size={20} />
+                <strong>{m.ten}</strong>
+                <span className="so-bai">{m.so}</span>
+              </button>
+            ))}
+          </div>
         </div>
       )}
+
+      {!dangTim && mon === null && tc.vuaXem.length > 0 && (
+        <section className="nhom-bai">
+          <h2>Vừa xem</h2>
+          <ul className="luoi-bai">
+            {tc.vuaXem.map((s) => (
+              <li key={s.id}>
+                <DongBai meta={s} phu={dongPhu(s, true)} ghiNhanNhap={tc.ghiNhanNhap} />
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      {dangTim && nhom.length === 0 && (
+        <div className="rong" role="status">
+          <p>Không có bài nào khớp. Thử gõ ngắn hơn, ví dụ "sóng" hoặc "python".</p>
+          <button type="button" className="nut" onClick={() => tc.setTuKhoa('')}>
+            Xóa chữ đang tìm
+          </button>
+        </div>
+      )}
+
+      <div className="cac-nhom">
+        {nhom.map((n) => (
+          <section key={n.ten} className="nhom-bai" style={n.mon && ({ '--mau-mon-chu': `var(--mon-${n.mon}-chu)` } as React.CSSProperties)}>
+            <h2>
+              {n.mon && <MonIcon mon={n.mon} size={24} />} {n.ten}
+            </h2>
+            <ul className="luoi-bai">
+              {n.sims.map((s) => (
+                <li key={s.id}>
+                  <DongBai meta={s} phu={dongPhu(s, dangTim || (lop === 'moi-lop' && mon === null))} ghiNhanNhap={tc.ghiNhanNhap} />
+                </li>
+              ))}
+            </ul>
+          </section>
+        ))}
       </div>
 
-      {!coBaiNao ? (
-        <p className="rong">Chưa có bài nào.</p>
-      ) : nhom.length === 0 ? (
-        <div className="rong" role="status">
-          <p>Không tìm thấy bài nào phù hợp.</p>
-          {dangLoc && (
-            <button type="button" className="nut nut-nho" onClick={xoaBoLoc}>
-              Xóa bộ lọc
-            </button>
-          )}
-        </div>
-      ) : (
-        nhom.map((m) => (
-          <section key={m.mon} className="khoi" style={{ '--mau-mon': `var(--mon-${m.mon})` } as React.CSSProperties}>
-            <h2 className="tieu-de-mon">
-              <MonIcon mon={m.mon} size={28} /> {m.ten}
-            </h2>
-            {m.lops.map((l) => {
-              // Lớp có từ 2 chủ đề trở lên thì chia nhỏ theo chủ đề (tiêu đề nhỏ), khỏi lặp nhãn chủ đề trên thẻ.
-              const chiaChuDe = l.chuDes.length > 1
-              const theBai = (s: SimMeta) => (
-                <li key={s.id} className="hien-len" style={{ '--i': 6 + stt++ } as React.CSSProperties}>
-                  <TheBai meta={s} hienChuDe={!chiaChuDe} />
-                </li>
-              )
-              return (
-                <div key={l.lop}>
-                  <h3>Lớp {l.lop}</h3>
-                  {chiaChuDe ? (
-                    l.chuDes.map((cd) => (
-                      <div key={cd.chuDe} className="nhom-chu-de">
-                        <h4>{cd.chuDe}</h4>
-                        <ul className="luoi-bai">{cd.sims.map(theBai)}</ul>
-                      </div>
-                    ))
-                  ) : (
-                    <ul className="luoi-bai">{l.sims.map(theBai)}</ul>
-                  )}
-                </div>
-              )
-            })}
-          </section>
-        ))
-      )}
+      {tc.nhacNhap && <p className="nhac-nhap">✎ {tc.nhacNhap}</p>}
     </>
   )
 }
