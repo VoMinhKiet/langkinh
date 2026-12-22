@@ -22,3 +22,7 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Test chỉ chạy trên máy, không đưa lên GitHub
+*.test.ts
+*.test.tsx
