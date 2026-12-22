@@ -9,7 +9,7 @@ const RA_MS = 350
 const TIENG_THEO_CANH: readonly (readonly [number, number][])[] = [
   [],
   [[0, 520]],
-  [[200, 660], [900, 880]],
+  [[200, 660], [750, 880]],
   [[0, 659], [350, 784], [700, 880], [1050, 1047], [1400, 1319]], // 5 bong bóng = 5 nốt đi lên
 ]
 

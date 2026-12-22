@@ -6,9 +6,9 @@ import { loadPref, savePref } from './storage.ts'
 /**
  * Thời lượng ba cảnh đầu (ms); cảnh thứ tư (màn hình cuối) không tự hết giờ mà đợi người dùng bấm để vào app.
  * Cảnh: (0) đêm, trang sách khô khan; (1) lăng kính chen vào giữa người học và sách;
- * (2) bình minh, nắng xuyên lăng kính thành cầu vồng; (3) màn hình mới: mỗi bong bóng là một thí nghiệm của một môn. Ba cảnh đầu dài 6,8 giây.
+ * (2) bình minh, nắng xuyên lăng kính thành cầu vồng; (3) màn hình mới: mỗi bong bóng là một thí nghiệm của một môn. Ba cảnh đầu dài 5 giây.
  */
-export const INTRO_SCENES_MS = [2000, 1500, 3300] as const
+export const INTRO_SCENES_MS = [1500, 1100, 2400] as const
 
 /** Đang ở trang chủ (đường dẫn băm rỗng hoặc "#/"): chỉ tự chiếu intro ở đó, mở thẳng link bài thì vào bài luôn. */
 function dangODauTrang(): boolean {

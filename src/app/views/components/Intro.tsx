@@ -10,19 +10,23 @@ import { HinhHoaHoc, HinhSinhHoc, HinhTin, HinhToan, HinhVatLy } from './IntroMo
 /** Mô tả mỗi cảnh: không hiện trên màn hình, chỉ để trình đọc màn hình đọc cho người khiếm thị. */
 const LOI_DAN = [
   'Giữa đêm, trang sách khô khan quá…',
-  'Rồi một Lăng Kính chen vào giữa em và trang sách.',
+  'Rồi một Lăng Kính chen vào giữa bạn và trang sách.',
   'Bình minh lên, nắng xuyên qua lăng kính thành cầu vồng.',
   'Mỗi bong bóng là một thí nghiệm của một môn: quả bóng rơi (Vật lý), 2H₂ + O₂ thành 2H₂O (Hóa học), lai AaBb × AaBb cho tỉ lệ 9 : 3 : 3 : 1 (Sinh học), giải phương trình bậc hai bằng đồ thị (Toán), sắp xếp dãy số (Tin học).',
 ]
 
-/** Công thức "khô khan" bay lơ lửng ở các độ sâu khác nhau: x, y (em trên sân khấu 160×90), z (1/10 em), nghiêng (độ). */
+/**
+ * Công thức "khô khan" bay lơ lửng trước bức tường: x, y (em trên sân khấu 160×90), z (1/10 em), nghiêng (độ).
+ * Chỉ đặt ở chỗ trống: phía trên mặt bàn (y dưới ~52), không đụng học sinh (x 44–76), dấu "?" và cửa sổ (x từ 104, y tới 40).
+ * z nhỏ (sát tường) để khi căn phòng xoay thì chữ không trôi ra ngoài mép khung hình.
+ */
 const CONG_THUC = [
-  { t: 'v = v₀ + at', x: 6, y: 34, z: 40, r: -6 },
-  { t: 's = v₀t + ½at²', x: 14, y: 54, z: -80, r: 4 },
-  { t: 'Fe + S → FeS', x: 72, y: 12, z: -120, r: 3 },
-  { t: 'x² − 5x + 6 = 0', x: 8, y: 6, z: -60, r: -4 },
-  { t: 'F = m·a', x: 4, y: 74, z: 80, r: 5 },
-  { t: 'sin i = n·sin r', x: 118, y: 62, z: -100, r: -3 },
+  { t: 'v = v₀ + at', x: 22, y: 21, z: -20, r: -6 },
+  { t: 's = v₀t + ½at²', x: 9, y: 35, z: -60, r: 4 },
+  { t: 'Fe + S → FeS', x: 80, y: 28, z: -80, r: 3 },
+  { t: 'x² − 5x + 6 = 0', x: 10, y: 7, z: -60, r: -4 },
+  { t: 'F = m·a', x: 24, y: 49, z: -30, r: 5 },
+  { t: 'sin i = n·sin r', x: 112, y: 48, z: -80, r: -3 },
 ]
 
 /** Vài ngôi sao trong cửa sổ ban đêm (toạ độ trong khung 48×36). */
@@ -30,9 +34,9 @@ const SAO_DEM = [[24, 6], [32, 12], [40, 7], [28, 22], [38, 26], [18, 24], [6, 2
 
 /** Vài ngôi sao lấp lánh quanh tiêu đề (đơn vị em của sân khấu). */
 const SAO_TIEU_DE = [
-  { x: '-3em', y: '-1.5em', s: '3em', d: '0s' },
-  { x: '47em', y: '0.5em', s: '2.4em', d: '0.6s' },
-  { x: '27em', y: '-2.5em', s: '2em', d: '1.1s' },
+  { x: '49em', y: '-1.5em', s: '3em', d: '0s' },
+  { x: '108em', y: '0.5em', s: '2.4em', d: '0.6s' },
+  { x: '79em', y: '-2em', s: '2em', d: '1.1s' },
 ]
 
 /** Tâm các bong bóng môn học trên màn hình cuối (em, xếp thành vòm như cầu vồng). */
@@ -100,10 +104,10 @@ function IntroChay() {
           </div>
           <div className="l l-sach">
             <div className="sach-trang">
-              <i /><i /><i /><b>v = v₀ + at</b><i /><i />
+              <i /><i /><i /><i /><b>v = v₀ + at</b>
             </div>
             <div className="sach-trang">
-              <i /><i /><b>F = m·a</b><i /><i /><i />
+              <i /><i /><i /><i /><b>F = m·a</b>
             </div>
           </div>
           <div className="l l-bong-thoai">
@@ -212,29 +216,21 @@ function LangKinh() {
 
 /**
  * Nắng từ mặt trời (trong cửa sổ) chiếu vào mặt phải lăng kính, rồi tách thành 5 màu bay ra mặt trái, trải lên quyển sách.
- * Toạ độ theo em của sân khấu (lăng kính 30em: tâm 60,57; mặt phải ~ 64,56; mặt trái ~ 54,56).
+ * Toạ độ theo em của sân khấu (lăng kính nhìn như 24,5em, tâm 60,52,5; giữa mặt phải ~ 63,5,51,7; giữa mặt trái ~ 55,51,7).
+ * Năm tia dừng phía trên dòng công thức cuối trang để không che chữ; vệt cầu vồng loang trên giấy nằm trong quyển sách (.l-sach::before).
  * Lớp này được thu nhỏ lại đúng bằng hệ số phối cảnh của nó (xem .l-tia), nên toạ độ ở đây là toạ độ NHÌN THẤY trên màn hình,
  * trùng với mặt trời trong cửa sổ và với lăng kính.
  */
 function TiaSang() {
   return (
     <svg className="l l-tia" viewBox="0 0 160 90" focusable="false">
-      <line className="tia tia-vao" x1="125.5" y1="23.7" x2="64.2" y2="56" pathLength="1" />
-      <path className="loe" d="M64.2 52.6 L65.1 55.1 L67.6 56 L65.1 56.9 L64.2 59.4 L63.3 56.9 L60.8 56 L63.3 55.1 Z" />
-      {/* Năm tia chiếu xuống quyển sách rồi loang thành dải cầu vồng trên trang giấy; màn hình mới nở ra từ chỗ đó. */}
-      <defs>
-        <linearGradient id="intro-dai-cv" x1="0" x2="1" y1="0" y2="0">
-          {['--c-red', '--c-yellow', '--c-green', '--c-blue', '--c-purple'].map((v, i) => (
-            <stop key={v} offset={i / 4} style={{ stopColor: `var(${v})` }} />
-          ))}
-        </linearGradient>
-      </defs>
-      <ellipse className="vet-sang" cx="52" cy="79" rx="19" ry="5.5" fill="url(#intro-dai-cv)" />
-      <line className="tia tia-ra r1" x1="53.9" y1="56" x2="35" y2="76" pathLength="1" />
-      <line className="tia tia-ra r2" x1="53.9" y1="56" x2="43" y2="78" pathLength="1" />
-      <line className="tia tia-ra r3" x1="53.9" y1="56" x2="51" y2="80" pathLength="1" />
-      <line className="tia tia-ra r4" x1="53.9" y1="56" x2="59" y2="81" pathLength="1" />
-      <line className="tia tia-ra r5" x1="53.9" y1="56" x2="67" y2="82" pathLength="1" />
+      <line className="tia tia-vao" x1="124" y1="23.7" x2="63.5" y2="51.7" pathLength="1" />
+      <path className="loe" d="M63.5 48.3 L64.4 50.8 L66.9 51.7 L64.4 52.6 L63.5 55.1 L62.6 52.6 L60.1 51.7 L62.6 50.8 Z" />
+      <line className="tia tia-ra r1" x1="55" y1="51.7" x2="36" y2="72" pathLength="1" />
+      <line className="tia tia-ra r2" x1="55" y1="51.7" x2="44" y2="73" pathLength="1" />
+      <line className="tia tia-ra r3" x1="55" y1="51.7" x2="52" y2="73.5" pathLength="1" />
+      <line className="tia tia-ra r4" x1="55" y1="51.7" x2="60" y2="73.5" pathLength="1" />
+      <line className="tia tia-ra r5" x1="55" y1="51.7" x2="68" y2="73" pathLength="1" />
     </svg>
   )
 }

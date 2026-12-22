@@ -16,7 +16,7 @@ export function HinhVatLy() {
         <path className="vl-v-dau" d="M57.5 38.5 L62 46 L66.5 38.5 Z" />
         <circle className="vl-bong" cx="44" cy="26" r="8" />
       </g>
-      <text x="50" y="19">v = g·t</text>
+      <text x="50" y="14">v = g·t</text>
     </svg>
   )
 }
