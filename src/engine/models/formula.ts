@@ -7,7 +7,7 @@
 // Cú pháp (đặt công thức giữa $...$ trong dòng, hoặc $$...$$ để đứng riêng một dòng):
 //   căn bậc hai   sqrt(2h/g)        căn bậc n     root(3, x)
 //   phân số       frac(a + b, 2c)   (dấu phẩy ngăn tử và mẫu; viết "frac(1, 2)" có dấu cách, vì "1,2" dính liền được hiểu là số thập phân)
-//   chỉ số        h_0   x_(max)     lũy thừa  t^2   x^(n+1)   10^-3     dấu phẩy trên  v'   v'^2
+//   chỉ số        h_0   x_(max)   V_"HCl"   lũy thừa  t^2   x^(n+1)   10^-3     dấu phẩy trên  v'   v'^2
 //   chữ thẳng     "m/s"  (trong ngoặc kép: không nghiêng, dùng cho đơn vị và chữ)
 //   toán tử       + - * = < > <= >= != ~= ->   (tự đổi thành + − · = < > ≤ ≥ ≠ ≈ →)
 // Chữ cái đơn là biến (in nghiêng); sin, cos, tan, cot, log, ln, lg, exp, max, min, lim in thẳng. Chữ Hy Lạp gõ thẳng (Δ, π, ω).
@@ -107,8 +107,9 @@ class Parser {
     return goc
   }
 
-  /** Đối số của chỉ số: nhóm trong ngoặc, hoặc (dấu âm tuỳ chọn) một dãy số / một chữ cái. */
+  /** Đối số của chỉ số: nhóm trong ngoặc, chữ trong ngoặc kép, hoặc (dấu âm tuỳ chọn) một dãy số / một chữ cái. */
   private doiSo(): string {
+    if (this.s[this.i] === '"') return this.atom()
     if (this.s[this.i] === '(') {
       this.i++
       const trong = this.seq(false)

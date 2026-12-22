@@ -4,75 +4,66 @@ import type { SimRunner } from '../viewmodels/SimRunner.ts'
 import { useSimShortcuts } from '../viewmodels/useSimShortcuts.ts'
 
 const SPEEDS = [0.25, 0.5, 1, 2]
+const vietTocDo = (s: number) => `${s.toString().replace('.', ',')}×`
 
-/** Nhãn phím gợi ý trên nút; tự ẩn trên thiết bị cảm ứng (xem .phim-tat). */
-function Phim({ children }: { children: string }) {
+/** Biểu tượng, chữ và nhãn phím của một nút. Bản gọn (điện thoại) chỉ hiện biểu tượng, chữ nằm ở aria-label. */
+function NhanNut({ hinh, chu, phim, gon }: { hinh: string; chu: string; phim: string; gon: boolean }) {
+  // U+FE0E: buộc iPhone vẽ kí hiệu dạng chữ một màu thay vì emoji.
+  if (gon) return <span aria-hidden="true">{hinh}{'\uFE0E'}</span>
   return (
-    <kbd className="phim-tat" aria-hidden="true">
-      {children}
-    </kbd>
+    <>
+      {hinh}{'\uFE0E'} {chu}
+      <kbd className="phim-tat" aria-hidden="true">
+        {phim}
+      </kbd>
+    </>
   )
 }
 
-export function ControlBar({ runner }: { runner: SimRunner }) {
+/** Các nút chạy mô phỏng. `gon`: một hàng nút biểu tượng cho điện thoại, tốc độ gom vào một nút bấm để đổi. */
+export function ControlBar({ runner, gon = false }: { runner: SimRunner; gon?: boolean }) {
   const ui = useRunnerUi(runner)
   useSimShortcuts(runner)
   const coTheLui = useSyncExternalStore(runner.subscribe, runner.canStepBack)
   const theoThoiGian = runner.def.mode === 'time'
+  const chuChay = ui.running ? 'Tạm dừng' : 'Chạy'
 
   return (
     <div className="thanh-dieu-khien">
-      <button
-        type="button"
-        className="nut"
-        aria-keyshortcuts="Space"
-        onClick={() => runner.setRunning(!ui.running)}
-      >
-        {ui.running ? '⏸ Tạm dừng' : '▶ Chạy'}
-        <Phim>Space</Phim>
+      <button type="button" className="nut nut-chay" aria-label={gon ? chuChay : undefined} aria-keyshortcuts="Space" onClick={() => runner.setRunning(!ui.running)}>
+        <NhanNut hinh={ui.running ? '⏸' : '▶'} chu={chuChay} phim="Space" gon={gon} />
       </button>
       {theoThoiGian && (
-        <button
-          type="button"
-          className="nut"
-          aria-label="Lùi một bước"
-          aria-keyshortcuts="ArrowLeft"
-          disabled={!coTheLui}
-          onClick={() => runner.stepBack()}
-        >
-          ⏮ Lùi
-          <Phim>←</Phim>
+        <button type="button" className="nut" aria-label="Lùi một bước" aria-keyshortcuts="ArrowLeft" disabled={!coTheLui} onClick={() => runner.stepBack()}>
+          <NhanNut hinh="⏮" chu="Lùi" phim="←" gon={gon} />
         </button>
       )}
       {theoThoiGian && (
+        <button type="button" className="nut" aria-label="Tiến một bước" aria-keyshortcuts="ArrowRight" onClick={() => runner.stepOnce()}>
+          <NhanNut hinh="⏭" chu="Tiến" phim="→" gon={gon} />
+        </button>
+      )}
+      <button type="button" className="nut" aria-label={gon ? 'Đặt lại' : undefined} aria-keyshortcuts="R" onClick={() => runner.reset()}>
+        <NhanNut hinh="↺" chu="Đặt lại" phim="R" gon={gon} />
+      </button>
+      {gon ? (
         <button
           type="button"
           className="nut"
-          aria-label="Tiến một bước"
-          aria-keyshortcuts="ArrowRight"
-          onClick={() => runner.stepOnce()}
+          aria-label={`Tốc độ ${vietTocDo(ui.speed)}, bấm để đổi`}
+          onClick={() => runner.setSpeed(SPEEDS[(SPEEDS.indexOf(ui.speed) + 1) % SPEEDS.length])}
         >
-          ⏭ Tiến
-          <Phim>→</Phim>
+          {vietTocDo(ui.speed)}
         </button>
+      ) : (
+        <div className="nhom-nut" role="group" aria-label="Tốc độ mô phỏng">
+          {SPEEDS.map((s) => (
+            <button key={s} type="button" className="nut" aria-pressed={ui.speed === s} onClick={() => runner.setSpeed(s)}>
+              {vietTocDo(s)}
+            </button>
+          ))}
+        </div>
       )}
-      <button type="button" className="nut" aria-keyshortcuts="R" onClick={() => runner.reset()}>
-        ↺ Đặt lại
-        <Phim>R</Phim>
-      </button>
-      <div className="nhom-nut" role="group" aria-label="Tốc độ mô phỏng">
-        {SPEEDS.map((s) => (
-          <button
-            key={s}
-            type="button"
-            className="nut"
-            aria-pressed={ui.speed === s}
-            onClick={() => runner.setSpeed(s)}
-          >
-            {s.toString().replace('.', ',')}×
-          </button>
-        ))}
-      </div>
     </div>
   )
 }

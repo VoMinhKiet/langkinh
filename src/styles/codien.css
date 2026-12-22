@@ -124,6 +124,35 @@ html[data-theme='codien'] .o-canvas .hinh {
   box-shadow: 0 0.35rem 0.7rem rgba(0, 0, 0, 0.5);
 }
 
+/* Lời kể nằm trên tờ giấy nên dùng màu giấy, không dùng màu bảng. */
+html[data-theme='codien'] .loi-ke {
+  color: var(--paper-ink);
+  background: transparent;
+  border-color: var(--paper-edge);
+}
+
+/* Nhãn và nút nằm đè lên hình: nền giấy để đọc được trên mọi màu. */
+html[data-theme='codien'] .ten-hinh,
+html[data-theme='codien'] .o-hinh .nut-goc-nhin {
+  color: var(--paper-ink);
+  background: var(--paper);
+  border-color: var(--paper-muted);
+}
+
+html[data-theme='codien'] .thanh-buoc .nut { border-color: var(--paper-muted, var(--paper-ink)); }
+
+html[data-theme='codien'] .thanh-buoc .nut-buoc[aria-current='step'],
+html[data-theme='codien'] .thanh-buoc .nut-buoc-sau:not(:disabled) {
+  color: var(--paper);
+  background: var(--paper-accent);
+  border-color: var(--paper-accent);
+}
+
+html[data-theme='codien'] .loi-ke-nhan {
+  color: var(--paper);
+  background: var(--paper-accent);
+}
+
 html[data-theme='codien'] .o-canvas .hinh::before,
 html[data-theme='codien'] .o-canvas .hinh::after {
   content: '';

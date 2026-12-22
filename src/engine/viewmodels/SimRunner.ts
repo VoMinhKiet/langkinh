@@ -1,12 +1,15 @@
 import { GraphHistory } from '../models/history.ts'
+import { chuanHoa } from '../models/param.ts'
 import { planSteps } from '../models/timestep.ts'
-import type { AnySimDefinition, Params } from '../models/types.ts'
+import type { AnySimDefinition, BuocDay, HinhPhu, Params } from '../models/types.ts'
 
 /** Trạng thái điều khiển mà giao diện cần theo dõi. Mỗi lần đổi là một object mới. */
 export interface RunnerUi {
   running: boolean
   speed: number
   params: Params
+  /** Người học muốn xem thêm hình thứ hai. Bước không có hình thứ hai thì tạm ẩn, sang bước có lại hiện. */
+  haiHinh: boolean
 }
 
 const MAX_FRAME_DT = 0.1
@@ -34,15 +37,16 @@ export class SimRunner {
   private last: number | null = null
   private acc = 0
   private stepCount = 0
+  /** Bài chạy tới hết nên engine tự dừng (khác với người dùng bấm dừng): đặt lại hoặc đổi tham số thì chạy tiếp. */
+  private tuDung = false
 
   /** autoStart = false: bài mở ra ở trạng thái dừng, chờ bấm Chạy. Mặc định tự chạy. */
   constructor(def: AnySimDefinition, options: { autoStart?: boolean } = {}) {
     this.def = def
     this.fixedDt = def.fixedDt ?? 1 / 120
     this.sampleEvery = Math.max(1, Math.round(GRAPH_SAMPLE_DT / this.fixedDt))
-    const params: Params = {}
-    for (const p of def.params) params[p.key] = p.default
-    this.ui = { running: def.mode === 'time' && (options.autoStart ?? true), speed: 1, params }
+    const params = this.macDinh(0)
+    this.ui = { running: def.mode === 'time' && (options.autoStart ?? true), speed: 1, params, haiHinh: def.moSanHinhPhu === true }
     this.histories = (def.graphs ?? []).map((g) => new GraphHistory(g.series.length))
     this.state = def.init(params)
     this.recordSample()
@@ -78,6 +82,8 @@ export class SimRunner {
 
   setRunning(running: boolean): void {
     if (this.def.mode !== 'time' || running === this.ui.running) return
+    this.tuDung = false
+    if (running && this.daXong()) this.reset()
     this.ui = { ...this.ui, running }
     this.notifyUi()
     if (running) this.start()
@@ -91,7 +97,9 @@ export class SimRunner {
   stepOnce(): void {
     if (this.def.mode !== 'time') return
     this.setRunning(false)
-    this.advance(this.stepsPerBeat())
+    this.tuDung = false
+    const nhip = this.stepsPerBeat()
+    this.advance(this.def.nhip ? nhip - (this.stepCount % nhip) : nhip)
     this.acc = 0
     this.notifyFrame()
   }
@@ -106,7 +114,9 @@ export class SimRunner {
   stepBack(): void {
     if (!this.canStepBack()) return
     this.setRunning(false)
-    const target = Math.max(0, this.stepCount - this.stepsPerBeat())
+    this.tuDung = false
+    const nhip = this.stepsPerBeat()
+    const target = Math.max(0, this.def.nhip ? (Math.ceil(this.stepCount / nhip) - 1) * nhip : this.stepCount - nhip)
     this.state = this.def.init(this.ui.params)
     for (const h of this.histories) h.reset()
     this.time = 0
@@ -118,7 +128,22 @@ export class SimRunner {
   }
 
   private stepsPerBeat(): number {
-    return Math.max(1, Math.round(STEP_ONCE_DT / this.fixedDt))
+    return Math.max(1, Math.round(((typeof this.def.nhip === 'function' ? this.def.nhip(this.ui.params) : this.def.nhip) ?? STEP_ONCE_DT) / this.fixedDt))
+  }
+
+  private daXong(): boolean {
+    return this.def.xong?.(this.state, this.ui.params) === true
+  }
+
+  /** Hình thứ hai của bước đang mở, hoặc null nếu bước này không có. */
+  hinhPhu = (): HinhPhu<unknown> | null => this.def.hinhPhu?.find((h) => !h.buoc || h.buoc.includes(this.ui.params.buoc)) ?? null
+
+  /** Bật hoặc tắt hình thứ hai. Giữ nguyên khi sang bước dạy khác. */
+  setHaiHinh(mo: boolean): void {
+    if (!this.hinhPhu() || mo === this.ui.haiHinh) return
+    this.ui = { ...this.ui, haiHinh: mo }
+    this.notifyUi()
+    this.notifyFrame()
   }
 
   setSpeed(speed: number): void {
@@ -128,32 +153,64 @@ export class SimRunner {
   }
 
   setParam(key: string, value: number): void {
-    const pd = this.def.params.find((p) => p.key === key)
-    if (!pd || !Number.isFinite(value)) return
-    // Kẹp vào [min, max] rồi làm tròn về bước gần nhất (tính từ min), để ô nhập "12,25" với bước 0,5
-    // không để lại giá trị lệch lưới mà ô hiển thị làm tròn khác (12,3) còn thanh trượt chỉ 12,5.
-    const clamped = Math.min(pd.max, Math.max(pd.min, value))
-    const snapped = pd.step > 0 ? pd.min + Math.round((clamped - pd.min) / pd.step) * pd.step : clamped
-    const v = Number(Math.min(pd.max, Math.max(pd.min, snapped)).toFixed(6))
-    if (v === this.ui.params[key]) return
-    this.ui = { ...this.ui, params: { ...this.ui.params, [key]: v } }
-    this.notifyUi()
-    if (this.def.mode === 'time' && pd.live) this.notifyFrame()
-    else this.reset()
+    this.setParams({ [key]: value })
   }
 
-  /** Đưa mọi tham số về giá trị mặc định rồi đặt lại mô phỏng (t = 0). Không làm gì nếu đã ở mặc định. */
-  resetParams(): void {
+  /** Đổi nhiều tham số một lượt (vd kéo một điểm đổi cả x lẫn y). Giá trị được kẹp và làm tròn theo `chuanHoa`. */
+  setParams(moi: Params): void {
+    const params = { ...this.ui.params }
+    let doi = false
+    let live = this.def.mode === 'time'
+    for (const pd of this.def.params) {
+      const value = moi[pd.key]
+      if (value === undefined || !Number.isFinite(value)) continue
+      const v = chuanHoa(pd, value)
+      if (v === params[pd.key]) continue
+      params[pd.key] = v
+      doi = true
+      live &&= pd.live === true
+    }
+    if (!doi) return
+    this.ui = { ...this.ui, params }
+    this.notifyUi()
+    if (live) {
+      this.def.capNhat?.(this.state, params)
+      this.notifyFrame()
+    } else this.reset()
+  }
+
+  /** Bước dạy đang mở, hoặc null nếu bài không chia bước. */
+  buocDay = (): BuocDay | null => this.def.cacBuoc?.[this.ui.params.buoc] ?? null
+
+  /** Sang bước dạy thứ `i` (từ 0): tham số về giá trị của bước đó, mô phỏng chạy lại từ đầu, giữ nguyên chạy/dừng. */
+  setBuoc(i: number): void {
+    if (!this.def.cacBuoc?.[i] || i === this.ui.params.buoc) return
+    this.datThamSo(this.macDinh(i))
+  }
+
+  /** Giá trị mặc định của mọi tham số ở bước dạy `buoc`. */
+  private macDinh(buoc: number): Params {
     const params: Params = {}
     for (const p of this.def.params) params[p.key] = p.default
-    if (this.def.params.every((p) => this.ui.params[p.key] === p.default)) return
+    return this.def.cacBuoc ? { ...params, ...this.def.cacBuoc[buoc].dat, buoc } : params
+  }
+
+  private datThamSo(params: Params): void {
     this.ui = { ...this.ui, params }
     this.notifyUi()
     this.reset()
   }
 
+  /** Đưa mọi tham số về giá trị mặc định (của bước đang mở) rồi đặt lại mô phỏng. Không làm gì nếu đã ở mặc định. */
+  resetParams(): void {
+    if (this.hasChangedParams()) this.datThamSo(this.macDinh(this.ui.params.buoc))
+  }
+
   /** Đã có tham số nào khác mặc định chưa (để bật/tắt nút "Về mặc định"). */
-  hasChangedParams = (): boolean => this.def.params.some((p) => this.ui.params[p.key] !== p.default)
+  hasChangedParams = (): boolean => {
+    const goc = this.macDinh(this.ui.params.buoc)
+    return this.def.params.some((p) => this.ui.params[p.key] !== goc[p.key])
+  }
 
   reset(): void {
     this.state = this.def.init(this.ui.params)
@@ -163,6 +220,7 @@ export class SimRunner {
     this.stepCount = 0
     this.recordSample()
     this.notifyFrame()
+    if (this.tuDung) this.setRunning(true)
   }
 
   private schedule(): void {
@@ -179,6 +237,10 @@ export class SimRunner {
     this.acc = plan.acc
     this.advance(plan.steps)
     if (plan.steps > 0) this.notifyFrame()
+    if (this.daXong()) {
+      this.setRunning(false)
+      this.tuDung = true
+    }
     this.schedule()
   }
 
@@ -186,6 +248,7 @@ export class SimRunner {
   private advance(n: number): void {
     const { step } = this.def
     for (let i = 0; i < n; i++) {
+      if (this.daXong()) return
       step?.(this.state, this.fixedDt, this.ui.params)
       this.time += this.fixedDt
       if (++this.stepCount % this.sampleEvery === 0) this.recordSample()

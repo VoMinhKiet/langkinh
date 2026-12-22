@@ -21,6 +21,59 @@ export interface ParamDef {
   default: number
   /** true: đổi khi đang chạy thì sim cập nhật ngay (step/draw đọc thẳng p). false/không có: đổi là reset. */
   live?: boolean
+  /**
+   * Tham số kiểu chọn một trong nhiều phương án (vd loại vận chuyển): tên các phương án, giá trị trong `Params` là số thứ tự 0, 1, 2...
+   * Khi có, bảng tham số hiện hộp chọn thay cho thanh trượt; min = 0, max = số phương án − 1, step = 1.
+   */
+  luaChon?: readonly string[]
+  /**
+   * Cho gõ tay số tùy ý, rộng hoặc mịn hơn thanh trượt (thanh trượt chỉ là khoảng hay dùng).
+   * Khoảng này phải là khoảng mà công thức và hình vẽ của bài còn đúng. `digits`: số chữ số thập phân giữ lại, mặc định 2.
+   */
+  nhap?: { min: number; max: number; digits?: number }
+}
+
+/**
+ * Một bước dạy: bài chia thành vài bước, mỗi bước chỉ thêm một ý mới, giáo viên bấm sang bước sau khi lớp đã hiểu.
+ * Số thứ tự bước (từ 0) nằm trong `Params` ở khóa `buoc`, để model và hình biết đang ở bước nào.
+ */
+export interface BuocDay {
+  /** Tên ngắn trên thanh bước (vd "Thả phao"). */
+  ten: string
+  /** Câu hỏi cho học sinh ở bước này, Lăng nói thay cho `cauHoiGoiY`. */
+  hoi: string
+  /** Khóa các tham số hiện ra ở bước này. Để trống thì ẩn bảng tham số. */
+  thamSo: readonly string[]
+  /** Giá trị tham số khi vào bước, chỗ không ghi thì lấy `default`. */
+  dat?: Params
+  /** Hiện số đo và đồ thị. Các bước đầu nên để ẩn cho đỡ rối. */
+  soLieu?: boolean
+}
+
+/** Một câu ngắn nói điều đang xảy ra trong hình, bằng lời thường cho người mới học. */
+export interface LoiKe {
+  /** Tên hiện tượng hoặc trạng thái (vd "Cực đại"). */
+  nhan: string
+  /** Một câu giải thích, không dùng thuật ngữ chưa học. */
+  chu: string
+}
+
+/** Vị trí con trỏ trên canvas và kích thước canvas, theo pixel CSS. */
+export interface DiemVe {
+  x: number
+  y: number
+  width: number
+  height: number
+}
+
+/** Kéo trực tiếp vật trên hình. Kết quả luôn là giá trị tham số nên thanh trượt và ô nhập tự khớp theo. */
+export interface KeoDef<S> {
+  /** Tên vật nằm dưới con trỏ, hoặc null nếu không có vật nào kéo được ở đó. */
+  tim(s: S, p: Params, d: DiemVe): string | null
+  /** Các tham số mới khi kéo vật `ten` tới điểm `d`. */
+  toi(s: S, p: Params, ten: string, d: DiemVe): Params
+  /** Các tham số mới khi chỉ bấm vào vật `ten` rồi nhả, không kéo (vd bấm để mở khóa). Không có thì bấm không làm gì. */
+  bam?(s: S, p: Params, ten: string): Params
 }
 
 /** Màu và cỡ chữ lấy từ theme hiện tại, để canvas đổi theo theme và chế độ máy chiếu. */
@@ -60,6 +113,8 @@ export interface View {
   height: number
   dpr: number
   palette: Palette
+  /** true khi hình thứ hai (`hinhPhu`) đang mở bên cạnh; bài có thể vẽ thêm dấu nối hai hình. */
+  haiHinh?: boolean
 }
 
 export interface GraphSeries<S> {
@@ -67,6 +122,8 @@ export interface GraphSeries<S> {
   label: string
   /** Lấy giá trị cần vẽ từ trạng thái hiện tại. */
   value: (s: S) => number
+  /** Màu đường, để khớp với màu của vật trong hình. Không có thì theo thứ tự mặc định. */
+  mau?: 'accent' | 'red' | 'blue' | 'green' | 'vectorV' | 'vectorA'
 }
 
 /** Đồ thị đường theo thời gian (hoặc theo biến x bất kỳ). */
@@ -116,8 +173,12 @@ export interface SimMeta {
   hinh?: string
   /** true: nội dung bài còn là bản nháp AI, chưa đối chiếu SGK. Trang chủ hiện nhãn "Bản nháp". Bỏ dòng này khi MKiet duyệt (cùng lúc bỏ dòng NHAP-AI ở đầu content.md). */
   chuaDuyet?: boolean
+  /** true: không hiện ở trang chủ (vd bài thử khung), vẫn mở được bằng đường dẫn /bai/:id. */
+  an?: boolean
   /** Tham số cho giáo viên và học sinh chỉnh. */
   params: ParamDef[]
+  /** Các bước dạy, từ dễ tới đủ. Không có thì bài mở ra với mọi thứ cùng lúc. */
+  cacBuoc?: readonly BuocDay[]
   /** 2 đến 3 câu hỏi gợi mở; nhân vật Lăng dùng để nhắc học sinh suy nghĩ. */
   cauHoiGoiY: string[]
 }
@@ -130,16 +191,48 @@ export interface SimDefinition<S> extends SimMeta {
   mode: 'time' | 'static'
   /** Bước thời gian cố định (giây), mặc định 1/120. */
   fixedDt?: number
+  /**
+   * Bài chạy từng dòng, từng bước (thuật toán, chương trình): độ dài một nhịp (giây). Có thì nút Tiến, Lùi nhảy đúng tới đầu nhịp sau,
+   * nhịp trước. Không có thì mỗi lần bấm đi 1/30 giây.
+   */
+  nhip?: number | ((p: Params) => number)
+  /** Bài có điểm kết thúc: trả về true thì engine tự dừng, không đếm thêm thời gian. Bấm Chạy lần nữa là chạy lại từ đầu. */
+  xong?(s: S, p: Params): boolean
+  /** true: hình thứ hai mở sẵn khi vào bài (vd chương trình đi kèm hình minh họa). Người học vẫn đóng được. */
+  moSanHinhPhu?: boolean
   /** Tạo trạng thái ban đầu từ tham số. Được gọi lại mỗi khi đặt lại hoặc đổi tham số không `live`. */
   init(p: Params): S
   /** Tiến trạng thái thêm `dt` giây (bước cố định, sửa thẳng `s`). Bài 'static' không cần. */
   step?(s: S, dt: number, p: Params): void
+  /** Tính lại số đo khi đổi tham số `live`, để số đo khớp với hình cả khi đang tạm dừng. Không tiến thời gian. */
+  capNhat?(s: S, p: Params): void
+  /** Câu lời kể hiện phía trên hình (không bắt buộc). */
+  loiKe?(s: S, p: Params): LoiKe
+  /** Kéo trực tiếp vật trên hình (không bắt buộc). */
+  keo?: KeoDef<S>
   /** Vẽ trạng thái hiện tại lên canvas, theo pixel CSS (engine đã xử lý devicePixelRatio). Không đổi `s`. */
   draw(ctx: CanvasRenderingContext2D, s: S, p: Params, view: View): void
+  /** Các hình thứ hai (không bắt buộc). Mỗi bước dạy dùng hình đầu tiên có ghi bước đó. */
+  hinhPhu?: readonly HinhPhu<S>[]
   /** Đồ thị theo thời gian (không bắt buộc). */
   graphs?: GraphDef<S>[]
   /** Các số hiển thị bên cạnh hình (không bắt buộc). */
   readouts?: ReadoutDef<S>[]
+}
+
+/**
+ * Hình thứ hai của bài: cùng một trạng thái, cùng một lúc, nhưng nhìn từ góc khác hoặc nhìn dưới dạng đồ thị, chương trình.
+ * Người học bấm nút trên hình chính thì hình này bật ra bên phải, cùng cỡ, để so hai hình cạnh nhau.
+ */
+export interface HinhPhu<S> {
+  /** Tên hình thứ hai, cũng là chữ trên nút bật (vd "Nhìn ngang"). */
+  ten: string
+  /** Tên hình chính, chỉ hiện khi hai hình đứng cạnh nhau (vd "Nhìn từ trên"). */
+  tenHinhChinh: string
+  /** Các bước dạy (từ 0) có hình này. Không ghi thì bước nào cũng có. */
+  buoc?: readonly number[]
+  draw(ctx: CanvasRenderingContext2D, s: S, p: Params, view: View): void
+  keo?: KeoDef<S>
 }
 
 /** Dạng đã xóa kiểu trạng thái, dùng cho registry và engine. */

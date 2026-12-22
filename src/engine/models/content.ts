@@ -1,7 +1,7 @@
-// Tách content.md của một bài thành 4 khối theo 4 tiêu đề cố định. Thuần TS, không React/DOM.
-// Quy ước (CLAUDE.md): `## Lý thuyết`, `## Hướng dẫn`, `## Câu hỏi gợi mở`, `## Tự kiểm tra`.
+// Tách content.md của một bài thành các khối theo tiêu đề cố định. Thuần TS, không React/DOM.
+// Quy ước: `## Ghi nhớ` (ba ý chính), `## Lý thuyết`, `## Hướng dẫn`, `## Câu hỏi gợi mở`, `## Tự kiểm tra`.
 
-export type KhoiKey = 'ly-thuyet' | 'huong-dan' | 'cau-hoi' | 'tu-kiem-tra'
+export type KhoiKey = 'ghi-nho' | 'ly-thuyet' | 'huong-dan' | 'cau-hoi' | 'tu-kiem-tra'
 
 export interface Khoi {
   key: KhoiKey
@@ -12,13 +12,14 @@ export interface Khoi {
 }
 
 const TIEU_DE: Record<KhoiKey, string> = {
+  'ghi-nho': 'Ghi nhớ',
   'ly-thuyet': 'Lý thuyết',
   'huong-dan': 'Hướng dẫn',
   'cau-hoi': 'Câu hỏi gợi mở',
   'tu-kiem-tra': 'Tự kiểm tra',
 }
 
-const THU_TU: KhoiKey[] = ['ly-thuyet', 'huong-dan', 'cau-hoi', 'tu-kiem-tra']
+const THU_TU: KhoiKey[] = ['ghi-nho', 'ly-thuyet', 'huong-dan', 'cau-hoi', 'tu-kiem-tra']
 
 /** Chuẩn hóa tiêu đề để so khớp: bỏ khoảng trắng thừa và phân biệt hoa thường nhẹ (không bỏ dấu, tiêu đề phải đúng chính tả). */
 function chuanHoa(s: string): string {
@@ -30,13 +31,13 @@ const TRA_KEY = new Map<string, KhoiKey>(THU_TU.map((k) => [chuanHoa(TIEU_DE[k])
 export interface NoiDungBai {
   /** Các khối tìm thấy, theo đúng thứ tự quy ước (không theo thứ tự trong file). Khối trống bị bỏ. */
   khoi: Khoi[]
-  /** Phần ngoài 4 khối (đầu file trước tiêu đề đầu tiên, hoặc mục `##` lạ), giữ nguyên để không mất nội dung. */
+  /** Phần ngoài các khối (đầu file trước tiêu đề đầu tiên, hoặc mục `##` lạ), giữ nguyên để không mất nội dung. */
   conLai: string
 }
 
 /**
  * Tách theo dòng bắt đầu bằng `## ` (tiêu đề cấp 2). Dòng `##` nằm trong khối code ``` không tính.
- * Tiêu đề cấp 2 không thuộc 4 tên chuẩn được gộp vào `conLai` (để người viết thấy ngay mình đặt sai tên).
+ * Tiêu đề cấp 2 không thuộc các tên chuẩn được gộp vào `conLai` (để người viết thấy ngay mình đặt sai tên).
  */
 export function tachNoiDung(markdown: string): NoiDungBai {
   const lines = markdown.replace(/\r\n/g, '\n').split('\n')

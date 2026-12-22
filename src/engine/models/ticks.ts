@@ -24,6 +24,7 @@ const cache = new Map<string, Intl.NumberFormat>()
 
 /** @param fixed true: luôn đủ `digits` chữ số thập phân (cho số hiển thị, tránh nhảy chữ). */
 export function formatNumber(v: number, digits = 2, fixed = false): string {
+  if (!Number.isFinite(v)) return '—' // đại lượng không xác định (vd đỉnh parabol khi a = 0)
   const key = `${digits}:${fixed}`
   let f = cache.get(key)
   if (!f) {

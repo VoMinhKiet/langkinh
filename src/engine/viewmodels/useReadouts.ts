@@ -13,7 +13,7 @@ function compute(runner: SimRunner): ReadoutValue[] {
   const { def, state } = runner
   return (def.readouts ?? []).map((r) => ({
     label: r.label,
-    text: `${formatNumber(r.value(state), r.digits ?? 2, true)}${r.unit ? ` ${r.unit}` : ''}`,
+    text: `${formatNumber(r.value(state), r.digits ?? 2, true)}${r.unit === '°' ? '°' : r.unit ? ` ${r.unit}` : ''}`,
   }))
 }
 

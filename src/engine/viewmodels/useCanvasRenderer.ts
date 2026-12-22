@@ -50,23 +50,24 @@ export function useCanvasRenderer(
     if (!canvas || !ctx) return
 
     const palette: Palette = { text: '', muted: '', accent: '', surface: '', border: '', ink: '', blue: '', red: '', green: '', yellow: '', sky: '', ground: '', grid: '', vectorV: '', vectorA: '', vectorF: '', particle1: '', particle2: '', particle3: '', font: '', fontPx: 16, line: 1 }
-    const view: View = { width: 0, height: 0, dpr: 1, palette }
+    const view: View = { width: 0, height: 0, dpr: 1, palette, haiHinh: false }
     readPalette(palette, canvas)
 
     const paint = () => {
-      if (view.width === 0 || view.height === 0) return
+      if (view.width < 40 || view.height < 40) return // trang vừa mở, khung chưa có kích thước thật
       ctx.setTransform(view.dpr, 0, 0, view.dpr, 0, 0)
       ctx.clearRect(0, 0, view.width, view.height)
       renderRef.current(ctx, view)
     }
 
     const resize = () => {
-      const rect = canvas.getBoundingClientRect()
+      // Đo bằng clientWidth, không dùng getBoundingClientRect: lúc hình thứ hai đang bật ra (CSS transform thu nhỏ),
+      // getBoundingClientRect trả về cỡ đã thu nhỏ, hình sẽ vẽ ở cỡ đó rồi bị kéo giãn, chữ to và mờ hơn hình bên cạnh.
       view.dpr = window.devicePixelRatio || 1
-      view.width = rect.width
-      view.height = rect.height
-      canvas.width = Math.max(1, Math.round(rect.width * view.dpr))
-      canvas.height = Math.max(1, Math.round(rect.height * view.dpr))
+      view.width = canvas.clientWidth
+      view.height = canvas.clientHeight
+      canvas.width = Math.max(1, Math.round(view.width * view.dpr))
+      canvas.height = Math.max(1, Math.round(view.height * view.dpr))
       paint()
     }
 

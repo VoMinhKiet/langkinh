@@ -114,7 +114,7 @@ export function drawGraph<S>(
   ctx.lineWidth = 2.5 * c.line
   ctx.lineJoin = 'round'
   for (let s = 0; s < ys.length; s++) {
-    ctx.strokeStyle = c[COLORS[s % COLORS.length]]
+    ctx.strokeStyle = c[graph.series[s].mau ?? COLORS[s % COLORS.length]]
     ctx.setLineDash(DASHES[s % DASHES.length])
     ctx.beginPath()
     for (let i = 0; i < xs.length; i++) {
@@ -163,7 +163,7 @@ export function drawGraph<S>(
 
   for (const e of legend) {
     const y = LEGEND_TOP + (e.row + 0.5) * LEGEND_ROW
-    ctx.strokeStyle = c[COLORS[e.s % COLORS.length]]
+    ctx.strokeStyle = c[graph.series[e.s].mau ?? COLORS[e.s % COLORS.length]]
     ctx.setLineDash(DASHES[e.s % DASHES.length])
     ctx.lineWidth = 2.5 * c.line
     ctx.beginPath()

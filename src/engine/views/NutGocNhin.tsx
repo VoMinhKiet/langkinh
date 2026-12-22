@@ -1,0 +1,41 @@
+import { useRef } from 'react'
+import type { SimRunner } from '../viewmodels/SimRunner.ts'
+import { useRunnerUi } from '../viewmodels/useRunnerUi.ts'
+import { SimCanvas } from './SimCanvas.tsx'
+
+/**
+ * Các hình của bài. Bước nào có hình thứ hai (`hinhPhu`) thì có nút ở góc trên bên phải: bấm là hình thứ hai bật ra bên phải,
+ * cùng cỡ với hình chính, hai hình chạy cùng lúc. Nút ✕ trên hình thứ hai để đóng lại.
+ */
+export function KhungHinh({ runner }: { runner: SimRunner }) {
+  const { haiHinh } = useRunnerUi(runner)
+  const nutMo = useRef<HTMLButtonElement>(null)
+  const phu = runner.hinhPhu()
+  const mo = haiHinh && phu !== null
+  const dong = () => {
+    runner.setHaiHinh(false)
+    requestAnimationFrame(() => nutMo.current?.focus()) // trả con trỏ bàn phím về nút vừa hiện lại
+  }
+  return (
+    <div className={mo ? 'khung-hinh hai' : 'khung-hinh'}>
+      <div className="o-hinh">
+        {mo && <span className="ten-hinh">{phu.tenHinhChinh}</span>}
+        {!mo && phu && (
+          <button ref={nutMo} type="button" className="nut nut-nho nut-goc-nhin" onClick={() => runner.setHaiHinh(true)}>
+            ＋ {phu.ten}
+          </button>
+        )}
+        <SimCanvas runner={runner} />
+      </div>
+      {mo && (
+        <div key={phu.ten} className="o-hinh o-hinh-phu" role="group" aria-label={phu.ten}>
+          <span className="ten-hinh">{phu.ten}</span>
+          <button type="button" autoFocus className="nut nut-nho nut-goc-nhin" aria-label={`Đóng hình ${phu.ten.toLowerCase()}`} onClick={dong}>
+            ✕
+          </button>
+          <SimCanvas runner={runner} phu={phu} />
+        </div>
+      )}
+    </div>
+  )
+}

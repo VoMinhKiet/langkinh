@@ -1,5 +1,11 @@
 <!-- NHAP-AI: can doi chieu SGK -->
 
+## Ghi nhớ
+
+- Bỏ qua lực cản không khí, bóng rơi với gia tốc $g$ không đổi.
+- Rơi từ độ cao $h_0$ mất $t = sqrt(frac(2 h_0, g))$.
+- Mỗi lần nảy bóng mất bớt tốc độ nên lên thấp dần.
+
 ## Lý thuyết
 
 Thả một quả bóng từ độ cao $h_0$, bỏ qua lực cản không khí. Bóng chỉ chịu trọng lực nên rơi với gia tốc $g$ không đổi. Chọn chiều dương hướng lên, khi đó:
@@ -26,7 +32,7 @@ Khi chạm sàn, vận tốc đổi chiều và độ lớn nhân với hệ s�
 
 ## Câu hỏi gợi mở
 
-- Thả bóng từ trên cao: bóng rơi nhanh dần hay chậm dần? Mũi tên vận tốc cho em biết điều gì?
+- Thả bóng từ trên cao: bóng rơi nhanh dần hay chậm dần? Mũi tên vận tốc cho biết điều gì?
 - Tăng gia tốc $g$ lên thì bóng chạm sàn sớm hơn hay muộn hơn? Dự đoán trước rồi thử nhé.
 - Đặt hệ số nảy $e = 0$: bóng còn nảy lại không? Vì sao?
 

@@ -33,6 +33,13 @@
   --mon-toan: #8a63ff;
   --mon-tin: #ff5a8a;
 
+  /* Màu môn dùng cho chữ, và cho nền dưới chữ trắng: đậm hơn để đạt tương phản WCAG AA (4,5:1). */
+  --mon-vatly-chu: #1b6fe0;
+  --mon-hoahoc-chu: #0f7f4e;
+  --mon-sinhhoc-chu: #b4500a;
+  --mon-toan-chu: #7347f0;
+  --mon-tin-chu: #cf2a60;
+
   --hero-bg: linear-gradient(135deg, #ffe7a3, #ffd0e0);
 
   /* Tên biến theo kế hoạch (alias của biến trên) để mô phỏng và canvas dùng thống nhất. */
@@ -113,6 +120,13 @@
   --mon-toan: #cbb5ff;
   --mon-tin: #ff9fc0;
 
+  /* Màu phấn đã đủ sáng trên nền bảng nên chữ dùng luôn màu môn. */
+  --mon-vatly-chu: var(--mon-vatly);
+  --mon-hoahoc-chu: var(--mon-hoahoc);
+  --mon-sinhhoc-chu: var(--mon-sinhhoc);
+  --mon-toan-chu: var(--mon-toan);
+  --mon-tin-chu: var(--mon-tin);
+
   --hero-bg: #2a5042;
 
   --fg: var(--text);
@@ -174,12 +188,18 @@
   --card-top: 4px;
 }
 
+/* Nút gỗ ở header: mặt gỗ sẫm hơn khung một chút để chữ kem đạt tương phản 4,5:1. */
+:root[data-theme='codien'] .header .nut {
+  --wood-light: #966330;
+}
+
 /*
  * Cảnh mô phỏng trong giao diện Cổ điển: tranh màu sáng dán lên mặt bảng, nên nổi bật hơn nền xanh đậm.
  * Canvas khai báo lại các biến màu cho riêng nó (code vẽ đọc màu từ chính canvas, xem useCanvasRenderer).
  * Các biến alias phải khai báo lại vì chúng đã được tính xong ở <html>.
  */
 :root[data-theme='codien'] .canvas-sim,
+:root[data-theme='codien'] .o-lop-hinh,
 :root[data-theme='codien'] .the-bai-hinh {
   --surface: #f6fbff;
   --border: #8d86a8;
@@ -188,6 +208,7 @@
   --text-h: #1f1b4d;
   --text-muted: #4f4b7a;
   --ink: #2b2566;
+  --accent: var(--paper-accent); /* phấn vàng quá nhạt trên nền giấy sáng */
   --c-blue: #2f8cff;
   --c-red: #ff5a5f;
   --c-green: #22b573;
