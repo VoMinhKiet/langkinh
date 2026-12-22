@@ -65,6 +65,12 @@ export const PREF_INTRO_SEEN: Pref<boolean> = {
   codec: boolCodec(false),
 }
 
+/** Đã đóng thông báo "app nhớ gì trên máy" chưa: mặc định chưa. */
+export const PREF_NOTICE_SEEN: Pref<boolean> = {
+  key: 'langkinh.noticeSeen',
+  codec: boolCodec(false),
+}
+
 /** Lớp đang chọn ở trang chủ: mặc định chưa chọn, trang chủ sẽ hỏi. */
 export const PREF_LOP: Pref<LopChon> = { key: 'langkinh.lop', codec: lopCodec }
 

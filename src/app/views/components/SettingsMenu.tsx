@@ -1,4 +1,6 @@
+import { Link } from 'react-router'
 import { introStore } from '../../models/intro.ts'
+import { DUONG_DAN_DU_LIEU } from '../../models/phapLy.ts'
 import { useAutoPlay } from '../../viewmodels/useAutoPlay.ts'
 import { useEffectsMode } from '../../viewmodels/useEffectsMode.ts'
 import { useProjectorMode } from '../../viewmodels/useProjectorMode.ts'
@@ -100,6 +102,9 @@ export function SettingsMenu() {
             <button type="button" className="nut" onClick={() => introStore.show()}>
               Xem lại
             </button>
+          </div>
+          <div className="dong-cai-dat">
+            <Link to={DUONG_DAN_DU_LIEU}>Xem và xóa dữ liệu trên máy</Link>
           </div>
         </div>
       )}

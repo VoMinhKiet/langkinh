@@ -154,7 +154,7 @@ Nguyên tắc: tách `model.ts` (công thức) khỏi `view.ts` (hình vẽ). Nh
 3. Viết `view.ts`: nhận trạng thái và vẽ lên canvas (hoặc `view.tsx` cho SVG). Màu lấy từ bảng màu `palette` (đọc từ biến CSS bằng `readThemeColor`), không ghi cứng mã màu; độ dày nét nhân với `palette.line` để dày hơn khi trình chiếu.
 4. Viết `meta.ts`: mã bài, tên, môn, lớp, chủ đề trong chương trình, danh sách tham số cho giáo viên chỉnh (tên, đơn vị, giá trị nhỏ nhất, lớn nhất, mặc định), 2 đến 3 câu hỏi gợi mở, khóa hình minh họa `hinh` (tùy chọn, vẽ SVG trong `HinhBai.tsx`) và `chuaDuyet: true` khi nội dung còn là bản nháp chưa đối chiếu SGK.
 5. Viết `viewModel.ts`: ghép `meta`, công thức, hình vẽ, đồ thị và số hiển thị bằng `defineSim`.
-6. Viết `content.md` với 5 mục: Ghi nhớ (đúng 3 gạch đầu dòng, luôn hiện ở đầu), Lý thuyết, Hướng dẫn, Câu hỏi gợi mở, Tự kiểm tra.
+6. Viết `content.md` với 5 mục: Ghi nhớ (đúng 3 gạch đầu dòng, luôn hiện ở đầu), Lý thuyết, Hướng dẫn, Câu hỏi gợi mở, Tự kiểm tra. Dùng "bạn" hoặc bỏ đại từ, không gọi người dùng là "em", vì giáo viên cũng dùng app.
 7. Đăng kí mô phỏng trong `src/app/models/registry.ts`: thêm một dòng gồm `meta` và hàm `load` (nạp `viewModel.ts` bằng `import()`).
 8. Chạy `npm run lint` và `npm run build`. Cả hai phải không báo lỗi.
 9. Trước khi coi là xong, kiểm tra từng mục:
@@ -294,7 +294,7 @@ To add a simulation:
 3. Write `view.ts` (or `view.tsx` for SVG): draw the state. Take colors from the `palette` (read from CSS variables via `readThemeColor`), never hard-code them; multiply line widths by `palette.line` so strokes thicken in presentation mode.
 4. Write `meta.ts`: id, title, subject, grade, curriculum topic, adjustable parameters (name, unit, min, max, default) and 2 to 3 guiding questions. Keep it light: no imports of formulas or drawing code.
 5. Write `viewModel.ts`: combine `meta`, formulas, drawing, graphs and readouts with `defineSim`.
-6. Write `content.md` with four sections: Theory, Guide, Guiding questions, Self-check.
+6. Write `content.md` with four sections: Theory, Guide, Guiding questions, Self-check. Address the user as "bạn" or drop the pronoun, never "em", because teachers use the app too.
 7. Register it in `src/app/models/registry.ts` with one entry holding `meta` and a `load` function (`import()` of `viewModel.ts`), so the lesson is only downloaded when opened.
 8. Run `npm run lint` and `npm run build`; both must pass.
 9. Before calling it done, check that formulas and symbols match the textbook, a reset button exists, numbers use decimal commas, both themes render correctly, presentation mode is legible, and (once PWA exists) it opens offline.
