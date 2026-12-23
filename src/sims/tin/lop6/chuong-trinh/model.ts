@@ -10,9 +10,18 @@ import { chayKhoi, duyetKhoi, tienToi, type BuocKhoi, type KhoiLenh, type May } 
 /** Số tiền lớp cần gây quỹ (nghìn đồng). */
 export const MUC_TIEU = 200
 export const CANH_VUONG = 100
+export const BANG_QUAY = 'Thiệp lớp 6A'
+/** Quầy bán thiệp: số tấm bày trên quầy, lọ tiền đầy tới đâu (0–1), vạch mục tiêu nếu bước này có. */
+export interface Quay {
+  tam: number
+  day: number
+  vach?: { muc: number; chu: string }
+  du: boolean
+}
 export interface Canh extends LoiKe {
   may: May
   ve: boolean
+  quay?: Quay
   phu: PhuKe
 }
 const so = (m: May, k: string) => Number(m.bien[k])
@@ -54,9 +63,20 @@ export const VE_HINH = (lan: number): KhoiLenh[] => [
     ],
   },
 ]
-function xem(ds: KhoiLenh[], v: BuocKhoi[], ve: boolean): Canh[] {
+/** Vạch mục tiêu nằm ở 3/4 lọ; tiền nhiều quá thì lọ chỉ đầy chứ không tràn. */
+const MUC_VACH = 0.75
+export function quay(m: May, coMucTieu: boolean): Quay {
+  const tien = Number(m.bien['tiền'] ?? 0)
+  return {
+    tam: Number(m.bien['số tấm'] ?? 0),
+    day: Math.min(1, (tien / MUC_TIEU) * MUC_VACH),
+    ...(coMucTieu ? { vach: { muc: MUC_VACH, chu: String(MUC_TIEU) } } : {}),
+    du: coMucTieu && tien >= MUC_TIEU,
+  }
+}
+function xem(ds: KhoiLenh[], v: BuocKhoi[], ve: boolean, coMucTieu = false): Canh[] {
   const hang = duyetKhoi(ds)
-  return v.map((b) => ({ nhan: b.nhan, chu: b.chu, may: b.may, ve, phu: { khoi: { hang, dang: b.khoi } } }))
+  return v.map((b) => ({ nhan: b.nhan, chu: b.chu, may: b.may, ve, ...(ve ? {} : { quay: quay(b.may, coMucTieu) }), phu: { khoi: { hang, dang: b.khoi } } }))
 }
 const loiVe = (n: number) => (n < 4 ? `Mới có ${n} cạnh, chưa kín hình vuông. Cần lặp 4 lần.` : n === 4 ? 'Bốn cạnh bằng nhau, bốn góc vuông: hình vuông đã xong.' : `Lặp ${n} lần thì ${n - 4} cạnh cuối vẽ đè lên cạnh cũ. Lặp 4 lần là đủ.`)
 export const BO_THE: BoThe = {
@@ -78,5 +98,5 @@ export function init(p: Params): KeVaChoi<Canh> {
   }
   const ds = (p.buoc === 0 ? TINH_TIEN : RE_NHANH)(p.n, p.gia)
   const moDau = p.buoc === 0 ? 'Lớp 6A bán thiệp gây quỹ. Chương trình sẽ tính số tiền thu được.' : `Lớp cần ${MUC_TIEU} nghìn đồng. Chương trình tự biết đã đủ hay chưa.`
-  return moKe(xem(ds, chayKhoi(ds, { moDau, ketThuc: () => (p.buoc === 0 ? 'Đổi số tấm hoặc giá rồi chạy lại: chương trình không phải sửa gì.' : 'Mỗi lần chạy chỉ có một câu được nói ra, tùy theo điều kiện.') }), false))
+  return moKe(xem(ds, chayKhoi(ds, { moDau, ketThuc: () => (p.buoc === 0 ? 'Đổi số tấm hoặc giá rồi chạy lại: chương trình không phải sửa gì.' : 'Mỗi lần chạy chỉ có một câu được nói ra, tùy theo điều kiện.') }), false, p.buoc === 1))
 }

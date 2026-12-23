@@ -6,6 +6,7 @@ export const meta: SimMeta = {
   title: 'Python: print, biến và lệnh gán',
   mon: 'tin',
   lop: 10,
+  sgk: { bai: '16–18' },
   chuDe: 'Lập trình Python',
   tomTat: 'Chạy chương trình từng dòng: lệnh print hiện gì ra màn hình, phép gán cất gì vào hộp biến.',
   hinh: 'python-bien',

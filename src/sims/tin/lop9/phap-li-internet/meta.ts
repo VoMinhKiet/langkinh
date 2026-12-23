@@ -5,6 +5,7 @@ export const meta: SimMeta = {
   id: 'tin9-phap-li-internet',
   mon: 'tin',
   lop: 9,
+  sgk: { bai: '4' },
   hinh: 'phap-li-internet',
   chuaDuyet: true,
   title: 'Dùng Internet đúng luật',
@@ -18,7 +19,7 @@ export const meta: SimMeta = {
   cacBuoc: [
     { ten: 'Mặt trái', hoi: 'Chơi thêm mấy giờ thì Minh không còn ngủ đủ 8 tiếng?', thamSo: ['gio'] },
     { ten: 'Trước khi đăng', hoi: 'Câu hỏi nào khiến Minh phải dừng lại?', thamSo: ['th'] },
-    { ten: 'Xếp thẻ', hoi: 'Bấm vào chiếc giỏ phù hợp.', thamSo: [] },
+    { ten: 'Xếp thẻ', hoi: 'Bấm vào nhóm phù hợp.', thamSo: [] },
   ],
   cauHoiGoiY: ['Đã xóa bài đăng thì nó có biến mất hẳn không?', 'Một người bạn mới quen trên mạng gửi liên kết lạ, bạn làm gì?'],
 }

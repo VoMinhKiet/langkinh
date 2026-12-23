@@ -39,7 +39,7 @@ SGK giới thiệu **Luật Công nghệ thông tin** và nghị định của C
 
 1. **Mặt trái.** Kéo số giờ chơi và xem thanh giấc ngủ ngắn lại.
 2. **Trước khi đăng.** Chọn việc Minh định đăng, bấm **Tiến** qua từng câu hỏi.
-3. **Xếp thẻ.** Đọc thẻ rồi bấm vào giỏ đúng.
+3. **Xếp thẻ.** Đọc thẻ rồi bấm vào nhóm đúng.
 
 ## Câu hỏi gợi mở
 

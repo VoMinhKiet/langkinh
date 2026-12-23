@@ -5,6 +5,7 @@ export const meta: SimMeta = {
   title: 'Thuật toán tìm kiếm nhị phân',
   mon: 'tin',
   lop: 7,
+  sgk: { bai: '15' },
   chuDe: 'Giải quyết vấn đề với sự trợ giúp của máy tính',
   tomTat: 'Lật lá bài ở giữa, so với số cần tìm rồi bỏ hẳn một nửa. Vài lần lật là ra.',
   hinh: 'tim-nhi-phan',

@@ -5,6 +5,7 @@ export const meta: SimMeta = {
   id: 'tin12-tri-tue-nhan-tao',
   mon: 'tin',
   lop: 12,
+  sgk: { bai: '1, 2' },
   hinh: 'tri-tue-nhan-tao',
   chuaDuyet: true,
   title: 'Trí tuệ nhân tạo: máy biết nghĩ?',

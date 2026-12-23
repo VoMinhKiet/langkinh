@@ -64,5 +64,5 @@ function dac(cd: Canh): San {
   }
 }
 export const san = (cd: Canh): San => ({ lan, net, dac })[cd.loai](cd)
-export const draw = (ctx: CanvasRenderingContext2D, s: KeVaChoi<Canh>, _p: Params, view: View): void => veKe(ctx, s, view, san, 0.4)
+export const draw = (ctx: CanvasRenderingContext2D, s: KeVaChoi<Canh>, _p: Params, view: View): void => veKe(ctx, s, view, san)
 export const keo = keoKe<Canh>(san, (p, k, cd) => (cd.loai === 'lan' && /^m\d$/.test(k) ? { ...p, gui: Number(k[1]) } : null))

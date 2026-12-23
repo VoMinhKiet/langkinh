@@ -4,6 +4,7 @@ export const meta: SimMeta = {
   id: 'tin12-cay-nhi-phan',
   mon: 'tin',
   lop: 12,
+  sgk: { bai: '6–10', dinhHuong: 'khmt', chuyenDe: 2 },
   hinh: 'cay-nhi-phan',
   chuaDuyet: true,
   title: 'Cây nhị phân và cây tìm kiếm',

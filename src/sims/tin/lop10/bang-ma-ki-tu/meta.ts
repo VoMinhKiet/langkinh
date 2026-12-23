@@ -4,6 +4,7 @@ export const meta: SimMeta = {
   id: 'tin10-bang-ma-ki-tu',
   mon: 'tin',
   lop: 10,
+  sgk: { bai: '1, 3' },
   hinh: 'bang-ma-ki-tu',
   chuaDuyet: true,
   title: 'Từ con chữ tới byte',

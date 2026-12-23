@@ -4,6 +4,7 @@ export const meta: SimMeta = {
   id: 'tin11-do-phuc-tap',
   mon: 'tin',
   lop: 11,
+  sgk: { bai: '23–25', dinhHuong: 'khmt' },
   hinh: 'do-phuc-tap',
   chuaDuyet: true,
   title: 'Độ phức tạp: chương trình nhanh hay chậm?',

@@ -48,7 +48,6 @@ function keGui(p: Params): Canh[] {
   ]
 }
 export const MOI = 3
-export const SO_LUOT = 3
 /** Nút thứ `i` của lượt `l` (lượt 0 là bạn). 'tin': nhận tin và chia sẻ tiếp; 'dung': nhận tin nhưng kiểm chứng rồi dừng; 'chua': không nhận. */
 export function trangThai(l: number, i: number, chan: number): 'tin' | 'dung' | 'chua' {
   if (chan === 3) return l === 0 ? 'dung' : 'chua'

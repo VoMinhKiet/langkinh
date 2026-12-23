@@ -34,10 +34,11 @@ export function draw(ctx: Ctx, s: KeVaChoi<Canh>, p: Params, view: View): void {
   if (p.buoc !== BUOC.gia) return void veKeTrang(ctx, view, cd)
   const laMuc = (n: NutHtml, i: number) => n.the === 'a' && chuCua(n) === MUC[i]
   const vien = veKeTrang(ctx, view, cd, { chiChuot: (n) => laMuc(n, p.chuot - 1) })
-  mucVe = MUC.map((_, i) => [...vien].find(([n]) => laMuc(n, i))![1])
+  const muc = MUC.map((_, i) => [...vien].find(([n]) => laMuc(n, i))![1])
+  if (!view.nhap) mucVe = muc
   if (!p.chuot) return
   // Mũi tên chuột.
-  const o = mucVe[p.chuot - 1]
+  const o = muc[p.chuot - 1]
   const c = view.palette
   const [x, y, r] = [o.x + o.w * 0.75, o.y + o.h * 0.5, coTo(view) * 1.3]
   ctx.fillStyle = c.surface

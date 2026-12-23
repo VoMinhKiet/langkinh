@@ -42,7 +42,7 @@
 1. **Lắp trang.** Chọn chủ đề, bấm **Tiến** để lắp từng phần.
 2. **Cây trang.** Bấm vào một trang con trên hình, xem phải bấm mấy lần mới tới.
 3. **Biểu mẫu.** Bấm vào một ý để trả lời, sang cảnh cuối xem biểu đồ.
-4. **Phần nào?** Bấm vào giỏ đúng.
+4. **Phần nào?** Bấm vào nhóm đúng.
 
 ## Câu hỏi gợi mở
 

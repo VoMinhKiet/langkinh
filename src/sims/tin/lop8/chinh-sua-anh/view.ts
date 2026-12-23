@@ -53,27 +53,35 @@ function veLop(ctx: Ctx, p: Params, view: View): void {
   const tt = THU_TU[p.lop]
   const hien = (t: string) => t !== 'meo' || p.an === 1
   // Bên trái: ba tờ xếp chồng lệch nhau, tờ trên cùng ở trước. Bên phải: ảnh ghép.
-  const [wT, hT] = [Math.min(w * 0.26, h * 0.42), Math.min(w * 0.26, h * 0.42) * 0.7]
+  const [wT, hT] = [Math.min(w * 0.24, h * 0.42), Math.min(w * 0.24, h * 0.42) * 0.7]
   const x0 = w * 0.05
   const buoc = Math.min((h * 0.9 - hT) / 2, hT * 1.12)
   const y0 = (h - hT - buoc * 2) / 2
   const wP = Math.min(w * 0.44, h * 1.1)
-  tt.forEach((t, i) => {
+  // Vẽ từ tờ dưới cùng lên: mỗi tờ là một tấm phim nằm nghiêng, chồng lên nhau theo chiều cao.
+  const nghieng = 0.42
+  for (const [t, i] of tt.map((t, i) => [t, i] as const).reverse()) {
     const y = y0 + i * buoc
     ctx.save()
+    ctx.translate(x0, y)
+    ctx.transform(1, 0, -nghieng, 1, nghieng * hT, 0)
+    veKhung(ctx, 4, 7, wT, hT, 2, phaMau(ctx, c.ink, c.surface, 0.45), null)
+    ctx.globalAlpha = hien(t) ? (t === 'nen' ? 1 : 0.88) : 0.3
+    veKhung(ctx, 0, 0, wT, hT, 2, c.surface, null)
     ctx.globalAlpha = hien(t) ? 1 : 0.3
-    veKhung(ctx, x0, y, wT, hT, 2, c.surface, null)
+    ctx.save()
     ctx.beginPath()
-    ctx.rect(x0, y, wT, hT)
+    ctx.rect(0, 0, wT, hT)
     ctx.clip()
-    noiLop(ctx, t, x0, y, wT, hT, c)
+    noiLop(ctx, t, 0, 0, wT, hT, c)
     ctx.restore()
-    veKhung(ctx, x0, y, wT, hT, 2, null, c.ink, 2 * c.line)
+    veKhung(ctx, 0, 0, wT, hT, 2, null, c.ink, 2 * c.line)
+    ctx.restore()
     ctx.fillStyle = c.text
     ctx.textAlign = 'left'
     ctx.textBaseline = 'middle'
-    chuVua(ctx, `${i + 1}. ${TEN_LOP[t]}`, x0 + wT + co * 0.5, y + hT / 2, w * 0.95 - wP - x0 - wT - co * 0.5, co, c.font, true)
-  })
+    chuVua(ctx, `${i + 1}. ${TEN_LOP[t]}`, x0 + wT + nghieng * hT * 0.5 + co * 0.6, y + hT / 2, w * 0.95 - wP - x0 - wT - nghieng * hT * 0.5 - co * 0.6, co, c.font, true)
+  }
   const hP = wP * 0.7
   const [xP, yP] = [w * 0.97 - wP, (h - hP) / 2 + co * 0.6]
   ctx.save()

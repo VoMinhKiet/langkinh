@@ -10,7 +10,6 @@ import { tienThoiGian } from '../../../../engine/models/tungDong.ts'
 import type { Params } from '../../../../engine/models/types.ts'
 
 export const NHIP = 2.8
-export const BUOC = { tuongDoi: 0, sai: 1, tuyetDoi: 2, tuThu: 3 }
 export const HANG = [4, 5, 6, 7]
 const RONG = [1.7, 1.1, 1, 1.35, 1.25]
 const VAI: Record<string, VaiO> = { A1: 'ten', D2: 'ten', E2: 'tong', A3: 'dau', B3: 'dau', C3: 'dau', D3: 'dau', E3: 'dau' }

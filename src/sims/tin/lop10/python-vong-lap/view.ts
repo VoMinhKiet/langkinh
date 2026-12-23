@@ -1,4 +1,5 @@
-import type { BaiPython } from '../../../../engine/models/python/baiPython.ts'
+import { canhTruoc, type BaiPython } from '../../../../engine/models/python/baiPython.ts'
+import { vaoBuoc } from '../../../../engine/models/tungDong.ts'
 import type { Palette, Params, View } from '../../../../engine/models/types.ts'
 import { veDaiSo } from '../../../../engine/views/veCanhPython.ts'
 import { veMaPython, vePython } from '../../../../engine/views/vePython.ts'
@@ -11,7 +12,7 @@ export function draw(ctx: CanvasRenderingContext2D, s: BaiPython, p: Params, vie
     ngang: p.buoc === BUOC.range ? 0.35 : 0.55,
     canh: {
       phan: p.buoc === BUOC.while ? 0.36 : 0.3,
-      ve: (k, co) => (p.buoc === BUOC.while ? veOVuong(ctx, k, s, p.gh, c, co) : veDaiSo(ctx, k, daiSo(s, p), c, co)),
+      ve: (k, co) => (p.buoc === BUOC.while ? veOVuong(ctx, k, s, p.gh, c, co) : veDaiSo(ctx, k, { ...daiSo(s, p), tuSo: daiSo(canhTruoc(s), p).dang, u: vaoBuoc(s) }, c, co)),
     },
   })
 }

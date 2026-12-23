@@ -1,5 +1,5 @@
 import { NHIP_PYTHON, type BaiPython } from '../../../../engine/models/python/baiPython.ts'
-import { hetVet } from '../../../../engine/models/tungDong.ts'
+import { dangVao, hetVet } from '../../../../engine/models/tungDong.ts'
 import { defineSim } from '../../../../engine/models/types.ts'
 import content from './content.md?raw'
 import { meta } from './meta.ts'
@@ -9,12 +9,14 @@ import { draw, drawPhu } from './view.ts'
 export const sim = defineSim<BaiPython>({
   ...meta,
   content,
+  nen: 'dem',
   mode: 'time',
   fixedDt: 1 / 60,
   nhip: NHIP_PYTHON,
   init,
   step,
   xong: hetVet,
+  dangVao,
   loiKe,
   draw,
   moSanHinhPhu: true,

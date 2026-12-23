@@ -31,7 +31,7 @@ Bộ xử lí có mặt trong rất nhiều đồ vật: ti vi, máy giặt, đ�
 
 1. **Bên trong đồ vật.** Bấm vào một đồ vật ở hàng trên, rồi bấm **Tiến**.
 2. **Máy tính nhanh.** Gõ số phép tính, so thời gian của người và của máy.
-3. **Hai mặt.** Đọc thẻ rồi bấm vào giỏ đúng.
+3. **Hai mặt.** Đọc thẻ rồi bấm vào nhóm đúng.
 
 ## Câu hỏi gợi mở
 

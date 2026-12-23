@@ -4,6 +4,7 @@ export const meta: SimMeta = {
   id: 'tin11-anh-dong',
   mon: 'tin',
   lop: 11,
+  sgk: { bai: '25–31', dinhHuong: 'ungdung' },
   hinh: 'anh-dong',
   chuaDuyet: true,
   title: 'Ảnh in, vùng chọn và ảnh động',

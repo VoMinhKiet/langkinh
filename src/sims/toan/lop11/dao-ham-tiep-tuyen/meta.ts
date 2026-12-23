@@ -6,6 +6,7 @@ export const meta: SimMeta = {
   title: 'Đạo hàm: độ dốc của ngọn đồi',
   mon: 'toan',
   lop: 11,
+  sgk: { bai: '31' },
   chuDe: 'Đạo hàm',
   tomTat: 'Trượt ván trên đồi, đo độ dốc bằng bậc thang rồi kéo hai điểm lại gần nhau để thấy đạo hàm là gì.',
   hinh: 'dao-ham',

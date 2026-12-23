@@ -22,7 +22,7 @@ export interface Canh extends LoiKe {
   bang: BangDuLieuVe
   phu: PhuKe
 }
-const NHAN: Record<string, string> = { lay: 'Lấy bảng', noi: 'Ghép dòng', loc: 'Xét điều kiện', chon: 'Kết quả', xep: 'Sắp xếp', them: 'Thêm dòng', sua: 'Sửa', xoa: 'Xóa', loi: 'Báo lỗi' }
+export const NHAN: Record<string, string> = { lay: 'Lấy bảng', noi: 'Ghép dòng', loc: 'Xét điều kiện', chon: 'Kết quả', xep: 'Sắp xếp', them: 'Thêm dòng', sua: 'Sửa', xoa: 'Xóa', loi: 'Báo lỗi' }
 export function init(p: Params): KeVaChoi<Canh> {
   if (p.buoc === BUOC.tao) {
     const cot = [[], [], ['Aid'], ['Aid', 'TenNS'], ['Aid', 'TenNS'], ['Aid', 'TenNS']]

@@ -44,7 +44,7 @@ Phải có hệ điều hành thì phần mềm ứng dụng mới chạy đư�
 ## Hướng dẫn
 
 1. **Hệ điều hành.** Theo một lần bấm nút Lưu đi qua các lớp của máy tính.
-2. **Loại tệp.** Nhìn phần mở rộng rồi chọn giỏ.
+2. **Loại tệp.** Nhìn phần mở rộng rồi chọn nhóm.
 3. **Thư mục.** Bấm **Tiến** để làm từng lệnh sắp xếp ổ đĩa.
 4. **Mật khẩu.** Chọn từng mật khẩu và xem còn thiếu điều gì.
 5. **Sao lưu.** Đổi nơi để bản sao và chuyện xảy ra.

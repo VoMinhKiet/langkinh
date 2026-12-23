@@ -5,6 +5,7 @@ export const meta: SimMeta = {
   title: 'Địa chỉ tương đối và địa chỉ tuyệt đối',
   mon: 'tin',
   lop: 8,
+  sgk: { bai: '5' },
   chuDe: 'Ứng dụng tin học',
   tomTat: 'Chép công thức xuống hàng dưới: địa chỉ thường thì trôi theo, địa chỉ có dấu $ thì đứng yên.',
   hinh: 'dia-chi-o',

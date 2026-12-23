@@ -35,7 +35,7 @@ Nhìn đèn tín hiệu dành cho người đi bộ, màu đỏ là dữ liệu.
 1. **Dữ liệu, thông tin.** Bấm **Tiến** để xem bạn nhỏ nhìn đèn rồi hiểu ra điều gì. Bấm vào cột đèn để đổi màu.
 2. **Bốn hoạt động.** Theo dõi một cú sút phạt từ lúc nhìn tới lúc sút.
 3. **Máy tính.** Xem phép tính 7 + 8 đi qua bốn thành phần của máy tính.
-4. **Xếp thẻ.** Đọc tấm thẻ rồi bấm vào giỏ phù hợp. Bấm **Tiến** nếu muốn xem đáp án.
+4. **Xếp thẻ.** Đọc tấm thẻ rồi bấm vào nhóm phù hợp. Bấm **Tiến** nếu muốn xem đáp án.
 
 ## Câu hỏi gợi mở
 

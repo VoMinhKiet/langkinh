@@ -4,6 +4,7 @@ export const meta: SimMeta = {
   id: 'tin12-css-uu-tien',
   mon: 'tin',
   lop: 12,
+  sgk: { bai: '17, 18' },
   hinh: 'css-uu-tien',
   chuaDuyet: true,
   title: 'CSS: chọn đúng, ai ưu tiên?',

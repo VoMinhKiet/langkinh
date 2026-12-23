@@ -5,6 +5,7 @@ export const meta: SimMeta = {
   id: 'tin9-nghe-nghiep',
   mon: 'tin',
   lop: 9,
+  sgk: { bai: '17' },
   hinh: 'nghe-nghiep',
   chuaDuyet: true,
   title: 'Tin học và nghề nghiệp',
@@ -18,7 +19,7 @@ export const meta: SimMeta = {
   cacBuoc: [
     { ten: 'Làm phần mềm', hoi: 'Viết mã là việc thứ mấy trong quy trình?', thamSo: [] },
     { ten: 'Mọi nghề', hoi: 'Bấm vào một nghề xem nghề đó dùng tin học để làm gì.', thamSo: ['ng'] },
-    { ten: 'Gọi ai đây?', hoi: 'Bấm vào chiếc giỏ phù hợp.', thamSo: [] },
+    { ten: 'Gọi ai đây?', hoi: 'Bấm vào nhóm phù hợp.', thamSo: [] },
     { ten: 'Nam hay nữ', hoi: 'Người viết chương trình máy tính đầu tiên là nam hay nữ?', thamSo: ['nu'] },
   ],
   cauHoiGoiY: ['Bạn thích vẽ, thích giải đố hay thích giúp người khác? Nghề tin học nào hợp với bạn?', 'Nghề nào sau này vẫn cần con người dù máy tính rất giỏi?'],

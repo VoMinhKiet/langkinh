@@ -5,6 +5,7 @@ export const meta: SimMeta = {
   title: 'Sắp xếp và lọc dữ liệu',
   mon: 'tin',
   lop: 8,
+  sgk: { bai: '6' },
   chuDe: 'Ứng dụng tin học',
   tomTat: 'Phiếu khảo sát của lớp 8A: xếp lại theo tên, theo tổ, rồi chỉ giữ những hàng cần xem.',
   hinh: 'sap-xep-loc',

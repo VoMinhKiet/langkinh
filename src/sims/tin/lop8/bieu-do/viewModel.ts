@@ -7,6 +7,7 @@ import { draw, drawPhu, keo } from './view.ts'
 export const sim = defineSim<TrangThai>({
   ...meta,
   content,
+  nen: 'soTay',
   mode: 'time',
   fixedDt: 1 / 60,
   init,

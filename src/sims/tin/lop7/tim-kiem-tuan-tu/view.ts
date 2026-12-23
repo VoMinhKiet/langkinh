@@ -1,9 +1,9 @@
-import { sangBuocSau } from '../../../../engine/models/tungDong.ts'
+import { buocCu, vaoBuoc } from '../../../../engine/models/tungDong.ts'
 import type { Palette, Params, View } from '../../../../engine/models/types.ts'
-import { phaMau } from '../../../../engine/views/drawing.ts'
+import { phaMau, rongChu } from '../../../../engine/views/drawing.ts'
 import { MAU_AO, veBanNho, veDau, veDauDungSai, veLoiThoai } from '../../../../engine/views/veDoVat.ts'
 import { chuaNut, chuVua, coChu, khungPhu, nenPhang, phongChu, veCacBuoc, veKhung } from '../../../../engine/views/veTin.ts'
-import { CAC_BUOC, CHU, NHIP, type TrangThai } from './model.ts'
+import { CAC_BUOC, CHU, type TrangThai } from './model.ts'
 
 type Ctx = CanvasRenderingContext2D
 /** Kiểu tóc của từng chủ nhà (xem veDau). */
@@ -56,11 +56,13 @@ export function draw(ctx: Ctx, s: TrangThai, p: Params, view: View): void {
   const { width: w, height: h, palette: c } = view
   nenPhang(ctx, view)
   const cd = s.canh[s.i]
-  const ke = s.canh[Math.min(s.i + 1, s.canh.length - 1)]
+  const cu = s.canh[buocCu(s)]
   const n = s.ds.length
   const co = coChu(view, 26)
-  const tren = view.haiHinh || p.buoc >= 2 ? chuaNut(view) : h * 0.06
-  const dat = h * 0.6
+  // Khung thấp (điện thoại): nhà và biển tên dồn lên, bạn giao hàng nhỏ lại để bong bóng lời không che biển tên.
+  const thap = h < 260
+  const tren = view.haiHinh || p.buoc >= 2 ? (thap ? 30 : chuaNut(view)) : h * 0.06
+  const dat = h * (thap ? 0.53 : 0.6)
   const lane = w * 0.02
   const o = (w - 2 * lane) / Math.max(n, 5)
   const x0 = (w - o * n) / 2
@@ -77,13 +79,13 @@ export function draw(ctx: Ctx, s: TrangThai, p: Params, view: View): void {
     ctx.lineTo(w, y)
     ctx.stroke()
   }
-  const hNha = Math.min(dat - tren - co * 2.2, o * 1.7)
+  const hNha = Math.min(dat - tren - (thap ? 0 : co * 2.2), o * 1.7)
   for (let i = 0; i < n; i++) veNha(ctx, x0 + (i + 0.5) * o, dat, o * 0.94, hNha, i, s.ds[i], i < cd.daMo, s.ds[i] === s.can, c, co)
   // Bạn giao hàng đi trên đường, đứng trước nhà đang xét.
-  const u = sangBuocSau(s, NHIP, 0.6)
+  const u = vaoBuoc(s)
   const viTri = (nha: number) => (nha < 0 ? lane + o * 0.12 : x0 + (nha + 0.5) * o)
-  const x = viTri(cd.nha) + (viTri(ke.nha) - viTri(cd.nha)) * u
-  const cao = h * 0.24
+  const x = viTri(cu.nha) + (viTri(cd.nha) - viTri(cu.nha)) * u
+  const cao = h * (thap ? 0.21 : 0.24)
   const net = cd.ketQua > 0 ? 'cuoi' : cd.ketQua < 0 ? 'ngac' : 'vui'
   const xNg = Math.max(cao * 0.45, x)
   veBanNho(ctx, xNg, h * 0.955, cao, cao * 0.46, c.red, net, c, 2)
@@ -92,7 +94,7 @@ export function draw(ctx: Ctx, s: TrangThai, p: Params, view: View): void {
   // Lời thoại ghi tên cần tìm, luôn đi theo bạn giao hàng nhưng không ra khỏi khung.
   phongChu(ctx, c, co * 1.05, true)
   const chu = `${CHU.tim} ${s.can}`
-  const rong = ctx.measureText(chu).width + co * 1.4
+  const rong = rongChu(ctx, chu) + co * 1.4
   const trai = xNg + cao * 0.75 + rong > w
   const xl = trai ? xNg - cao * 0.5 - rong : xNg + cao * 0.72
   veLoiThoai(ctx, xl, h * 0.955 - cao * 0.98, rong, co * 1.9, trai ? xNg - cao * 0.28 : xNg + cao * 0.28, h * 0.955 - cao * 0.72, c)

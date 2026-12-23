@@ -1,137 +1,118 @@
-import { sangBuocSau } from '../../../../engine/models/tungDong.ts'
-import type { Palette, Params, View } from '../../../../engine/models/types.ts'
+import { buocCu, vaoBuoc } from '../../../../engine/models/tungDong.ts'
+import type { Params, View } from '../../../../engine/models/types.ts'
 import { mauChu, phaMau } from '../../../../engine/views/drawing.ts'
+import { chieu, datMay, mauSang, mauToi, veBong, veKhoi, veTheoSau } from '../../../../engine/views/khoi3d.ts'
 import { veMat, type NetMat } from '../../../../engine/views/nhanVat.ts'
-import { MAU_AO, veDauDungSai } from '../../../../engine/views/veDoVat.ts'
-import { chuaNut, chuVua, coChu, khungPhu, nenPhang, phongChu, veCacBuoc, veKhung } from '../../../../engine/views/veTin.ts'
-import { CAC_BUOC, CHU, KIEU, NHIP, type Canh, type TrangThai } from './model.ts'
+import { chuMat, choHangKhoi, RONG_O, veHangKhoi, veTheSo } from '../../../../engine/views/veDayKhoi.ts'
+import { chuaNut, chuVua, coChu, khungPhu, nenPhang, nuaManDT, veCacBuoc, veKhung } from '../../../../engine/views/veTin.ts'
+import { CAC_BUOC, CHU, KIEU, theSo, type Canh, type TrangThai } from './model.ts'
 
 type Ctx = CanvasRenderingContext2D
 
-/** Chỗ đứng (tính bằng số ô, có lẻ) của số thứ `k` khi đang chuyển sang cảnh sau. */
+/** Chỗ đứng (tính bằng số ô, có lẻ) của số thứ `k` khi đang chuyển từ cảnh `a` sang cảnh `b`. */
 const choDi = (a: Canh, b: Canh, k: number, u: number) => a.cho[k] + (b.cho[k] - a.cho[k]) * u
+const mauKhoi = (ctx: Ctx, view: View, k: number) => {
+  const c = view.palette
+  return phaMau(ctx, [c.blue, c.particle2, c.red, c.yellow][k % 4], mauSang(ctx, c), 0.18)
+}
+/** Thứ hạng của từng số trong dãy, từ 0 (nhỏ nhất) tới 1. */
+const hang = (v: readonly number[]) => {
+  const ds = [...new Set(v)].sort((a, b) => a - b)
+  return (x: number) => (ds.length > 1 ? ds.indexOf(x) / (ds.length - 1) : 0.5)
+}
+const netCua = (so: boolean, xong: boolean): NetMat => (so ? 'ngac' : xong ? 'cuoi' : 'vui')
 
-/** Bể nước: vị trí 1 ở trên cùng, bọt nhỏ nổi lên trên. */
-function veBe(ctx: Ctx, s: TrangThai, view: View): void {
+/** Cột nước: vị trí 1 ở trên cùng, khối nhỏ nổi dần lên. Số càng lớn khối càng dài, nên xếp xong thì cả cột thành hình tháp. */
+function veCotNuoc(ctx: Ctx, s: TrangThai, p: Params, view: View): void {
   const { width: w, height: h, palette: c } = view
-  const cd = s.canh[s.i]
-  const ke = s.canh[Math.min(s.i + 1, s.canh.length - 1)]
-  const u = sangBuocSau(s, NHIP, 0.55)
+  const [cu, cd, u] = [s.canh[buocCu(s)], s.canh[s.i], vaoBuoc(s)]
+  const n = s.v.length
+  const co = coChu(view, 26)
+  const tren = nuaManDT(view) ? 6 : chuaNut(view) // nửa màn điện thoại: bể nước ở giữa, tên khung ở góc trái
+  const CAO = 1.12
+  const tong = n * CAO + 0.3
+  const m = datMay((p.goc ?? 0) * 0.9, 11, { x: w * 0.26, y: tren, w: w * 0.48, h: h - tren - co * 0.8 }, { x1: -1.7, x2: 1.7, y1: -0.3, y2: tong + 0.12, z1: -1.2, z2: 1.2 }, 15)
+  const yO = (vt: number) => (n - 1 - vt) * CAO + 0.15
+  veBong(ctx, m, 0, -0.3, 0, 3, 2.2, c, 0.7)
+  veKhoi(ctx, m, { x: 0, y: -0.3, z: 0, w: 3, h: 0.3, d: 2.2, mau: phaMau(ctx, c.blue, mauToi(ctx, c), 0.3) }, view)
+  // Mặt sau của bể vẽ trước, mặt trước để hở cho thấy rõ các khối.
+  veKhoi(ctx, m, { x: 0, y: 0, z: 0, w: 2.8, h: tong, d: 2, mau: c.blue, kinh: true }, view)
+  const f = hang(s.v)
+  veTheoSau(m, s.v.map((v, k) => {
+    const di = cd.cho[k] - cu.cho[k]
+    const cong = Math.sin(Math.PI * u) * Math.min(1, Math.abs(di))
+    // Hai khối đổi chỗ thì một khối ra trước, một khối lùi sau để đi qua nhau.
+    const [y, z] = [yO(choDi(cu, cd, k, u)), di > 0 ? cong * 0.85 : di < 0 ? -cong * 0.45 : 0]
+    const [so, xong] = [cd.so.includes(k), cd.cho[k] < cd.xong]
+    const [dai, cao] = [1.02 + 1.6 * f(v), 0.8 + 0.16 * f(v)]
+    return { x: 0, y: y * 0.01, z: z + (so ? 0.12 : 0), ve: () => veKhoi(ctx, m, {
+      x: 0, y: y + (1 - cao) / 2, z: z + (so ? 0.12 : 0), w: dai, h: cao, d: 0.9, mau: xong ? c.green : mauKhoi(ctx, view, k), sang: so ? c.yellow : undefined,
+      truoc: (g, mw, mh) => {
+        chuMat(g, String(v), mw / 2 - mh * 0.26, mh * 0.53, mh * 0.72, mh * 0.72, c)
+        veMat(g, mw / 2 + mh * 0.32, mh * 0.5, mh * 0.27, netCua(so, xong), { ...c, ink: mauToi(g, c), surface: mauSang(g, c) })
+      },
+    }, view) }
+  }))
+  // Nhãn vị trí ở bên trái, dấu đã xong ở bên phải.
+  for (let vt = 0; vt < n; vt++) {
+    const [x1, y] = chieu(m, -1.55, yO(vt) + 0.5, 0.6)
+    const x2 = Math.max(...[-1, 1].map((z) => chieu(m, 1.45, yO(vt) + 0.5, z)[0]))
+    const xet = vt === cd.xet
+    const chu = xet ? `${vt + 1}  ${CHU.xet}` : String(vt + 1)
+    ctx.textBaseline = 'middle'
+    ctx.textAlign = 'right'
+    const rong = xet ? co * 6.4 : co * 1.9
+    veKhung(ctx, x1 - rong - co * 0.3, y - co * 0.9, rong, co * 1.8, co * 0.6, xet ? c.red : c.surface, xet ? c.red : c.grid, 1.6 * c.line)
+    ctx.fillStyle = xet ? c.surface : c.muted
+    chuVua(ctx, chu, x1 - co * 0.85, y, rong - co, co, c.font, true)
+    ctx.textAlign = 'left'
+    ctx.fillStyle = vt < cd.xong ? mauChu(ctx, c.green, c) : c.muted
+    const phai = vt < cd.xong ? CHU.xong : vt === 0 ? CHU.dauDay : vt === n - 1 ? CHU.cuoiDay : ''
+    if (phai) chuVua(ctx, phai, x2 + co * 0.4, y, w - x2 - co, co, c.font, vt < cd.xong)
+  }
+  const t = theSo(s)
+  if (t) {
+    const [x, y] = chieu(m, 1.45, yO((cd.cho[cd.so[0]] + cd.cho[cd.so[1]]) / 2) + 0.5, -1)
+    veTheSo(ctx, Math.min(w - co * 4.4, x + co * 5), y, t, c, co * 1.05)
+  }
+}
+
+/** Hàng khối gỗ: khối càng cao mang số càng lớn. */
+function veHangGo(ctx: Ctx, s: TrangThai, p: Params, view: View): void {
+  const { width: w, height: h, palette: c } = view
+  const [cu, cd, u] = [s.canh[buocCu(s)], s.canh[s.i], vaoBuoc(s)]
   const n = s.v.length
   const co = coChu(view, 26)
   const tren = chuaNut(view)
-  const [bw, bx] = [Math.min(w * 0.5, h * 0.9), w * 0.5]
-  const [y1, y2] = [tren + co * 0.4, h - co * 0.7]
-  // Thành bể và nước.
-  veKhung(ctx, bx - bw / 2, y1, bw, y2 - y1, co, phaMau(ctx, c.surface, c.blue, 0.3), c.ink, 3 * c.line)
-  ctx.fillStyle = phaMau(ctx, c.surface, c.sky, 0.35)
-  ctx.fillRect(bx - bw / 2 + 2, y1 - 2 * c.line, bw - 4, co * 0.75)
-  ctx.strokeStyle = c.blue
-  ctx.lineWidth = 3 * c.line
-  ctx.beginPath()
-  for (let i = 0; i <= 24; i++) ctx.lineTo(bx - bw / 2 + 2 + ((bw - 4) * i) / 24, y1 + co * 0.7 + Math.sin(i * 1.05) * co * 0.12)
-  ctx.stroke()
-  const o = (y2 - y1 - co * 1.1) / n
-  const yO = (vt: number) => y1 + co * 0.95 + (vt + 0.5) * o
-  const rL = Math.min(o * 0.47, bw * 0.17)
-  ctx.textBaseline = 'middle'
-  for (let vt = 0; vt < n; vt++) {
-    ctx.textAlign = 'right'
-    ctx.fillStyle = vt === cd.xet ? mauChu(ctx, c.red, c) : c.muted
-    phongChu(ctx, c, co, vt === cd.xet)
-    ctx.fillText(`${vt + 1}`, bx - bw / 2 - co * 0.7, yO(vt))
-    if (vt === cd.xet) {
-      ctx.fillText(CHU.xet, bx - bw / 2 - co * 1.9, yO(vt))
-    }
-    if (vt < cd.xong) veDauDungSai(ctx, bx + bw / 2 + co * 1.2, yO(vt), Math.min(co * 0.75, o * 0.4), true, c)
-  }
-  ctx.fillStyle = c.muted
-  ctx.textAlign = 'left'
-  phongChu(ctx, c, co * 0.95)
-  ctx.fillText(CHU.dauDay, bx + bw / 2 + co * 2.3, yO(0))
-  ctx.fillText(CHU.cuoiDay, bx + bw / 2 + co * 2.3, yO(n - 1))
-  // Cỡ bọt theo thứ hạng của số.
-  const hang = [...new Set(s.v)].sort((a, b) => a - b)
-  s.v.forEach((v, k) => {
-    const di = ke.cho[k] - cd.cho[k]
-    const y = yO(choDi(cd, ke, k, u))
-    // Hai bọt lách qua nhau: bọt nổi đi bên trái, bọt chìm đi bên phải.
-    const x = bx + Math.sin(Math.PI * u) * rL * 1.15 * Math.sign(di)
-    const r = rL * (hang.length > 1 ? 0.76 + (0.24 * hang.indexOf(v)) / (hang.length - 1) : 0.9)
-    const dangSo = cd.so.includes(k)
-    ctx.fillStyle = phaMau(ctx, c.surface, dangSo ? c.yellow : c[MAU_AO[k % MAU_AO.length]], dangSo ? 0.85 : 0.35)
-    ctx.strokeStyle = dangSo ? c.accent : c.ink
-    ctx.lineWidth = (dangSo ? 3.6 : 2) * c.line
-    ctx.beginPath()
-    ctx.arc(x, y, r, 0, Math.PI * 2)
-    ctx.fill()
-    ctx.stroke()
-    // Đốm sáng trên bọt.
-    ctx.strokeStyle = c.surface
-    ctx.lineWidth = r * 0.12
-    ctx.lineCap = 'round'
-    ctx.beginPath()
-    ctx.arc(x, y, r * 0.76, Math.PI * 1.1, Math.PI * 1.35)
-    ctx.stroke()
-    ctx.textAlign = 'center'
-    ctx.fillStyle = c.text
-    chuVua(ctx, String(v), x, y + 1, r * 1.5, r * 1.02, c.font, true)
-  })
-}
-
-/** Các lá bài có mặt, xếp hàng ngang trên bàn. */
-function veBai(ctx: Ctx, s: TrangThai, view: View): void {
-  const { width: w, height: h, palette: c } = view
-  const cd = s.canh[s.i]
-  const ke = s.canh[Math.min(s.i + 1, s.canh.length - 1)]
-  const u = sangBuocSau(s, NHIP, 0.55)
-  const n = s.v.length
-  const co = coChu(view, 26)
-  ctx.fillStyle = phaMau(ctx, c.surface, c.ground, 0.55)
-  ctx.fillRect(0, h * 0.7, w, h * 0.3)
-  const o = Math.min((w * 0.94) / n, h * 0.27)
-  const [cw, ch] = [o * 0.8, Math.min(o * 1.15, h * 0.32)]
-  const x0 = (w - o * n) / 2
-  const y0 = h * 0.52
-  ctx.textAlign = 'center'
-  ctx.textBaseline = 'middle'
-  // Ô đánh số vị trí trên bàn; vị trí đang xét có viền đỏ và chữ.
-  for (let vt = 0; vt < n; vt++) {
-    const x = x0 + (vt + 0.5) * o
-    const xet = vt === cd.xet
-    ctx.save()
-    if (!xet) ctx.setLineDash([5, 5])
-    veKhung(ctx, x - cw * 0.56, y0 - ch * 0.57, cw * 1.12, ch * 1.14, cw * 0.14, null, xet ? c.red : c.muted, (xet ? 3.4 : 1.6) * c.line)
-    ctx.restore()
-    ctx.fillStyle = xet ? mauChu(ctx, c.red, c) : c.muted
-    phongChu(ctx, c, co * 1.05, xet)
-    ctx.fillText(String(vt + 1), x, y0 + ch * 0.57 + co * 1)
-    if (xet && vt >= cd.xong) chuVua(ctx, CHU.xet, x, y0 + ch * 0.57 + co * 2.2, o * 1.3, co, c.font, true)
-    if (vt < cd.xong) veDauDungSai(ctx, x, y0 + ch * 0.57 + co * 2.4, co * 0.72, true, c)
-  }
-  // Lá đi sang phải vòng phía dưới, lá đi về trái vòng phía trên.
-  const thuTu = s.v.map((_, k) => k).sort((a, b) => Math.abs(ke.cho[a] - cd.cho[a]) - Math.abs(ke.cho[b] - cd.cho[b]))
-  for (const k of thuTu) {
-    const di = ke.cho[k] - cd.cho[k]
-    const x = x0 + (choDi(cd, ke, k, u) + 0.5) * o
-    const y = y0 + Math.sin(Math.PI * u) * Math.sign(di) * ch * 0.3
-    const dangSo = cd.so.includes(k)
-    const daXong = cd.cho[k] < cd.xong
-    veKhung(ctx, x - cw / 2, y - ch / 2, cw, ch, cw * 0.12, dangSo ? phaMau(ctx, c.surface, c.yellow, 0.75) : daXong ? phaMau(ctx, c.surface, c.green, 0.4) : c.surface, dangSo ? c.accent : c.ink, (dangSo ? 4 : 2.2) * c.line)
-    ctx.fillStyle = c.text
-    chuVua(ctx, String(s.v[k]), x, y - ch * 0.17, cw * 0.86, ch * 0.38, c.font, true)
-    const net: NetMat = dangSo ? 'ngac' : daXong ? 'cuoi' : 'vui'
-    veMat(ctx, x, y + ch * 0.23, Math.min(cw, ch) * 0.3, net, c)
+  const f = hang(s.v)
+  const cho3D = choHangKhoi(view, tren, h - co * 1.8, co)
+  const m = veHangKhoi(ctx, view, cho3D.k, {
+    lun: cho3D.lun,
+    so: s.v.map((_, i) => String(i + 1)),
+    be: s.v.map((_, i) => (i < cd.xong ? c.green : i === cd.xet ? c.red : undefined)),
+    khoi: s.v.map((v, k) => {
+      const di = cd.cho[k] - cu.cho[k]
+      const cong = Math.sin(Math.PI * u) * Math.min(1, Math.abs(di))
+      const [so, xong] = [cd.so.includes(k), cd.cho[k] < cd.xong]
+      return { o: choDi(cu, cd, k, u), truoc: Math.sign(di) * cong * 1.05, nang: di < 0 ? cong * 0.35 : 0, cao: 1.15 + 1.25 * f(v), mau: xong ? c.green : mauKhoi(ctx, view, k), chu: String(v), net: netCua(so, xong), sang: so ? c.yellow : undefined }
+    }),
+    mui: cd.xet >= 0 && cd.xet >= cd.xong ? [{ o: cd.xet, ten: CHU.xet, mau: c.red }] : [],
+    tran: 2.9,
+  }, p.goc ?? 0)
+  const t = theSo(s)
+  if (t) {
+    const [x] = chieu(m, ((cd.cho[cd.so[0]] + cd.cho[cd.so[1]]) / 2 - (n - 1) / 2) * RONG_O, 2.6, 0)
+    if (cho3D.hep) veTheSo(ctx, w * 0.14, h * 0.42, t, c, co)
+    else veTheSo(ctx, Math.max(w * 0.17, Math.min(w * 0.83, x)), tren + co * 1.3, t, c, co * 1.05)
   }
 }
 
-export function draw(ctx: Ctx, s: TrangThai, _p: Params, view: View): void {
+export function draw(ctx: Ctx, s: TrangThai, p: Params, view: View): void {
   nenPhang(ctx, view)
-  if (s.kieu === KIEU.noiBot) veBe(ctx, s, view)
-  else veBai(ctx, s, view)
+  if (s.kieu === KIEU.noiBot) veCotNuoc(ctx, s, p, view)
+  else veHangGo(ctx, s, p, view)
 }
 export function drawPhu(ctx: Ctx, s: TrangThai, _p: Params, view: View): void {
-  const c: Palette = view.palette
   nenPhang(ctx, view)
-  veCacBuoc(ctx, khungPhu(view), { buoc: CAC_BUOC[s.kieu], dang: s.canh[s.i].buoc, phu: [0, 1, 1, 1, 0] }, c, coChu(view, 24) * 1.05)
+  veCacBuoc(ctx, khungPhu(view), { buoc: CAC_BUOC[s.kieu], dang: s.canh[s.i].buoc, phu: [0, 1, 1, 1, 0] }, view.palette, coChu(view, 24) * 1.05)
 }

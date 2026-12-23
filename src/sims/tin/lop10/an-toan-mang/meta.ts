@@ -5,6 +5,7 @@ export const meta: SimMeta = {
   id: 'tin10-an-toan-mang',
   mon: 'tin',
   lop: 10,
+  sgk: { bai: '9–11' },
   hinh: 'an-toan-mang',
   chuaDuyet: true,
   title: 'An toàn trong không gian mạng',
@@ -20,7 +21,7 @@ export const meta: SimMeta = {
   cacBuoc: [
     { ten: 'Lây lan', hoi: 'Loại nào tự bò sang máy khác mà không cần ai bấm gì?', thamSo: ['loai', 'va'] },
     { ten: 'Mật khẩu', hoi: 'Thêm một kí tự hay thêm loại kí tự thì có lợi hơn?', thamSo: ['dai', 'bo'] },
-    { ten: 'Bản quyền', hoi: 'Bấm vào chiếc giỏ phù hợp.', thamSo: [] },
+    { ten: 'Bản quyền', hoi: 'Bấm vào nhóm phù hợp.', thamSo: [] },
   ],
   cauHoiGoiY: ['Vì sao phải cập nhật hệ điều hành thường xuyên?', 'Bị bắt nạt trên mạng thì nên giữ lại những gì?'],
 }

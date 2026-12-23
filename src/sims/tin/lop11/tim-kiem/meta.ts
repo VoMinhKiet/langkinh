@@ -4,6 +4,7 @@ export const meta: SimMeta = {
   id: 'tin11-tim-kiem',
   mon: 'tin',
   lop: 11,
+  sgk: { bai: '19, 20', dinhHuong: 'khmt' },
   hinh: 'tim-kiem',
   chuaDuyet: true,
   title: 'Tìm kiếm tuần tự và nhị phân',

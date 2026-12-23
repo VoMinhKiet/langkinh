@@ -44,7 +44,7 @@
 
 1. **Trước khi gửi.** Chọn tình huống và cách trả lời. Bấm **Tiến** để tự hỏi bốn điều rồi xem bạn phản ứng thế nào.
 2. **Tin lan.** Chọn ai dừng lại để kiểm chứng, so tổng số người nhận tin giả.
-3. **Được, mất**, **Nên không.** Bấm vào giỏ đúng.
+3. **Được, mất**, **Nên không.** Bấm vào nhóm đúng.
 
 ## Câu hỏi gợi mở
 

@@ -5,6 +5,7 @@ export const meta: SimMeta = {
   id: 'tin10-dam-may-iot',
   mon: 'tin',
   lop: 10,
+  sgk: { bai: '2, 7, 8' },
   hinh: 'dam-may-iot',
   chuaDuyet: true,
   title: 'Mạng, đám mây và vạn vật kết nối',
@@ -21,7 +22,7 @@ export const meta: SimMeta = {
     { ten: 'LAN và Internet', hoi: 'Khi in bài, dữ liệu có đi ra khỏi nhà không?', thamSo: ['viec'] },
     { ten: 'Đám mây', hoi: 'Phần nào bạn lo, phần nào nhà cung cấp lo?', thamSo: ['mh'] },
     { ten: 'Ngôi nhà IoT', hoi: 'Ai bật quạt khi trời nóng?', thamSo: ['nd', 'as'] },
-    { ten: 'Xếp thẻ', hoi: 'Bấm vào chiếc giỏ phù hợp.', thamSo: [] },
+    { ten: 'Xếp thẻ', hoi: 'Bấm vào nhóm phù hợp.', thamSo: [] },
   ],
   cauHoiGoiY: ['Nhà bạn có thiết bị nào vẫn chạy được khi mất Internet nhưng còn Wi-Fi?', 'Lưu ảnh trên đám mây thì ảnh nằm ở đâu?'],
 }

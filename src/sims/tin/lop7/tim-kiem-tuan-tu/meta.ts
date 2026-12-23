@@ -5,6 +5,7 @@ export const meta: SimMeta = {
   title: 'Thuật toán tìm kiếm tuần tự',
   mon: 'tin',
   lop: 7,
+  sgk: { bai: '14' },
   chuDe: 'Giải quyết vấn đề với sự trợ giúp của máy tính',
   tomTat: 'Bạn giao hàng gõ cửa từng nhà, từ nhà đầu tiên, cho tới khi gặp đúng người cần tìm.',
   hinh: 'tim-tuan-tu',

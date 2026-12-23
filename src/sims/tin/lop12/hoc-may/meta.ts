@@ -5,6 +5,7 @@ export const meta: SimMeta = {
   id: 'tin12-hoc-may',
   mon: 'tin',
   lop: 12,
+  sgk: { bai: '25', dinhHuong: 'khmt' },
   hinh: 'hoc-may',
   chuaDuyet: true,
   title: 'Học máy: máy tự học từ dữ liệu',

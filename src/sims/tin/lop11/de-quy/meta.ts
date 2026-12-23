@@ -4,6 +4,7 @@ export const meta: SimMeta = {
   id: 'tin11-de-quy',
   mon: 'tin',
   lop: 11,
+  sgk: { bai: '1–5', dinhHuong: 'khmt', chuyenDe: 1 },
   hinh: 'de-quy',
   chuaDuyet: true,
   title: 'Đệ quy: hàm gọi lại chính mình',

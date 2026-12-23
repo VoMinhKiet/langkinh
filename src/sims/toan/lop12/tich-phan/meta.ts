@@ -6,6 +6,7 @@ export const meta: SimMeta = {
   title: 'Tích phân: lát gạch dưới mái cong',
   mon: 'toan',
   lop: 12,
+  sgk: { bai: '12' },
   chuDe: 'Nguyên hàm và tích phân',
   tomTat: 'Đếm ô, lát gạch rồi quét sơn một bức tường mái cong để thấy tích phân từ a đến b là gì.',
   hinh: 'tich-phan',

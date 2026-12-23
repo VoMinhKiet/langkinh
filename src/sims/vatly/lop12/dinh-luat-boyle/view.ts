@@ -1,5 +1,5 @@
 import type { DiemVe, Palette, Params, View } from '../../../../engine/models/types.ts'
-import { drawArrow, drawBang, drawLabel, phaMau } from '../../../../engine/views/drawing.ts'
+import { drawArrow, drawBang, drawLabel, phaMau, rongChu } from '../../../../engine/views/drawing.ts'
 import { veMat } from '../../../../engine/views/nhanVat.ts'
 import {
   apSuat, BUOC, chuDap, chuNhiet, chuP, chuV, DAP_TAT, DAU, dienTichO, dongBang, khacNhiet, NHAN, NHAN_DO_THI, nguonNhiet, P_MAX_DONG_HO, SO_COT, V_MAX, V_MIN, viTri,
@@ -81,7 +81,7 @@ function veCanh(ctx: CanvasRenderingContext2D, s: BoyleState, o: OngKhi, p: Para
     ctx.font = `bold ${fs}px ${c.font}`
     ctx.textAlign = 'center'
     ctx.textBaseline = 'middle'
-    const nua = ctx.measureText(NHAN.keo).width / 2 + 6
+    const nua = rongChu(ctx, NHAN.keo) / 2 + 6
     drawLabel(ctx, NHAN.keo, Math.min(w - nua, xPit(b, o.V) + CAN * b.U), b.y + b.nuaOng + fs, c, c.accent)
   }
 }
@@ -440,7 +440,7 @@ export function drawDoThiPV(ctx: CanvasRenderingContext2D, s: BoyleState, p: Par
   }
   // Tên của ô: nằm trong ô nếu đủ chỗ, không thì đặt phía trên bên phải điểm đang xét, chỗ đường cong không đi qua.
   const chu = dienTichO(s)
-  const rong = ctx.measureText(chu).width
+  const rong = rongChu(ctx, chu)
   const vua = X - k.trai > rong + fs && k.duoi - Y > fs * 1.6
   ctx.textAlign = vua ? 'center' : 'left'
   drawLabel(ctx, chu, vua ? (k.trai + X) / 2 : Math.min(X + fs * 0.5, k.phai - rong), vua ? k.duoi - fs * 0.9 : Y - fs * 1.3, c)

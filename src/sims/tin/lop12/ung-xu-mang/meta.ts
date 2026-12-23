@@ -5,6 +5,7 @@ export const meta: SimMeta = {
   id: 'tin12-ung-xu-mang',
   mon: 'tin',
   lop: 12,
+  sgk: { bai: '6' },
   hinh: 'ung-xu-mang',
   chuaDuyet: true,
   title: 'Ứng xử trên mạng: nghĩ rồi hãy gửi',

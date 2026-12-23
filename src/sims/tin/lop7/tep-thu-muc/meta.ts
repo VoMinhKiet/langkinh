@@ -5,6 +5,7 @@ export const meta: SimMeta = {
   id: 'tin7-tep-thu-muc',
   mon: 'tin',
   lop: 7,
+  sgk: { bai: '2, 3' },
   hinh: 'tep-thu-muc',
   chuaDuyet: true,
   title: 'Phần mềm, tệp và thư mục',

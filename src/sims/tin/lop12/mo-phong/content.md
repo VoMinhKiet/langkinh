@@ -44,7 +44,7 @@
 1. **Căng tin.** Đổi số quầy. Bảng bên phải so cả bốn phương án với cùng một dòng người.
 2. **Lan bệnh.** Cho bạn ốm nghỉ ở nhà rồi so kết quả. Đổi **Lượt thử** để chạy lại với may rủi khác.
 3. **Xúc xắc.** Gõ số lần gieo, xem các cột tiến dần tới vạch đỏ.
-4. **Đố vui.** Bấm vào giỏ đúng.
+4. **Đố vui.** Bấm vào nhóm đúng.
 
 ## Câu hỏi gợi mở
 

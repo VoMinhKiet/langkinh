@@ -8,6 +8,7 @@ export const meta: SimMeta = {
   title: 'Pin điện hóa: electron thắp đèn',
   mon: 'hoahoc',
   lop: 12,
+  sgk: { bai: '15' },
   chuDe: 'Pin điện và điện phân',
   tomTat: 'Lắp một chiếc pin từ kẽm và đồng, theo electron chạy qua dây làm đèn sáng, rồi đổi kim loại để đèn sáng hơn.',
   hinh: 'pin-dien-hoa',

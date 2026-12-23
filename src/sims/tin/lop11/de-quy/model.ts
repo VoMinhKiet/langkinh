@@ -1,8 +1,8 @@
 // Model: đệ quy, Tháp Hà Nội, chia để trị và duyệt quay lui. Chạy thật bằng bộ chạy Python (engine/models/python). Thuần TS, không React/DOM.
 // Nguồn: Chuyên đề học tập Tin học 11 (Khoa học máy tính), Kết nối tri thức, Chuyên đề 1 "Đệ quy" (Bài 1–5), Chuyên đề 2 "Chia để trị", Chuyên đề 3 "Duyệt". (TODO-KIEMTRA: số trang lấy từ trang giải bài tập trên mạng, MKiet đối chiếu sách giấy.)
 // ĐƠN GIẢN HÓA (ghi trong content.md): ở bước Xếp hậu, các dòng bên trong hàm kiểm tra được gộp lại và bài dừng ở cách xếp đầu tiên tìm được.
-import { type BaiPython, buocDang, loiKePython, moBaiPython, NHIP_PYTHON, soBien } from '../../../../engine/models/python/baiPython.ts'
-import { sangBuocSau, tienThoiGian } from '../../../../engine/models/tungDong.ts'
+import { type BaiPython, buocDang, buocTruoc, loiKePython, moBaiPython, NHIP_PYTHON, soBien } from '../../../../engine/models/python/baiPython.ts'
+import { tienThoiGian, vaoBuoc } from '../../../../engine/models/tungDong.ts'
 import type { LoiKe, Params } from '../../../../engine/models/types.ts'
 
 export const BUOC = { giaiThua: 0, thap: 1, luyThua: 2, hau: 3 }
@@ -67,12 +67,12 @@ export function coc(ra: string, d: number): number[][] {
   }
   return kq
 }
-/** Trạng thái tháp ở cảnh đang xem, kèm đĩa đang bay tới cảnh sau. */
+/** Trạng thái tháp ở cảnh đang xem, kèm đĩa mà dòng đang chạy vừa chuyển đi. */
 export function thap(s: BaiPython, p: Params): { coc: number[][]; tong: number; ten: string[]; bay?: { tu: number; den: number; u: number } } {
-  const ra = buocDang(s).ra
-  const sau = s.vet.buoc[Math.min(s.i, s.vet.buoc.length - 1)]?.ra ?? ra
-  const u = sangBuocSau(s, NHIP_PYTHON, 0.7)
-  const them = sau.length > ra.length && u > 0 ? sau.slice(ra.length).trim().split(' -> ').map((t) => COC.indexOf(t)) : null
+  const sau = buocDang(s).ra
+  const u = vaoBuoc(s)
+  const ra = u < 1 ? buocTruoc(s).ra : sau
+  const them = sau.length > ra.length ? sau.slice(ra.length).trim().split(' -> ').map((t) => COC.indexOf(t)) : null
   return { coc: coc(ra, p.d), tong: p.d, ten: COC, ...(them ? { bay: { tu: them[0], den: them[1], u } } : {}) }
 }
 export interface Goi { ten: string; viec: string; ra?: string }

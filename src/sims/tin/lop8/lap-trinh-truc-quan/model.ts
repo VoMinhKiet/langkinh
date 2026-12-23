@@ -23,6 +23,10 @@ export interface Canh extends LoiKe {
   bao: readonly [number, number, number, number]
   /** Các số còn có thể là số bí mật; số bạn nhỏ vừa đoán. */
   khoang: readonly [number, number]
+  /** Bài hình tròn: đã biết bán kính, đã tính chu vi (viền đậm), đã tính diện tích (tô kín). */
+  tron?: { r: string; vien: boolean; to: boolean }
+  /** Bài tính tổng: mỗi số đã cộng là một chồng khối; `mat` là số bị xóa vì tổng quay về 0. */
+  chong?: readonly { so: number; mat: boolean }[]
   phu: PhuKe
 }
 export const CHU = { ban: 'Khoa', so: 'số', xau: 'xâu', logic: 'lôgic', con: (a: number, b: number) => (a === b ? `Chỉ còn số ${a}` : `Còn từ ${a} đến ${b}`) }
@@ -106,6 +110,18 @@ export function ketGoLoi(n: number, ra: number): string {
   if (ra !== dung) return `Cần ${dung} mà ra ${ra}: lỗi lôgic. Lệnh "đặt tổng thành 0" nằm nhầm trong vòng lặp.`
   return n === 1 ? 'Ra 1, khớp với phép tính tay. Nhưng mới thử một bộ dữ liệu, hãy thử thêm số khác.' : `Tính tay cũng được ${dung}. Hãy thử thêm vài số nữa cho chắc.`
 }
+/** Các số đã được cộng vào tổng sau mỗi bước chạy. Tổng bị đưa về 0 thì các số cộng trước đó mất. */
+export function chongKhoi(vet: readonly { may: May }[]): { so: number; mat: boolean }[][] {
+  let ds: { so: number; mat: boolean }[] = []
+  let cu = 0
+  return vet.map(({ may }) => {
+    const tong = Number(may.bien['tổng'] ?? 0)
+    if (tong > cu) ds = [...ds, { so: tong - cu, mat: false }]
+    else if (tong < cu) ds = ds.map((v) => ({ ...v, mat: true }))
+    cu = tong
+    return ds
+  })
+}
 const KIEU: Record<string, string> = { 'to hơn': CHU.logic }
 export function init(p: Params): KeVaChoi<Canh> {
   const ds = [() => VE(p.n, p.goc), () => HINH_TRON(p.r), () => DOAN(p.bi), () => TONG(p.m, p.ban === 1)][p.buoc]()
@@ -127,7 +143,10 @@ export function init(p: Params): KeVaChoi<Canh> {
   const ys = [0, ...net.flatMap((d) => [d[1], d[3]])]
   const bao = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)] as const
   const hang = duyetKhoi(ds)
-  return moKe(vet.map((b): Canh => ({
+  const chong = p.buoc === 3 ? chongKhoi(vet) : []
+  return moKe(vet.map((b, i): Canh => ({
+    ...(p.buoc === 1 && b.may.bien.r !== undefined ? { tron: { r: `r = ${viet(so(b.may, 'r'))}`, vien: b.may.bien['chu vi'] !== undefined, to: b.may.bien['diện tích'] !== undefined } } : {}),
+    ...(p.buoc === 3 ? { chong: chong[i] } : {}),
     nhan: b.nhan, chu: b.chu, may: b.may, bao,
     loai: p.buoc === 0 ? 've' : p.buoc === 2 ? 'doan' : 'bien',
     bien: p.buoc === 2 ? [] : Object.entries(b.may.bien).map(([ten, v]) => ({ ten, gt: typeof v === 'number' ? viet(v) : v, kieu: KIEU[ten] ?? CHU.so })),

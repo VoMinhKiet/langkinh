@@ -6,6 +6,7 @@ export const meta: SimMeta = {
   title: 'Chuẩn độ: tìm giọt cuối cùng',
   mon: 'hoahoc',
   lop: 11,
+  sgk: { bai: '2' },
   chuDe: 'Cân bằng hóa học',
   tomTat: 'Nhỏ từng giọt NaOH vào bình HCl và đóng khóa đúng lúc dung dịch vừa hồng nhạt, rồi tính nồng độ NaOH.',
   hinh: 'chuan-do',

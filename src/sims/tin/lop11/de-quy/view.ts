@@ -11,7 +11,7 @@ export function draw(ctx: CanvasRenderingContext2D, s: BaiPython, p: Params, vie
     canh: {
       phan: p.buoc === BUOC.thap ? 0.56 : 0.62,
       ve: (k, co) => {
-        if (p.buoc === BUOC.thap) veThapHaNoi(ctx, k, thap(s, p), c, co)
+        if (p.buoc === BUOC.thap) veThapHaNoi(ctx, k, thap(s, p), view, co)
         else if (p.buoc === BUOC.hau) veBanCo(ctx, k, banCo(s), c)
         else veChongGoi(ctx, k, chong(s, p), caoNhat(s), c, co)
       },

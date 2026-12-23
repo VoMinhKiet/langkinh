@@ -9,10 +9,12 @@ export const meta: SimMeta = {
   title: 'Thông tin trong máy tính: dãy bit',
   mon: 'tin',
   lop: 6,
+  sgk: { bai: '3' },
   chuDe: 'Máy tính và cộng đồng',
   tomTat: 'Trái là 0, phải là 1: chỉ hai kí hiệu mà máy tính ghi được số, tranh và cả bộ phim.',
   hinh: 'day-bit-6',
   chuaDuyet: true,
+  coSan: true,
   params: [
     { key: 'so', label: 'Con số cần tìm', min: 0, max: 7, step: 1, default: 5 },
     { key: 'the', label: 'Dung lượng thẻ nhớ', min: 0, max: 4, step: 1, default: 2, luaChon: ['8 GB', '16 GB', '32 GB', '64 GB', '128 GB'] },

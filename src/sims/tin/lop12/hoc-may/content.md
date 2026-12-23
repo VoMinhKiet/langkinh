@@ -37,7 +37,7 @@ Dữ liệu quá ít hoặc sai lệch thì máy đoán sai theo. Vì vậy ngư
 1. **Có nhãn.** Bấm **Tiến** tới khi con vật lạ hiện ra, rồi kéo nó trên hình. Đổi số con được hỏi.
 2. **Lọc thư.** Xem bảng đếm từ dài dần. Chọn các thư mới, thử tìm thư làm máy đoán sai.
 3. **Không nhãn.** Đổi số nhóm và chỗ đặt tâm ban đầu.
-4. **Đố vui.** Bấm vào giỏ đúng.
+4. **Đố vui.** Bấm vào nhóm đúng.
 
 ## Câu hỏi gợi mở
 

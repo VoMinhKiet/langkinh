@@ -39,7 +39,7 @@ NOT đảo ngược: NOT 0 = 1, NOT 1 = 0.
 
 ## Hướng dẫn
 
-1. **Bộ phận.** Bấm vào giỏ.
+1. **Bộ phận.** Bấm vào nhóm đúng.
 2. **Cổng.** Chọn cổng rồi bấm công tắc A, B ngay trên hình.
 3. **Cộng 1 bit.** Thử đủ bốn trường hợp.
 4. **Cộng 4 bit.** Gõ hai số từ 0 tới 15, bấm **Tiến** để cộng từng cột.

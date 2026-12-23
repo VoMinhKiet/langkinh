@@ -7,6 +7,7 @@ export const meta: SimMeta = {
   title: 'Bảng tính: ô, công thức và hàm',
   mon: 'tin',
   lop: 7,
+  sgk: { bai: '6–10' },
   chuDe: 'Ứng dụng tin học',
   tomTat: 'Dự án Trường học xanh: gõ một công thức, chép xuống các hàng dưới, sửa số là kết quả tự tính lại.',
   hinh: 'bang-tinh',

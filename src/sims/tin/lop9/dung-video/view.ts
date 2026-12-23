@@ -2,6 +2,7 @@ import type { KeVaChoi } from '../../../../engine/models/keVaChoi.ts'
 import type { Params, View } from '../../../../engine/models/types.ts'
 import { phaMau } from '../../../../engine/views/drawing.ts'
 import { keoKe, veKe } from '../../../../engine/views/veKeVaChoi.ts'
+import { giaySang } from '../../../../engine/views/veKhoiXien.ts'
 import type { San } from '../../../../engine/views/veSan.ts'
 import { chuVua, phongChu, veKhung } from '../../../../engine/views/veTin.ts'
 import { type Canh, CANH_VIDEO, CHAT_LUONG, CHU, PHU_DE, SO_ANH } from './model.ts'
@@ -10,13 +11,14 @@ export function san(cd: Canh): San {
   if (cd.loai === 'hoat-hinh') {
     const cao = (i: number) => Math.abs(Math.cos((i / (SO_ANH - 1)) * Math.PI * 2))
     return {
-      rieng(ctx, p, _s, c) {
+      rieng(ctx, p, _s, nen) {
+        const c = giaySang(ctx, nen)
         const [x0, y0] = p(0.03, 0.8)
         const [x1, y1] = p(0.97, 0.97)
         const o = (x1 - x0) / SO_ANH
         const [a, b] = p(0.22, 0.05)
         const [d, e] = p(0.78, 0.74)
-        veKhung(ctx, a, b, d - a, e - b, 8, c.surface, c.ink, 3 * c.line)
+        veKhung(ctx, a, b, d - a, e - b, 8, phaMau(ctx, c.surface, c.sky, 0.7), c.ink, 3 * c.line)
         ctx.fillStyle = phaMau(ctx, c.surface, c.ground, 0.8)
         ctx.fillRect(a + 2, e - (e - b) * 0.14, d - a - 4, (e - b) * 0.14 - 2)
         for (let i = 0; i < SO_ANH; i++) {
@@ -106,5 +108,5 @@ export function san(cd: Canh): San {
     chu: [{ chu: PHU_DE[k], x: 0.5, y: 0.41, w: 0.42, dam: true }],
   }
 }
-export const draw = (ctx: CanvasRenderingContext2D, s: KeVaChoi<Canh>, _p: Params, view: View): void => veKe(ctx, s, view, san, s.canh[s.i].loai === 'hoat-hinh' ? 0.2 : 0.02)
+export const draw = (ctx: CanvasRenderingContext2D, s: KeVaChoi<Canh>, _p: Params, view: View): void => veKe(ctx, s, view, san)
 export const keo = keoKe<Canh>(san)

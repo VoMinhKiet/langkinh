@@ -39,7 +39,7 @@ Hệ điều hành máy tính cá nhân: Windows, macOS, Linux. Thiết bị di 
 
 1. **Quản đốc.** Chọn một việc, bấm **Tiến** xem lời nhờ đi qua các tầng.
 2. **Đa nhiệm.** Đổi số chương trình, xem CPU chuyển qua chuyển lại.
-3. **Các loại.** Bấm vào giỏ.
+3. **Các loại.** Bấm vào nhóm đúng.
 4. **Giấy phép.** So hai cách Bình phát hành bản sửa.
 
 ## Câu hỏi gợi mở

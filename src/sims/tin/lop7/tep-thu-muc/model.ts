@@ -6,7 +6,6 @@ import { type KeVaChoi, moChoi, moKe, type PhuKe } from '../../../../engine/mode
 import type { BoThe } from '../../../../engine/models/phanLoai.ts'
 import type { LoiKe, Params } from '../../../../engine/models/types.ts'
 
-export type CapLop = 'nguoi' | 'ung-dung' | 'he-dieu-hanh' | 'phan-cung'
 export const LOP_MAY = ['Bạn', 'Phần mềm\nứng dụng', 'Hệ điều hành', 'Phần cứng']
 
 /** Cây thư mục: đường dẫn → là thư mục hay tệp. */

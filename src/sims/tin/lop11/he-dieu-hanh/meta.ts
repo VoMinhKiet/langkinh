@@ -5,6 +5,7 @@ export const meta: SimMeta = {
   id: 'tin11-he-dieu-hanh',
   mon: 'tin',
   lop: 11,
+  sgk: { bai: '1–3' },
   hinh: 'he-dieu-hanh',
   chuaDuyet: true,
   title: 'Hệ điều hành và phần mềm nguồn mở',
@@ -19,7 +20,7 @@ export const meta: SimMeta = {
   cacBuoc: [
     { ten: 'Quản đốc', hoi: 'Phần mềm soạn thảo có tự điều khiển máy in không?', thamSo: ['viec'] },
     { ten: 'Đa nhiệm', hoi: 'Một CPU mà mấy chương trình cùng chạy, nhờ đâu?', thamSo: ['n'] },
-    { ten: 'Các loại', hoi: 'Bấm vào chiếc giỏ phù hợp.', thamSo: [] },
+    { ten: 'Các loại', hoi: 'Bấm vào nhóm phù hợp.', thamSo: [] },
     { ten: 'Giấy phép', hoi: 'Sửa phần mềm nguồn mở rồi giấu mã đi có được không?', thamSo: ['dong'] },
   ],
   cauHoiGoiY: ['Nồi cơm điện có cần hệ điều hành không?', 'Phần mềm nguồn mở có luôn miễn phí không?'],

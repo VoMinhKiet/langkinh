@@ -61,7 +61,7 @@ export function dungCanh(kieu: number, v: readonly number[]): Canh[] {
     cho[y] = a
     doiCho++
   }
-  ghi(0, -1, [], 0, 'Đề bài', kieu === KIEU.noiBot ? `Dãy số ${day()} là những bọt nước. Bọt mang số nhỏ phải nổi lên trên.` : `Dãy số ${day()} trên các lá bài. Xếp lại từ nhỏ đến lớn.`)
+  ghi(0, -1, [], 0, 'Đề bài', kieu === KIEU.noiBot ? `Dãy số ${day()} ở trong cột nước. Khối mang số nhỏ phải nổi lên trên.` : `Dãy số ${day()} trên các khối gỗ. Xếp lại từ nhỏ đến lớn.`)
   for (let i = 0; i < n - 1; i++) {
     ghi(i === 0 ? 1 : 5, i, [], i, `Vị trí ${i + 1}`, i === 0 ? 'Vòng lặp thứ nhất: tìm số cho vị trí đầu tiên.' : `Làm tương tự với vị trí ${i + 1}. Các vị trí trước đó đã xong.`)
     if (kieu === KIEU.noiBot) {
@@ -97,4 +97,11 @@ export function init(p: Params): TrangThai {
 }
 export const step = (s: TrangThai, dt: number): void => tienThoiGian(s, dt, NHIP)
 export { loiKeCanh as loiKe } from '../../../../engine/models/kichBan.ts'
-export const CHU = { dauDay: 'đầu dãy', cuoiDay: 'cuối dãy', xet: 'đang xét' }
+export const CHU = { dauDay: 'đầu dãy', cuoiDay: 'cuối dãy', xet: 'đang xét', xong: 'đã xong' }
+/** Phép so ở cảnh đang xem: số đứng sau có nhỏ hơn số đứng trước không. */
+export function theSo(s: TrangThai): { chu: string; dung: boolean } | null {
+  const { so } = s.canh[s.i]
+  if (so.length < 2) return null
+  const [a, b] = so.map((k) => s.v[k])
+  return { chu: `${a} < ${b}`, dung: a < b }
+}

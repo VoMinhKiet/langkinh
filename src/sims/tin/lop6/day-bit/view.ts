@@ -1,5 +1,5 @@
-import { NHIP_KE, type KichBan } from '../../../../engine/models/kichBan.ts'
-import { sangBuocSau } from '../../../../engine/models/tungDong.ts'
+import type { KichBan } from '../../../../engine/models/kichBan.ts'
+import { buocCu, vaoBuoc } from '../../../../engine/models/tungDong.ts'
 import type { KeoDef, Params, View } from '../../../../engine/models/types.ts'
 import { vatTai, veSan, type ChuSan, type San, type Vat } from '../../../../engine/views/veSan.ts'
 import { CHU, DON_VI, doiO, type Canh } from './model.ts'
@@ -62,9 +62,9 @@ function san(cd: Canh): San {
 }
 
 export function draw(ctx: CanvasRenderingContext2D, s: KichBan<Canh>, _p: Params, view: View): void {
-  const u = sangBuocSau(s, NHIP_KE, 0.35)
-  const a = san(s.canh[s.i])
-  veSan(ctx, view, a, u > 0 ? san(s.canh[s.i + 1]) : a, u)
+  const u = vaoBuoc(s)
+  const b = san(s.canh[s.i])
+  veSan(ctx, view, u < 1 ? san(s.canh[buocCu(s)]) : b, b, u)
 }
 export const keo: KeoDef<KichBan<Canh>> = {
   tim: (s, _p, d) => vatTai(san(s.canh[s.i]), d, (k) => /^(n\d|o\d\d)$/.test(k)),

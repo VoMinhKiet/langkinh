@@ -1,5 +1,5 @@
 import type { DiemVe, Palette, Params, View } from '../../../../engine/models/types.ts'
-import { drawLabel, phaMau } from '../../../../engine/views/drawing.ts'
+import { drawLabel, phaMau, rongChu } from '../../../../engine/views/drawing.ts'
 import { veMat } from '../../../../engine/views/nhanVat.ts'
 import {
   BAN_KINH, BUOC, CHAM_NUOC, chuDongHo, chuHopNho, chuMatNgoai, chuPhuongTrinh, laMatNgoai, LOAI, nhanCoc, O_VIEN, SO_MANH, SO_MANH_MOI_CANH, T_CHUAN, trangThaiCoc,
@@ -19,7 +19,7 @@ const duoiNut = (c: Palette) => Math.max(42, 14 + c.fontPx * 2.4)
 
 function boCucCoc(w: number, h: number, fs: number) {
   const yBan = h - fs * 3.5
-  const cao = Math.min(yBan - Math.max(54, h * 0.2), h * 0.58)
+  const cao = Math.min(yBan - Math.max(w < 620 && h < 480 ? 92 : 54, fs * 5.4, h * 0.2), h * 0.58)
   const rong = Math.min(w * 0.25, cao * 0.95)
   const [xa, xb] = [w * 0.31, w * 0.69]
   const dai = cao * 0.86 // chiều dài ống nhiệt kế
@@ -257,11 +257,11 @@ function veHopLon(ctx: CanvasRenderingContext2D, s: PhanUngState, xucTac: boolea
     const lech = loai === LOAI.C ? r * 0.75 : 0
     veLoai(ctx, [[x + lech, y]], loai, r, c)
     drawLabel(ctx, so, x + lech * 2 + r * 1.5, y, c)
-    x += lech * 2 + r * 1.5 + ctx.measureText(so).width + fs * 1.5
+    x += lech * 2 + r * 1.5 + rongChu(ctx, so) + fs * 1.5
   }
   ctx.textAlign = 'right'
   const pt = chuPhuongTrinh(xucTac)
-  if (x + ctx.measureText(pt).width < x0 + s.rong * k) drawLabel(ctx, pt, x0 + s.rong * k, y, c)
+  if (x + rongChu(ctx, pt) < x0 + s.rong * k) drawLabel(ctx, pt, x0 + s.rong * k, y, c)
 }
 
 /** Vẽ gộp các hạt cùng loại để ít lần đổi màu (máy yếu, tới 400 hạt). */

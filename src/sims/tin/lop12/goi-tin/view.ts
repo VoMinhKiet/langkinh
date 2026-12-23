@@ -1,9 +1,9 @@
-import { sangBuocSau } from '../../../../engine/models/tungDong.ts'
+import { buocCu, vaoBuoc } from '../../../../engine/models/tungDong.ts'
 import type { Palette, Params, View } from '../../../../engine/models/types.ts'
-import { mauChu, phaMau } from '../../../../engine/views/drawing.ts'
+import { mauChu, phaMau, rongChu } from '../../../../engine/views/drawing.ts'
 import { veDau, veDauDungSai, veLaptop, veMayChu, veRouter, veThu } from '../../../../engine/views/veDoVat.ts'
-import { chuaNut, chuVua, coChu, nenPhang, phongChu, phongMa, PHONG_MA, veKhung } from '../../../../engine/views/veTin.ts'
-import { BUOC, CHU, ghepThu, IP_GUI, IP_NHAN, LIEN_KET, NHIP, THU, trangThaiGoi, type Canh, type Nut, type TrangThai } from './model.ts'
+import { chuaNutPhu, chuVua, coChu, nenPhang, phongChu, phongMa, PHONG_MA, veKhung } from '../../../../engine/views/veTin.ts'
+import { BUOC, CHU, ghepThu, IP_GUI, IP_NHAN, LIEN_KET, THU, trangThaiGoi, type Canh, type Nut, type TrangThai } from './model.ts'
 
 type Ctx = CanvasRenderingContext2D
 /** Chỗ đặt các máy, theo tỉ lệ của khung. */
@@ -54,7 +54,7 @@ function veDiaChi(ctx: Ctx, s: TrangThai, view: View, cd: Canh, co: number): voi
   const [xa, ya] = [CHO.A[0] * w, CHO.A[1] * h]
   // Bạn An ngồi trên đầu máy; lá thư chờ gửi bên cạnh.
   veDau(ctx, xa, ya - r * 1.35, r * 0.5, cd.hienIp ? 'vui' : 'ngac', c)
-  const u = sangBuocSau(s, NHIP, 0.7)
+  const u = vaoBuoc(s)
   veThu(ctx, xa + r * 1.75, ya + r * 0.1, r * 0.5, c, phaMau(ctx, c.yellow, c.surface, 0.4))
   ctx.textAlign = 'center'
   ctx.textBaseline = 'middle'
@@ -85,7 +85,7 @@ function veDiaChi(ctx: Ctx, s: TrangThai, view: View, cd: Canh, co: number): voi
     const x = xa + r * 1.2 + (xd - r * 1.6 - xa - r * 1.2) * di
     const y = ya - r * 0.8 + (yd + r * 0.3 - ya + r * 0.8) * di
     phongMa(ctx, co, true)
-    const rong = ctx.measureText(d.chu ?? '').width + co
+    const rong = rongChu(ctx, d.chu ?? '') + co
     veKhung(ctx, x - rong / 2, y - co, rong, co * 2, co * 0.4, phaMau(ctx, c.surface, d.loai === 'hoi' ? c.yellow : c.green, 0.4), c.ink, 2 * c.line)
     ctx.textAlign = 'center'
     ctx.fillStyle = c.text
@@ -96,8 +96,8 @@ function veDiaChi(ctx: Ctx, s: TrangThai, view: View, cd: Canh, co: number): voi
 /** Dải chữ của lá thư: nguyên vẹn, rồi tách thành từng gói có số và địa chỉ. */
 function veCatThu(ctx: Ctx, s: TrangThai, view: View, cd: Canh, co: number): void {
   const { width: w, height: h, palette: c } = view
-  const u = sangBuocSau(s, NHIP, 0.5)
-  const tach = cd.muc >= 1 ? 1 : u
+  const u = vaoBuoc(s)
+  const tach = cd.muc < 1 ? 0 : s.canh[buocCu(s)].muc >= 1 ? 1 : u
   const soKt = [...THU].length
   const khe = (co * 1.1) * tach
   const canh = Math.min((w * 0.94 - co * 1.1 * (s.goi.length - 1)) / soKt, h * 0.14)
@@ -179,7 +179,7 @@ export function draw(ctx: Ctx, s: TrangThai, p: Params, view: View): void {
   cho.forEach((k, i) => vePhongBi(ctx, o('A')[0] + ((i % 3) - 1) * rp * 2.2, o('A')[1] - r * 1.35 - Math.floor(i / 3) * rp * 1.6, rp, k, c, mauGoi(k, c)))
   cd.daNhan.forEach((k, i) => vePhongBi(ctx, o('B')[0] + ((i % 3) - 1) * rp * 2.2, o('B')[1] - r * 1.45 - Math.floor(i / 3) * rp * 1.6, rp, k, c, mauGoi(k, c)))
   // Gói đang đi.
-  const u = sangBuocSau(s, NHIP, 0.7)
+  const u = vaoBuoc(s)
   for (const d of cd.di) {
     const [x1, y1] = o(d.tu)
     const [x2, y2] = o(d.den)
@@ -205,7 +205,7 @@ export function drawPhu(ctx: Ctx, s: TrangThai, _p: Params, view: View): void {
   const cd = s.canh[s.i]
   const co = Math.min(coChu(view, 30), h / 21)
   const le = Math.max(8, co * 0.8)
-  const y0 = chuaNut(view)
+  const y0 = chuaNutPhu(view)
   const cot = [0.1, 0.3, 0.3, 0.3].map((k) => k * (w - 2 * le))
   const n = s.goi.length + 1
   const hThu = co * 4.6

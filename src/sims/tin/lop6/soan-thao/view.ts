@@ -1,6 +1,6 @@
 import { canhNay, type KichBan } from '../../../../engine/models/kichBan.ts'
 import type { Params, View } from '../../../../engine/models/types.ts'
-import { phaMau } from '../../../../engine/views/drawing.ts'
+import { phaMau, rongChu } from '../../../../engine/views/drawing.ts'
 import { veBangNho } from '../../../../engine/views/veBangNho.ts'
 import { coTo, type Khung, nenPhang, phongChu, veKhung } from '../../../../engine/views/veTin.ts'
 import { BANG, CAN, type Canh, CHU, DOAN_1, TIEU_DE, vungViet } from './model.ts'
@@ -45,7 +45,7 @@ function veDatTrang(ctx: Ctx, p: Params, view: View): void {
   const v = vungViet(p)
   const co = coTo(view)
   phongChu(ctx, c, co, true)
-  const nhanDai = Math.max(...Object.values(CHU).map((t) => ctx.measureText(t).width)) + co * 1.2
+  const nhanDai = Math.max(...Object.values(CHU).map((t) => rongChu(ctx, t))) + co * 1.2
   const tl = Math.min((h * 0.92) / v.trangCao, (w - 2 * nhanDai) / v.trangRong)
   const g: Khung = { x: (w - v.trangRong * tl) / 2, y: (h - v.trangCao * tl) / 2, w: v.trangRong * tl, h: v.trangCao * tl }
   veGiay(ctx, g, c)

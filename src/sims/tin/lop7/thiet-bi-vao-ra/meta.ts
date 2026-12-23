@@ -5,6 +5,7 @@ export const meta: SimMeta = {
   id: 'tin7-thiet-bi-vao-ra',
   mon: 'tin',
   lop: 7,
+  sgk: { bai: '1' },
   hinh: 'thiet-bi-vao-ra',
   chuaDuyet: true,
   title: 'Thiết bị vào và thiết bị ra',
@@ -19,7 +20,7 @@ export const meta: SimMeta = {
   cacBuoc: [
     { ten: 'Vào và ra', hoi: 'Thiết bị nào đưa dữ liệu vào, thiết bị nào đưa dữ liệu ra?', thamSo: ['viec'] },
     { ten: 'Cắm đúng cổng', hoi: 'Nhìn hình dạng đầu dây rồi bấm vào cổng có hình giống như vậy.', thamSo: ['day', 'cong'] },
-    { ten: 'Xếp thiết bị', hoi: 'Bấm vào chiếc giỏ phù hợp.', thamSo: [] },
+    { ten: 'Xếp thiết bị', hoi: 'Bấm vào nhóm phù hợp.', thamSo: [] },
     { ten: 'An toàn', hoi: 'Việc này nên làm hay không nên làm?', thamSo: [] },
   ],
   cauHoiGoiY: ['Có máy tính nào không có bàn phím và chuột không?', 'Vì sao các cổng cắm có hình dạng khác nhau?'],

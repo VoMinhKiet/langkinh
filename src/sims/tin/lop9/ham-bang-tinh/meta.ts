@@ -7,6 +7,7 @@ export const meta: SimMeta = {
   title: 'Hàm COUNTIF, SUMIF và IF: quản lí chi tiêu',
   mon: 'tin',
   lop: 9,
+  sgk: { bai: '9a–13a' },
   chuDe: 'Ứng dụng tin học',
   tomTat: 'Sổ chi tiêu của một gia đình: máy dò từng hàng để đếm, cộng dồn, rồi nhận xét có chi quá tay không.',
   hinh: 'ham-bang-tinh',

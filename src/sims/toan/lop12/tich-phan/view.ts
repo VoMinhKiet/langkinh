@@ -1,5 +1,5 @@
 import type { DiemVe, Palette, Params, View } from '../../../../engine/models/types.ts'
-import { drawArrow, drawBang, drawLabel, phaMau } from '../../../../engine/views/drawing.ts'
+import { drawArrow, drawBang, drawLabel, phaMau, rongChu } from '../../../../engine/views/drawing.ts'
 import { veMat } from '../../../../engine/views/nhanVat.ts'
 import { meta } from './meta.ts'
 import { bienCua, BUOC, caoCot, duyetO, maiCua, MIEN, nhanTrenHinh, type TuongState } from './model.ts'
@@ -123,7 +123,7 @@ function veThe(ctx: CanvasRenderingContext2D, x: number, xMoc: number, b: BoCuc,
 function veHaiCan(ctx: CanvasRenderingContext2D, s: TuongState, p: Params, b: BoCuc, w: number, h: number, c: Palette, fs: number, keoDuoc: boolean, tranh: readonly number[] = []): void {
   const chu = nhanTrenHinh(s, p)
   ctx.font = `bold ${fs * 0.92}px ${c.font}`
-  const rong = Math.max(ctx.measureText(chu.a).width, ctx.measureText(chu.b).width) + fs * 1.1
+  const rong = Math.max(rongChu(ctx, chu.a), rongChu(ctx, chu.b)) + fs * 1.1
   const [ma, mb] = [b.px(s.a), b.px(s.b)]
   const dat = Math.max(0, rong + 4 - Math.abs(mb - ma)) / 2
   const huong = s.a <= s.b ? 1 : -1
@@ -294,7 +294,7 @@ function veQuetSon(ctx: CanvasRenderingContext2D, s: TuongState, p: Params, view
   veThoSon(ctx, x + day / 2, b.oy, Math.max(40, b.k * 1.05), s.x === s.hi, c)
 
   ctx.font = `bold ${fs * 0.92}px ${c.font}`
-  const rong = Math.max(...[chu.a, chu.b, chu.x].map((t) => ctx.measureText(t).width)) + fs * 1.1
+  const rong = Math.max(...[chu.a, chu.b, chu.x].map((t) => rongChu(ctx, t))) + fs * 1.1
   const moc = [b.px(s.a), b.px(s.b)]
   const xThe = Math.min(w - rong / 2 - 3, x)
   // Thẻ x nằm trên cùng; thẻ a, b chỉ hiện khi không bị che.
@@ -358,11 +358,11 @@ function veBangTichPhan(ctx: CanvasRenderingContext2D, s: TuongState, p: Params,
   const coCan = fs * 0.72
   ctx.save()
   ctx.font = `${fs * 0.88}px ${c.font}`
-  const r1 = ctx.measureText(chu.congThuc).width
+  const r1 = rongChu(ctx, chu.congThuc)
   ctx.font = `bold ${coCan}px ${c.font}`
-  const rCan = Math.max(ctx.measureText(chu.canDuoi).width, ctx.measureText(chu.canTren).width)
+  const rCan = Math.max(rongChu(ctx, chu.canDuoi), rongChu(ctx, chu.canTren))
   ctx.font = `bold ${fs}px ${c.font}`
-  const r2 = ctx.measureText(chu.sauDauTichPhan).width
+  const r2 = rongChu(ctx, chu.sauDauTichPhan)
   const rDau = fs * 0.95 + rCan
   const rong = Math.max(r1, r2 + rDau) + fs * 1.4
   const cho = choDatBang(p, b, rong, fs, gon)
@@ -492,7 +492,7 @@ export function drawDoThiS(ctx: CanvasRenderingContext2D, s: TuongState, p: Para
   ctx.setLineDash([])
   veCham(ctx, x, y, Math.max(7, b.k * 0.14), c)
   ctx.font = `bold ${fs * 0.92}px ${c.font}`
-  const rong = ctx.measureText(chu.x).width + fs * 1.1
+  const rong = rongChu(ctx, chu.x) + fs * 1.1
   const xThe = Math.min(w - rong / 2 - 3, x)
   veSoTruc(ctx, b, w, c, fs, [xThe], rong)
   veThe(ctx, xThe, x, b, h, chu.x, rong, c.yellow, c, fs)

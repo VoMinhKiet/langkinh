@@ -4,6 +4,7 @@ export const meta: SimMeta = {
   id: 'tin10-am-thanh-hinh-anh',
   mon: 'tin',
   lop: 10,
+  sgk: { bai: '6' },
   hinh: 'am-thanh-hinh-anh',
   chuaDuyet: true,
   title: 'Âm thanh và hình ảnh thành con số',

@@ -4,6 +4,7 @@ export const meta: SimMeta = {
   id: 'tin11-csdl-quan-he',
   mon: 'tin',
   lop: 11,
+  sgk: { bai: '10–13' },
   hinh: 'csdl-quan-he',
   chuaDuyet: true,
   title: 'Cơ sở dữ liệu quan hệ',

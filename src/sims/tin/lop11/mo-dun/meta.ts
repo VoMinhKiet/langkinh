@@ -4,6 +4,7 @@ export const meta: SimMeta = {
   id: 'tin11-mo-dun',
   mon: 'tin',
   lop: 11,
+  sgk: { bai: '26–31', dinhHuong: 'khmt' },
   hinh: 'mo-dun',
   chuaDuyet: true,
   title: 'Làm mịn dần, mô đun và thư viện',

@@ -1,4 +1,5 @@
-import { hetVet } from '../../../../engine/models/tungDong.ts'
+import { keoXoay } from '../../../../engine/models/xoay.ts'
+import { dangVao, hetVet } from '../../../../engine/models/tungDong.ts'
 import { defineSim } from '../../../../engine/models/types.ts'
 import content from './content.md?raw'
 import { meta } from './meta.ts'
@@ -14,8 +15,11 @@ export const sim = defineSim<TrangThai>({
   init,
   step,
   xong: hetVet,
+  dangVao,
   loiKe,
   draw,
+  keo: keoXoay,
+  nen: 'dem',
   moSanHinhPhu: true,
   hinhPhu: [{ ten: 'Chương trình', tenHinhChinh: 'Các bạn xếp hàng', draw: drawMa }],
   readouts: [

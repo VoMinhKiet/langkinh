@@ -5,7 +5,6 @@ import { type BaiPython, buocDang, loiKePython, moBaiPython, NHIP_PYTHON } from 
 import { tienThoiGian } from '../../../../engine/models/tungDong.ts'
 import type { LoiKe, Params } from '../../../../engine/models/types.ts'
 
-export const BUOC = { goi: 0, tra: 1, thamSo: 2, phamVi: 3 }
 const DAU = ['def chỉ ghi nhớ cách làm. Có người gọi tên thì hàm mới chạy.', 'Đếm ước nhỏ hơn n. Số nguyên tố chỉ có một ước như thế là 1.', 'Tính tổng các số lớn hơn b. Mỗi lần gọi đưa vào một b khác.', 'Trong hàm và ngoài hàm đều có t. Có phải cùng một hộp?']
 export const maNguon = (p: Params): string => [
   `def chao(ten):

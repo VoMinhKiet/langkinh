@@ -4,6 +4,7 @@ export const meta: SimMeta = {
   id: 'tin10-do-hoa-vecto',
   mon: 'tin',
   lop: 10,
+  sgk: { bai: '12–15' },
   hinh: 'do-hoa-vecto',
   chuaDuyet: true,
   title: 'Đồ họa vectơ',

@@ -4,4 +4,4 @@ import { meta } from './meta.ts'
 import { init, loiKe, step, type TrangThai } from './model.ts'
 import { draw } from './view.ts'
 
-export const sim = defineSim<TrangThai>({ ...meta, content, mode: 'time', fixedDt: 1 / 60, init, step, loiKe, draw })
+export const sim = defineSim<TrangThai>({ ...meta, content, nen: 'phanMem', mode: 'time', fixedDt: 1 / 60, init, step, loiKe, draw })

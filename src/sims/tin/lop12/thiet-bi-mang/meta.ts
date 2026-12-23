@@ -4,6 +4,7 @@ export const meta: SimMeta = {
   id: 'tin12-thiet-bi-mang',
   mon: 'tin',
   lop: 12,
+  sgk: { bai: '3' },
   hinh: 'thiet-bi-mang',
   chuaDuyet: true,
   title: 'Thiết bị mạng: dữ liệu đi qua những đâu?',

@@ -6,6 +6,7 @@ export const meta: SimMeta = {
   title: 'Tốc độ phản ứng và va chạm hiệu quả',
   mon: 'hoahoc',
   lop: 10,
+  sgk: { bai: '19' },
   chuDe: 'Tốc độ phản ứng',
   tomTat: 'Thả viên sủi vào cốc nóng và cốc lạnh, bẻ nhỏ viên sủi, rồi nhìn thật gần các hạt va chạm để hiểu vì sao phản ứng nhanh hay chậm.',
   hinh: 'va-cham-hat',

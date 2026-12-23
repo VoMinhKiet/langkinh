@@ -39,7 +39,7 @@ Các nguy cơ thường gặp: lộ thông tin cá nhân, nhiễm virus, bị l�
 
 1. **Địa chỉ thư.** Bấm **Tiến** để xem từng phần của địa chỉ.
 2. **Đường đi.** Chọn máy của Bình đang tắt hay đang mở rồi theo dõi bức thư.
-3. **Thư đáng ngờ.** Bấm vào giỏ phù hợp. Chọn sai thì có gợi ý.
+3. **Thư đáng ngờ.** Bấm vào nhóm phù hợp. Chọn sai thì có gợi ý.
 4. **Năm quy tắc.** Ghép mỗi tình huống với một quy tắc.
 
 ## Câu hỏi gợi mở

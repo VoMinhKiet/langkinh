@@ -1,5 +1,5 @@
 import type { DiemVe, Palette, Params, View } from '../../../../engine/models/types.ts'
-import { drawArrow, drawBang, drawLabel, phaMau } from '../../../../engine/views/drawing.ts'
+import { drawArrow, drawBang, drawLabel, phaMau, rongChu } from '../../../../engine/views/drawing.ts'
 import { veMat } from '../../../../engine/views/nhanVat.ts'
 import {
   anionCau, bacThang, BUOC, canBang, chieuIon, chuE, cucAm, cucDuong, doSang, hienTenCuc, KIM_LOAI, N_TOI_DA, NHAN, NHAN_THANG, PHUONG_TRINH, type PinState,
@@ -97,7 +97,7 @@ export function drawPin(ctx: CanvasRenderingContext2D, s: PinState, p: Params, v
   const tenCuc = (ben: number, ten: string, phu: string, mau: string) => {
     ctx.font = `bold ${fs}px ${c.font}`
     // Sát mép ngoài của thanh, nhưng không ra khỏi khung.
-    const nua = Math.max(ctx.measureText(ten).width / 2, fs * 2.4)
+    const nua = Math.max(rongChu(ctx, ten) / 2, fs * 2.4)
     const cach = nua + 0.65 * b.U
     const x = ben === 0 ? Math.max(nua + 3, b.thanh[0] - cach) : Math.min(w - nua - 3, b.thanh[1] + cach)
     drawLabel(ctx, ten, x, b.thanhTren + 0.1 * b.U, c, mau)

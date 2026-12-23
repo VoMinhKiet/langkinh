@@ -5,6 +5,7 @@ export const meta: SimMeta = {
   id: 'tin12-khoa-hoc-du-lieu',
   mon: 'tin',
   lop: 12,
+  sgk: { bai: '26–28', dinhHuong: 'khmt' },
   hinh: 'khoa-hoc-du-lieu',
   chuaDuyet: true,
   title: 'Khoa học dữ liệu: số liệu biết nói',

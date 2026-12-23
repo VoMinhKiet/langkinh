@@ -1,5 +1,5 @@
 import type { DiemVe, Palette, Params, View } from '../../../../engine/models/types.ts'
-import { drawArrow, drawLabel, phaMau } from '../../../../engine/views/drawing.ts'
+import { drawArrow, drawLabel, phaMau, rongChu } from '../../../../engine/views/drawing.ts'
 import { veMat, type NetMat } from '../../../../engine/views/nhanVat.ts'
 import { BUOC, chang, doKhoe, doThi, NHAN, NHAN_DO_THI, nhanCuongDo, tamTrang, type CayState, type Hat, type TamTrang } from './model.ts'
 
@@ -69,7 +69,7 @@ export function drawCay(ctx: CanvasRenderingContext2D, s: CayState, p: Params, v
     ctx.font = `bold ${fs}px ${c.font}`
     ctx.textAlign = 'center'
     ctx.textBaseline = 'middle'
-    const nua = ctx.measureText(NHAN.keoMatTroi).width / 2 + 8
+    const nua = rongChu(ctx, NHAN.keoMatTroi) / 2 + 8
     drawLabel(ctx, NHAN.keoMatTroi, Math.max(nua, b.mx), yMatTroi(b, p.nang) - b.rMat * 1.75 - fs * 0.6, c, c.accent)
   }
 }

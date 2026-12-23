@@ -61,6 +61,12 @@ import { meta as tin10PythonDanhSach } from '../../sims/tin/lop10/python-danh-sa
 import { meta as tin10PythonXau } from '../../sims/tin/lop10/python-xau/meta.ts'
 import { meta as tin10PythonHam } from '../../sims/tin/lop10/python-ham/meta.ts'
 import { meta as tin10PythonGoLoi } from '../../sims/tin/lop10/python-go-loi/meta.ts'
+import { meta as tin10Robot } from '../../sims/tin/lop10/robot/meta.ts'
+import { meta as tin10CamBienRobot } from '../../sims/tin/lop10/cam-bien-robot/meta.ts'
+import { meta as tin10NapChuongTrinh } from '../../sims/tin/lop10/nap-chuong-trinh/meta.ts'
+import { meta as tin10MucLuc } from '../../sims/tin/lop10/muc-luc/meta.ts'
+import { meta as tin10BaoGia } from '../../sims/tin/lop10/bao-gia/meta.ts'
+import { meta as tin10TroChoiTrinhChieu } from '../../sims/tin/lop10/tro-choi-trinh-chieu/meta.ts'
 import { meta as tin11HeDieuHanh } from '../../sims/tin/lop11/he-dieu-hanh/meta.ts'
 import { meta as tin11MachLogic } from '../../sims/tin/lop11/mach-logic/meta.ts'
 import { meta as tin11ChiaSeAnToan } from '../../sims/tin/lop11/chia-se-an-toan/meta.ts'
@@ -73,6 +79,9 @@ import { meta as tin11SapXep } from '../../sims/tin/lop11/sap-xep/meta.ts'
 import { meta as tin11DoPhucTap } from '../../sims/tin/lop11/do-phuc-tap/meta.ts'
 import { meta as tin11MoDun } from '../../sims/tin/lop11/mo-dun/meta.ts'
 import { meta as tin11AnhDong } from '../../sims/tin/lop11/anh-dong/meta.ts'
+import { meta as tin11VeTrangTri } from '../../sims/tin/lop11/ve-trang-tri/meta.ts'
+import { meta as tin11HoatHinh } from '../../sims/tin/lop11/hoat-hinh/meta.ts'
+import { meta as tin11LopAnh } from '../../sims/tin/lop11/lop-anh/meta.ts'
 import { meta as tin11DeQuy } from '../../sims/tin/lop11/de-quy/meta.ts'
 import { meta as tin12TriTueNhanTao } from '../../sims/tin/lop12/tri-tue-nhan-tao/meta.ts'
 import { meta as tin12MangGoiTin } from '../../sims/tin/lop12/goi-tin/meta.ts'
@@ -90,6 +99,10 @@ import { meta as tin12NganXepHangDoi } from '../../sims/tin/lop12/ngan-xep-hang-
 import { meta as tin12CayNhiPhan } from '../../sims/tin/lop12/cay-nhi-phan/meta.ts'
 import { meta as tin12DoThi } from '../../sims/tin/lop12/do-thi/meta.ts'
 import { meta as tin12HuongNghiep } from '../../sims/tin/lop12/huong-nghiep/meta.ts'
+import { meta as tin12QuanLiDuAn } from '../../sims/tin/lop12/quan-li-du-an/meta.ts'
+import { meta as tin12SaoLuu } from '../../sims/tin/lop12/sao-luu/meta.ts'
+import { meta as tin12Pivot } from '../../sims/tin/lop12/pivot/meta.ts'
+import { meta as tin12TuongQuan } from '../../sims/tin/lop12/tuong-quan/meta.ts'
 
 export type { MonHoc, SimMeta }
 
@@ -149,6 +162,12 @@ const TIN: CatalogEntry[] = [
   { meta: tin10PythonXau, load: () => import('../../sims/tin/lop10/python-xau/viewModel.ts').then((m) => m.sim) },
   { meta: tin10PythonHam, load: () => import('../../sims/tin/lop10/python-ham/viewModel.ts').then((m) => m.sim) },
   { meta: tin10PythonGoLoi, load: () => import('../../sims/tin/lop10/python-go-loi/viewModel.ts').then((m) => m.sim) },
+  { meta: tin10Robot, load: () => import('../../sims/tin/lop10/robot/viewModel.ts').then((m) => m.sim) },
+  { meta: tin10CamBienRobot, load: () => import('../../sims/tin/lop10/cam-bien-robot/viewModel.ts').then((m) => m.sim) },
+  { meta: tin10NapChuongTrinh, load: () => import('../../sims/tin/lop10/nap-chuong-trinh/viewModel.ts').then((m) => m.sim) },
+  { meta: tin10MucLuc, load: () => import('../../sims/tin/lop10/muc-luc/viewModel.ts').then((m) => m.sim) },
+  { meta: tin10BaoGia, load: () => import('../../sims/tin/lop10/bao-gia/viewModel.ts').then((m) => m.sim) },
+  { meta: tin10TroChoiTrinhChieu, load: () => import('../../sims/tin/lop10/tro-choi-trinh-chieu/viewModel.ts').then((m) => m.sim) },
   { meta: tin11HeDieuHanh, load: () => import('../../sims/tin/lop11/he-dieu-hanh/viewModel.ts').then((m) => m.sim) },
   { meta: tin11MachLogic, load: () => import('../../sims/tin/lop11/mach-logic/viewModel.ts').then((m) => m.sim) },
   { meta: tin11ChiaSeAnToan, load: () => import('../../sims/tin/lop11/chia-se-an-toan/viewModel.ts').then((m) => m.sim) },
@@ -161,6 +180,9 @@ const TIN: CatalogEntry[] = [
   { meta: tin11DoPhucTap, load: () => import('../../sims/tin/lop11/do-phuc-tap/viewModel.ts').then((m) => m.sim) },
   { meta: tin11MoDun, load: () => import('../../sims/tin/lop11/mo-dun/viewModel.ts').then((m) => m.sim) },
   { meta: tin11AnhDong, load: () => import('../../sims/tin/lop11/anh-dong/viewModel.ts').then((m) => m.sim) },
+  { meta: tin11VeTrangTri, load: () => import('../../sims/tin/lop11/ve-trang-tri/viewModel.ts').then((m) => m.sim) },
+  { meta: tin11HoatHinh, load: () => import('../../sims/tin/lop11/hoat-hinh/viewModel.ts').then((m) => m.sim) },
+  { meta: tin11LopAnh, load: () => import('../../sims/tin/lop11/lop-anh/viewModel.ts').then((m) => m.sim) },
   { meta: tin11DeQuy, load: () => import('../../sims/tin/lop11/de-quy/viewModel.ts').then((m) => m.sim) },
   { meta: tin12TriTueNhanTao, load: () => import('../../sims/tin/lop12/tri-tue-nhan-tao/viewModel.ts').then((m) => m.sim) },
   { meta: tin12MangGoiTin, load: () => import('../../sims/tin/lop12/goi-tin/viewModel.ts').then((m) => m.sim) },
@@ -178,6 +200,10 @@ const TIN: CatalogEntry[] = [
   { meta: tin12CayNhiPhan, load: () => import('../../sims/tin/lop12/cay-nhi-phan/viewModel.ts').then((m) => m.sim) },
   { meta: tin12DoThi, load: () => import('../../sims/tin/lop12/do-thi/viewModel.ts').then((m) => m.sim) },
   { meta: tin12HuongNghiep, load: () => import('../../sims/tin/lop12/huong-nghiep/viewModel.ts').then((m) => m.sim) },
+  { meta: tin12QuanLiDuAn, load: () => import('../../sims/tin/lop12/quan-li-du-an/viewModel.ts').then((m) => m.sim) },
+  { meta: tin12SaoLuu, load: () => import('../../sims/tin/lop12/sao-luu/viewModel.ts').then((m) => m.sim) },
+  { meta: tin12Pivot, load: () => import('../../sims/tin/lop12/pivot/viewModel.ts').then((m) => m.sim) },
+  { meta: tin12TuongQuan, load: () => import('../../sims/tin/lop12/tuong-quan/viewModel.ts').then((m) => m.sim) },
 ]
 
 export const catalog: CatalogEntry[] = [

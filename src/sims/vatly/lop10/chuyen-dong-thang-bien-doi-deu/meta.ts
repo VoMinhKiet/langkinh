@@ -6,6 +6,7 @@ export const meta: SimMeta = {
   title: 'Chuyển động thẳng biến đổi đều',
   mon: 'vatly',
   lop: 10,
+  sgk: { bai: '9' },
   chuDe: 'Động học',
   tomTat: 'Xe buýt rời trạm, phanh nhường đàn vịt qua đường. Nhìn giọt sơn trên đường để thấy xe nhanh dần hay chậm dần.',
   hinh: 'xe-bien-doi-deu',

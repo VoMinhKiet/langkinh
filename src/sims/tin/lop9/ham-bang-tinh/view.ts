@@ -4,7 +4,7 @@ import { phaMau } from '../../../../engine/views/drawing.ts'
 import { hinhBangTinh } from '../../../../engine/views/veBangTinh.ts'
 import { khungBang, veCanhBang, veOTinh } from '../../../../engine/views/veCanhBang.ts'
 import { veDauDungSai } from '../../../../engine/views/veDoVat.ts'
-import { chuVua, coChu, ngatDong, phongChu, veKhung } from '../../../../engine/views/veTin.ts'
+import { chuVua, coChu, nenPhang, ngatDong, phongChu, veKhung } from '../../../../engine/views/veTin.ts'
 import { BUOC, coSai, type TrangThai } from './model.ts'
 
 export function draw(ctx: CanvasRenderingContext2D, s: TrangThai, p: Params, view: View): void {
@@ -17,10 +17,15 @@ export function draw(ctx: CanvasRenderingContext2D, s: TrangThai, p: Params, vie
   // Bước 1: trang tính hẹp bên trái, bạn Ô Tính và danh sách hoặc hộp báo lỗi bên phải.
   const wB = w * 0.56
   veCanhBang(ctx, view, { ...cd, rong: [...cd.rong, (cd.rong.reduce((a, b) => a + b, 0) * (w - wB)) / wB] }, { giaiToiDa: 0 })
-  ctx.fillStyle = phaMau(ctx, c.surface, c.sky, 0.35)
   const g = hinhBangTinh(khungBang(w, h, 0), [...cd.rong, (cd.rong.reduce((a, b) => a + b, 0) * (w - wB)) / wB], cd.soHang, cd.thanh !== undefined)
   const xP = g.x[2]
-  ctx.fillRect(xP + 1.5 * c.line, g.y[0] - g.tieuDe - 4, w - xP, h - g.y[0] + g.tieuDe + 4)
+  // Che cột thừa bên phải bằng chính phông nền.
+  ctx.save()
+  ctx.beginPath()
+  ctx.rect(xP + 1.5 * c.line, g.y[0] - g.tieuDe - 4, w - xP, h - g.y[0] + g.tieuDe + 4)
+  ctx.clip()
+  nenPhang(ctx, view)
+  ctx.restore()
   ctx.fillStyle = c.ink
   ctx.fillRect(xP, g.y[0] - g.tieuDe, 2 * c.line, g.y[cd.soHang] - g.y[0] + g.tieuDe)
   const co = coChu(view, 26)

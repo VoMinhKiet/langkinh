@@ -5,6 +5,7 @@ export const meta: SimMeta = {
   id: 'tin9-chat-luong-thong-tin',
   mon: 'tin',
   lop: 9,
+  sgk: { bai: '2, 3, 7, 8' },
   hinh: 'chat-luong-thong-tin',
   chuaDuyet: true,
   title: 'Chất lượng thông tin',
@@ -20,7 +21,7 @@ export const meta: SimMeta = {
     { ten: 'Chọn trường', hoi: 'Đổi loại tin xem An gặp chuyện gì.', thamSo: ['tin'] },
     { ten: 'Đánh giá', hoi: 'Nguồn tin nào đáng dựa vào nhất?', thamSo: ['ng'] },
     { ten: 'Trình bày', hoi: 'Bấm vào một nhánh để mở dữ liệu đính kèm.', thamSo: ['dk'] },
-    { ten: 'Xếp thẻ', hoi: 'Bấm vào chiếc giỏ phù hợp.', thamSo: [] },
+    { ten: 'Xếp thẻ', hoi: 'Bấm vào nhóm phù hợp.', thamSo: [] },
   ],
   cauHoiGoiY: ['Người nổi tiếng khuyên dùng một món hàng thì đó có phải là tin chính xác không?', 'Tin đúng hôm qua có còn đúng hôm nay không?'],
 }

@@ -46,7 +46,7 @@
 1. **AI là gì.** Bấm **Tiến** để xem từng khả năng.
 2. **Nhìn chữ.** Bấm vào các ô bên trái để vẽ hoặc xóa. Chọn **Bảng trắng** rồi tự vẽ một chữ số trong các số 0, 1, 2, 3, 4, 7.
 3. **Suy luận.** Đổi câu trả lời, xem máy dùng luật nào.
-4. **Có AI?**, **Lợi, lo.** Bấm vào giỏ đúng.
+4. **Có AI?**, **Lợi, lo.** Bấm vào nhóm đúng.
 
 ## Câu hỏi gợi mở
 

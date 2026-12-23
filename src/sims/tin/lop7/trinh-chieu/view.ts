@@ -2,6 +2,7 @@ import type { KeVaChoi } from '../../../../engine/models/keVaChoi.ts'
 import type { Params, View } from '../../../../engine/models/types.ts'
 import { phaMau } from '../../../../engine/views/drawing.ts'
 import { keoKe, veKe } from '../../../../engine/views/veKeVaChoi.ts'
+import { giaySang } from '../../../../engine/views/veKhoiXien.ts'
 import type { San, Vat } from '../../../../engine/views/veSan.ts'
 import { chuVua, veKhung } from '../../../../engine/views/veTin.ts'
 import { type Canh, CHU, DONG, MAU_CHU, tangCap, TIEU_DE, xetTrang, Y_NGAN } from './model.ts'
@@ -12,7 +13,8 @@ function capDong(cd: Canh): San {
   const y = (i: number) => 0.33 + i * 0.135
   return {
     // Trang chiếu đo theo khung vẽ để sáu dòng luôn nằm gọn trong trang, kể cả khung gần vuông.
-    rieng(ctx, p, _s, c) {
+    rieng(ctx, p, _s, nen) {
+      const c = giaySang(ctx, nen)
       const [x1, y1] = p(0.07, 0.04)
       const [x2, y2] = p(0.93, 0.97)
       veKhung(ctx, x1, y1, x2 - x1, y2 - y1, 10, c.surface, c.ink, 2.6 * c.line)
@@ -20,14 +22,15 @@ function capDong(cd: Canh): San {
     vat: [
       ...DONG.map((d, i): Vat => ({ k: `d${i}`, hinh: 'o', x: 0.42 + cd.cap[i] * 0.085, y: y(i), r: 0.055, rong: 4.4, rk: 0.5, chu: d, mau: cd.cap[i] === 0 ? 'green' : cd.cap[i] === 1 ? 'yellow' : 'sky' })),
     ],
-    chu: [{ chu: TIEU_DE, ...TRANG, y: 0.16, co: 1.7, dam: true }],
+    chu: [{ chu: TIEU_DE, ...TRANG, y: 0.16, co: 1.5, dam: true, nen: 'accent' }],
   }
 }
 function deDoc(cd: Canh): San {
   const m = MAU_CHU[cd.mau]
   const xet = xetTrang(cd.co, cd.mau, cd.y)
   return {
-    rieng(ctx, p, _s, c) {
+    rieng(ctx, p, _s, nen) {
+      const c = giaySang(ctx, nen) // trang chiếu "nền sáng" phải sáng thật, kể cả khi hình có phông tối
       const mau = { toi: c.ink, sang: c.surface, vang: phaMau(ctx, c.yellow, c.surface, 0.35), xanh: phaMau(ctx, c.ink, c.blue, 0.4) }
       const [x1, y1] = p(0.04, 0.06)
       const [xP, yP] = p(0.6, 0.94)
@@ -59,7 +62,7 @@ function hieuUng(cd: Canh): San {
   const hien = (k: number) => (n >= k ? 1 : 0)
   return {
     vat: [
-      { k: 'trang', hinh: 'o', x: cu(0.5), y: 0.5, r: 0.45, rong: 1.5, rk: 0.84, mau: 'surface' },
+      { k: 'trang', hinh: 'o', x: cu(0.5), y: 0.5, r: 0.45, rong: 1.5, rk: 0.84, mau: 'sky' },
       { k: 'tieu', hinh: 'o', x: cu(0.5), y: 0.18, r: 0.08, rong: 4.6, chu: TIEU_DE, mau: 'accent' },
       ...[0, 1].map((i): Vat => ({ k: `y${i}`, hinh: 'o', x: cu(0.33), y: 0.44 + i * 0.22, r: 0.065, rong: 3.2, chu: Y_NGAN[i === 0 ? 0 : 3], mau: 'green', mo: hien(i + 1), noi: n === i + 1 })),
       { k: 'anh', hinh: 'cayXanh', x: cu(0.7), y: 0.56, r: 0.17, mo: hien(3), noi: n === 3 },

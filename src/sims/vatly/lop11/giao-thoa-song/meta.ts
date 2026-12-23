@@ -6,6 +6,7 @@ export const meta: SimMeta = {
   title: 'Giao thoa sóng trên mặt hồ',
   mon: 'vatly',
   lop: 11,
+  sgk: { bai: '12' },
   chuDe: 'Sóng',
   tomTat: 'Hai chú vịt cùng đạp nước. Kéo chiếc phao đi khắp hồ để tìm chỗ phao nhảy cao nhất và chỗ phao đứng yên.',
   hinh: 'giao-thoa-song',

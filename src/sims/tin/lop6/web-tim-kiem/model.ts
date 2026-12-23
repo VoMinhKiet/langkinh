@@ -45,7 +45,7 @@ function timKiem(k: number): Canh[] {
   ]
 }
 export const BO_THE: BoThe = {
-  hoi: 'Đây là gì? Chọn chiếc giỏ đúng.',
+  hoi: 'Đây là gì? Chọn nhóm đúng.',
   gio: ['Trình duyệt', 'Máy tìm kiếm', 'Địa chỉ website'],
   the: [
     { ten: 'Firefox', hinh: 'quaCau', gio: 0, vi: 'phần mềm cài trong máy để mở và xem các trang web.', goi: 'Nó là phần mềm hay một trang web?' },

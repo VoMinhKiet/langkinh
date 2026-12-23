@@ -60,5 +60,5 @@ export function san(cd: Canh): San {
     ],
   }
 }
-export const draw = (ctx: CanvasRenderingContext2D, s: KeVaChoi<Canh>, _p: Params, view: View): void => veKe(ctx, s, view, san, 0.4)
+export const draw = (ctx: CanvasRenderingContext2D, s: KeVaChoi<Canh>, _p: Params, view: View): void => veKe(ctx, s, view, san)
 export const keo = keoKe<Canh>(san)

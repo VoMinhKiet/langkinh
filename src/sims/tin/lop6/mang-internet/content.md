@@ -32,7 +32,7 @@
 1. **Nối mạng.** Bấm **Tiến** để nối ba máy và gửi bài đi in. Bấm vào máy khác để đổi người gửi.
 2. **Internet.** Theo dõi lời chào đi từ Việt Nam sang nước ngoài rồi quay lại.
 3. **Đặc điểm.** Mỗi lần bấm **Tiến** thêm một đặc điểm của Internet.
-4. **Xếp thẻ.** Bấm vào giỏ đúng với thành phần của mạng.
+4. **Xếp thẻ.** Bấm vào nhóm đúng với thành phần của mạng.
 
 ## Câu hỏi gợi mở
 

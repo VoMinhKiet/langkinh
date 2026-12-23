@@ -1,7 +1,7 @@
 import { createScale } from '../../../../engine/models/scale.ts'
 import { formatNumber, niceTicks } from '../../../../engine/models/ticks.ts'
 import type { Palette, Params, View } from '../../../../engine/models/types.ts'
-import { drawArrow, drawBang, drawLabel, phaMau } from '../../../../engine/views/drawing.ts'
+import { drawArrow, drawBang, drawLabel, phaMau, rongChu } from '../../../../engine/views/drawing.ts'
 import { veMat, type NetMat } from '../../../../engine/views/nhanVat.ts'
 import { BUOC, chuMoiGiay, daXong, ketQuaPhanh, loaiChuyenDong, lucKetThuc, nhanTrenHinh, phamViToaDo, soGiotSon, toaDo, tocDoLonNhat, VACH, vanToc, type XeState } from './model.ts'
 
@@ -72,7 +72,7 @@ export function drawXe(ctx: CanvasRenderingContext2D, s: XeState, p: Params, vie
     if (k === 0 || p.buoc > BUOC.phanh) continue
     const truoc = sc.px(toaDo(p, k - 1))
     const nhan = chuMoiGiay(p, k)
-    if (Math.abs(x - truoc) > ctx.measureText(nhan).width + 6) {
+    if (Math.abs(x - truoc) > rongChu(ctx, nhan) + 6) {
       ctx.fillStyle = c.text
       ctx.fillText(nhan, (x + truoc) / 2, yDuong + dayDuong * 0.7)
     }
@@ -88,7 +88,7 @@ export function drawXe(ctx: CanvasRenderingContext2D, s: XeState, p: Params, vie
     ctx.font = `bold ${fs}px ${c.font}`
     ctx.textAlign = 'center'
     ctx.textBaseline = 'bottom'
-    const nua = ctx.measureText(chu.v).width / 2 + 4
+    const nua = rongChu(ctx, chu.v) / 2 + 4
     drawLabel(ctx, chu.v, kep(xMui - L / 2, nua, w - nua), yDuong - L * 0.6, c, c.vectorV)
     return
   }
@@ -138,7 +138,7 @@ function veVecto(ctx: CanvasRenderingContext2D, x: number, y: number, dx: number
   ctx.font = `bold ${fs}px ${c.font}`
   ctx.textAlign = 'center'
   ctx.textBaseline = 'bottom'
-  const nua = ctx.measureText(nhan).width / 2 + 4
+  const nua = rongChu(ctx, nhan) / 2 + 4
   drawLabel(ctx, nhan, kep(x + toi / 2, nua, w - nua), y - fs * 0.45, c, mau)
 }
 
@@ -201,7 +201,7 @@ function veBienTram(ctx: CanvasRenderingContext2D, x: number, y: number, L: numb
   ctx.lineTo(x, yBien)
   ctx.stroke()
   ctx.font = `bold ${fs * 0.9}px ${c.font}`
-  const rong = ctx.measureText(chu).width + fs
+  const rong = rongChu(ctx, chu) + fs
   const trai = Math.max(4, x - rong / 2)
   ctx.fillStyle = c.blue
   ctx.lineWidth = 2 * c.line

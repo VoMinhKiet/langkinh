@@ -19,7 +19,7 @@ export function draw(ctx: CanvasRenderingContext2D, s: BaiPython, p: Params, vie
           const b = bangLuu(s, p)
           // Hai hình cạnh nhau thì tên bảng lên hàng nhãn tên hình, nhường chỗ cho bảng.
           const hT = view.haiHinh ? 0 : co * 1.6
-          veDoThi(ctx, { x: k.x, y: k.y, w: k.w * 0.48, h: k.h }, h, c, co)
+          veDoThi(ctx, { x: k.x, y: k.y + Math.max(0, k.h - k.w * 0.62) * 0.25, w: k.w * 0.48, h: Math.min(k.h, k.w * 0.62) }, h, c, co)
           ctx.fillStyle = c.text
           ctx.textAlign = 'center'
           ctx.textBaseline = 'middle'

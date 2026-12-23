@@ -5,6 +5,7 @@ export const meta: SimMeta = {
   title: 'Lá thư đi qua Internet: gói tin và giao thức',
   mon: 'tin',
   lop: 12,
+  sgk: { bai: '4, 5' },
   chuDe: 'Mạng máy tính và Internet',
   tomTat: 'Lá thư bị cắt thành nhiều gói, đi qua các trạm bằng nhiều đường, tới nơi lại ghép thành thư.',
   hinh: 'goi-tin',

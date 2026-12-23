@@ -4,6 +4,7 @@ export const meta: SimMeta = {
   id: 'tin10-python-go-loi',
   mon: 'tin',
   lop: 10,
+  sgk: { bai: '29–32' },
   hinh: 'python-go-loi',
   chuaDuyet: true,
   title: 'Python: tìm và sửa lỗi',

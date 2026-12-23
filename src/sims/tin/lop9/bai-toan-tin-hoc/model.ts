@@ -51,7 +51,7 @@ export const HE_SO = 1.5
 export const GIO_TUAN = 168
 export const tinhLuong = (h: number): number | null => (h < 0 || h > GIO_TUAN ? null : h <= CHUAN ? h * LUONG : CHUAN * LUONG + (h - CHUAN) * LUONG * HE_SO)
 export const SO_DO_LUONG: SoDoKhoi = {
-  cot: 3, hang: 5.9,
+  cot: 3, hang: 6.3,
   khoi: [
     { k: 'bd', loai: 'dau', chu: 'Bắt đầu', x: 1, y: 0, w: 0.7 },
     { k: 'v', loai: 'vao', chu: 'Nhập số giờ h', x: 1, y: 0.95 },
@@ -59,16 +59,16 @@ export const SO_DO_LUONG: SoDoKhoi = {
     { k: 'loi', loai: 'vao', chu: 'Báo lỗi', x: 2, y: 3.15, w: 0.8 },
     { k: 'q', loai: 'hoi', chu: 'h > 40?', x: 1, y: 3.15 },
     { k: 't', loai: 'viec', chu: 'L = h × 30', x: 0, y: 4.1, w: 0.95 },
-    { k: 'th', loai: 'viec', chu: 'L = 1200 + (h − 40) × 45', x: 1.3, y: 4.25, w: 1.35 },
-    { k: 'r', loai: 'vao', chu: 'Đưa ra L', x: 0.6, y: 5.1, w: 0.8 },
-    { k: 'kt', loai: 'dau', chu: 'Kết thúc', x: 1.8, y: 5.1, w: 0.75 },
+    { k: 'th', loai: 'viec', chu: 'L = 1200 + (h − 40) × 45', x: 1.2, y: 4.35, w: 1.25 },
+    { k: 'r', loai: 'vao', chu: 'Đưa ra L', x: 0.6, y: 5.5, w: 0.8 },
+    { k: 'kt', loai: 'dau', chu: 'Kết thúc', x: 1.8, y: 5.5, w: 0.75 },
   ],
   noi: [
     { a: 'bd', b: 'v' }, { a: 'v', b: 'hl' },
     { a: 'hl', b: 'loi', ra: 'p', qua: [[2, 1.9]], chu: 'Sai' }, { a: 'hl', b: 'q', chu: 'Đúng' },
     { a: 'q', b: 't', ra: 'l', qua: [[0, 3.15]], chu: 'Sai' }, { a: 'q', b: 'th', chu: 'Đúng' },
-    { a: 't', b: 'r', vao: 'l', qua: [[0, 5.1]] }, { a: 'th', b: 'r', qua: [[1.3, 4.67], [0.6, 4.67]] },
-    { a: 'r', b: 'kt', ra: 'p', vao: 'l' }, { a: 'loi', b: 'kt', qua: [[2, 4.67], [1.8, 4.67]] },
+    { a: 't', b: 'r', vao: 'l', qua: [[0, 5.5]] }, { a: 'th', b: 'r', qua: [[1.2, 4.98], [0.6, 4.98]] },
+    { a: 'r', b: 'kt', ra: 'p', vao: 'l' }, { a: 'loi', b: 'kt', qua: [[2, 4.98], [1.8, 4.98]] },
   ],
 }
 export const THUAT_NT = ['Nhập n', 'i = 2', 'Lặp khi i × i ≤ n:', 'Nếu n chia hết cho i: n là hợp số, dừng', 'i = i + 1', 'n là số nguyên tố']

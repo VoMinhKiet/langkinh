@@ -42,7 +42,7 @@ IoT là việc liên kết các thiết bị thông minh để tự động thu 
 1. **LAN và Internet.** Chọn việc, bấm **Tiến** theo dõi gói dữ liệu.
 2. **Đám mây.** Đổi cách làm, xem tầng nào chuyển sang nhà cung cấp.
 3. **Ngôi nhà IoT.** Đổi nhiệt độ, ánh sáng rồi bấm **Tiến**.
-4. **Xếp thẻ.** Đọc thẻ rồi bấm vào giỏ đúng.
+4. **Xếp thẻ.** Đọc thẻ rồi bấm vào nhóm đúng.
 
 ## Câu hỏi gợi mở
 

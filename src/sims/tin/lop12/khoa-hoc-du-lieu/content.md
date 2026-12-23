@@ -45,7 +45,7 @@ Thường được mô tả bằng năm chữ V:
 1. **Quy trình.** Bấm **Tiến** đi từ sổ ghi tới quyết định. Đổi thời tiết ngày mai.
 2. **Nhiều máy.** Kéo số máy từ 1 tới 12. Thử 5 máy và 6 máy.
 3. **Tổng hợp.** Đổi cách phân nhóm, đổi mốc, xem tỉ lệ nào chênh nhau rõ nhất.
-4. **Đố vui.** Bấm vào giỏ đúng.
+4. **Đố vui.** Bấm vào nhóm đúng.
 
 ## Câu hỏi gợi mở
 

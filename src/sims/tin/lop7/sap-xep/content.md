@@ -36,7 +36,7 @@ Cả hai thuật toán đều chia việc lớn "xếp cả dãy" thành nhiều
 Hình bên phải là thuật toán viết bằng lời, dòng đang làm được tô vàng.
 
 1. **Nổi bọt.** Vị trí 1 ở trên cùng. Bấm **Tiến** để xem từng cặp bọt cạnh nhau được so sánh, từ đáy bể lên mặt nước.
-2. **Chọn.** Khung đỏ là vị trí đang xét. Lá bài nhỏ hơn được đổi ngay về khung đỏ.
+2. **Chọn.** Ô đỏ là vị trí đang xét. Khối mang số nhỏ hơn được đổi ngay về ô đỏ.
 3. **Tự thử.** Gõ dãy số của bạn, đổi thuật toán rồi so số lần so sánh và số lần đổi chỗ.
 
 ## Câu hỏi gợi mở

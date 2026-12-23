@@ -4,6 +4,7 @@ export const meta: SimMeta = {
   id: 'tin10-python-xau',
   mon: 'tin',
   lop: 10,
+  sgk: { bai: '24, 25' },
   hinh: 'python-xau',
   chuaDuyet: true,
   title: 'Python: xâu kí tự',

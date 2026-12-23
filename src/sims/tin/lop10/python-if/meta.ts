@@ -4,6 +4,7 @@ export const meta: SimMeta = {
   id: 'tin10-python-if',
   mon: 'tin',
   lop: 10,
+  sgk: { bai: '19' },
   hinh: 'python-if',
   chuaDuyet: true,
   title: 'Python: rẽ nhánh với if',

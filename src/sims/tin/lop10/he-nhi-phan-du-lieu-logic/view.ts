@@ -1,11 +1,11 @@
-import { sangBuocSau } from '../../../../engine/models/tungDong.ts'
+import { buocCu, vaoBuoc } from '../../../../engine/models/tungDong.ts'
 import type { DiemVe, KeoDef, Palette, Params, View } from '../../../../engine/models/types.ts'
 import { mauChu, phaMau } from '../../../../engine/views/drawing.ts'
 import { veMat } from '../../../../engine/views/nhanVat.ts'
 import { veBangNho } from '../../../../engine/views/veBangNho.ts'
 import { veDau, veRobot } from '../../../../engine/views/veDoVat.ts'
 import { chuVua, coChu, khungPhu, nenPhang, phongChu, veKhung } from '../../../../engine/views/veTin.ts'
-import { bangBen, BUOC, CHU, doiBit, KY_HIEU, lanChia, NHIP, PHEP, SO_BIT, SO_COT, tachLuyThua, type Bit, type TrangThai } from './model.ts'
+import { bangBen, BUOC, CHU, doiBit, KY_HIEU, lanChia, PHEP, SO_BIT, SO_COT, tachLuyThua, type Bit, type TrangThai } from './model.ts'
 
 type Ctx = CanvasRenderingContext2D
 
@@ -78,8 +78,8 @@ export function draw(ctx: Ctx, s: TrangThai, p: Params, view: View): void {
   ctx.textBaseline = 'middle'
   const b = boCuc(w, h, p)
   const cd = s.canh[s.i]
-  const ke = s.canh[Math.min(s.i + 1, s.canh.length - 1)]
-  const u = sangBuocSau(s, NHIP, 0.35)
+  const truoc = s.canh[buocCu(s)]
+  const u = vaoBuoc(s)
   const co = coChu(view, 28)
   // Cột đang làm.
   if (cd.dang >= 0) {
@@ -87,7 +87,7 @@ export function draw(ctx: Ctx, s: TrangThai, p: Params, view: View): void {
     veKhung(ctx, b.x(cd.dang) - b.o * 0.49, tren, b.o * 0.98, duoi - tren, 8, phaMau(ctx, c.surface, c.accent, 0.2), c.accent, 2 * c.line)
   }
   if (p.buoc === BUOC.dayDen || p.buoc === BUOC.doi) {
-    veDayDen(ctx, s, p, view, b, co, ke.xong > cd.xong ? u : 0)
+    veDayDen(ctx, s, p, view, b, co, cd.xong > truoc.xong ? u : 1, truoc.xong)
     return
   }
   const cong = p.buoc === BUOC.cong
@@ -112,11 +112,11 @@ export function draw(ctx: Ctx, s: TrangThai, p: Params, view: View): void {
   ctx.moveTo(w * 0.02, yVach)
   ctx.lineTo(w * 0.98, yVach)
   ctx.stroke()
-  // Hàng kết quả; bit sắp tính lớn dần ở cuối nhịp.
+  // Hàng kết quả; bit vừa tính lớn dần lên.
   const soCot = cong ? SO_COT : SO_BIT
   for (let i = 0; i < soCot; i++) {
-    if (i < cd.xong) veDen(ctx, b.x(i), b.yKq, b.r, s.kq[i], c, false)
-    else if (i < ke.xong && u > 0) veDen(ctx, b.x(i), b.yKq, b.r * u, s.kq[i], c, false)
+    if (i < truoc.xong) veDen(ctx, b.x(i), b.yKq, b.r, s.kq[i], c, false)
+    else if (i < cd.xong && u > 0) veDen(ctx, b.x(i), b.yKq, b.r * u, s.kq[i], c, false)
     else veCho(ctx, b.x(i), b.yKq, b.r, c)
   }
   // Số nhớ: nằm trên cột sẽ được cộng thêm; số nhớ mới bay từ hàng kết quả lên.
@@ -124,9 +124,9 @@ export function draw(ctx: Ctx, s: TrangThai, p: Params, view: View): void {
     ctx.fillStyle = mauChu(ctx, c.red, c)
     ctx.textAlign = 'center'
     phongChu(ctx, c, co, true)
-    for (let i = 1; i <= Math.min(SO_COT - 1, ke.xong); i++) {
+    for (let i = 1; i <= Math.min(SO_COT - 1, cd.xong); i++) {
       if (!s.nho[i]) continue
-      const v = i <= cd.xong ? 1 : u
+      const v = i <= truoc.xong ? 1 : u
       if (v <= 0) continue
       const x = b.x(i - 1) + (b.x(i) - b.x(i - 1)) * v
       const y = b.yKq + (b.yNho - b.yKq) * v
@@ -159,7 +159,7 @@ export function draw(ctx: Ctx, s: TrangThai, p: Params, view: View): void {
 }
 
 /** Bước 1 và 2: một dây đèn có mặt, bảng giá trị ở dưới; bước 2 thêm cảnh chia kẹo. */
-function veDayDen(ctx: Ctx, s: TrangThai, p: Params, view: View, b: ReturnType<typeof boCuc>, co: number, u: number): void {
+function veDayDen(ctx: Ctx, s: TrangThai, p: Params, view: View, b: ReturnType<typeof boCuc>, co: number, u: number, xongCu: number): void {
   const { width: w, height: h, palette: c } = view
   const doi = p.buoc === BUOC.doi
   const xong = s.canh[s.i].xong
@@ -176,7 +176,7 @@ function veDayDen(ctx: Ctx, s: TrangThai, p: Params, view: View, b: ReturnType<t
   ctx.stroke()
   for (let i = 0; i < SO_BIT; i++) {
     const x = b.x(i)
-    if (i < xong) veDen(ctx, x, b.yA, b.r, s.bitA[i], c, true)
+    if (i < xong && (i < xongCu || u > 0.02)) veDen(ctx, x, b.yA, i < xongCu ? b.r : b.r * u, s.bitA[i], c, true)
     else if (doi && s.i < s.canh.length - 1) veCho(ctx, x, b.yA, b.r, c)
     else veDen(ctx, x, b.yA, b.r, 0, c, true)
     const sang = i < xong && s.bitA[i] === 1
@@ -195,8 +195,7 @@ function veDayDen(ctx: Ctx, s: TrangThai, p: Params, view: View, b: ReturnType<t
   }
   // Cảnh chia kẹo: túi kẹo tách thành hai hũ bằng nhau, thừa một viên hoặc không.
   const lan = lanChia(s)
-  const cu = u > 0.5 ? s.chia[s.canh[s.i].xong] : null // giữa nhịp chuyển thì đã là phép chia kế
-  const d = cu ?? lan
+  const d = lan
   const y = h * 0.79
   const cao = h * 0.25
   const hu = (x: number, chu: string, mau: string, net: 'vui' | 'cuoi') => {

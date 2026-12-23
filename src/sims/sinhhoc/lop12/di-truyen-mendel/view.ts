@@ -1,5 +1,5 @@
 import type { Palette, Params, View } from '../../../../engine/models/types.ts'
-import { drawArrow, drawLabel, phaMau } from '../../../../engine/views/drawing.ts'
+import { drawArrow, drawLabel, phaMau, rongChu } from '../../../../engine/views/drawing.ts'
 import { veMat, type NetMat } from '../../../../engine/views/nhanVat.ts'
 import {
   BUOC, changF1, chuGiaoTu, chuHat, chuSoCay, giaoTuThu, haiTinhTrang, kieuGene, kieuHinh, LI_THUYET, MENDEL, MOC, NHAN, NHIP, soGiaoTu, TEN_KIEU_HINH, xemTungCay,
@@ -317,7 +317,7 @@ function veLuong(ctx: CanvasRenderingContext2D, s: MendelState, hai: boolean, yD
     ctx.textBaseline = 'middle'
     const dayDu = `${hai ? TEN_KIEU_HINH[k] : k === 0 ? NHAN.tim : NHAN.trang}: ${s.dem[k]}`
     // Luống hẹp không đủ chỗ cho tên thì chỉ ghi số, hình hạt trong luống đã cho biết là kiểu nào.
-    const ten = ctx.measureText(dayDu).width < (so + khe) * oVuong ? dayDu : `${s.dem[k]}`
+    const ten = rongChu(ctx, dayDu) < (so + khe) * oVuong ? dayDu : `${s.dem[k]}`
     drawLabel(ctx, ten, x + (so * oVuong) / 2, yTren + HANG * oVuong + fs * 0.8, c)
     x += (so + khe) * oVuong
   }

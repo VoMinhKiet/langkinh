@@ -34,7 +34,7 @@ Thông tin là cơ sở để ra quyết định. Thông tin có chất lượng
 1. **Chọn trường.** Đổi loại tin rồi bấm **Tiến**.
 2. **Đánh giá.** Chọn nguồn tin, xem từng tính chất được chấm.
 3. **Trình bày.** Bấm vào từng nhánh của sơ đồ tư duy.
-4. **Xếp thẻ.** Đọc thẻ rồi bấm vào giỏ đúng.
+4. **Xếp thẻ.** Đọc thẻ rồi bấm vào nhóm đúng.
 
 ## Câu hỏi gợi mở
 

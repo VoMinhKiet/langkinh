@@ -4,6 +4,7 @@ export const meta: SimMeta = {
   id: 'tin8-van-ban-trang-chieu',
   mon: 'tin',
   lop: 8,
+  sgk: { bai: '8a–11a' },
   hinh: 'van-ban-trang-chieu',
   chuaDuyet: true,
   title: 'Văn bản và trang chiếu nâng cao',

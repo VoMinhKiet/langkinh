@@ -4,7 +4,7 @@
 ## Ghi nhớ
 
 - Địa chỉ tương đối như B4 tự thay đổi khi chép công thức.
-- Địa chỉ tuyệt đối như $E$2 không đổi khi chép công thức.
+- Địa chỉ tuyệt đối như `$E$2` không đổi khi chép công thức.
 - Số dùng chung cho mọi hàng nên để ở một ô riêng và viết địa chỉ tuyệt đối.
 
 ## Lý thuyết
@@ -54,7 +54,7 @@ Bấm **Tiến** để đi từng cảnh. Ô có viền màu là ô được dù
 
 Xuống ba hàng: E5 thành E8, còn `$F$2` giữ nguyên.
 
-<p class="kq">Đáp án: =E8*$F$2</p>
+<p class="kq">Đáp án: =E8*\$F\$2</p>
 </details>
 
 **Câu 2.** Ô C1 có công thức `=A1*B1`. Chép sang ô D2 thì được công thức gì?

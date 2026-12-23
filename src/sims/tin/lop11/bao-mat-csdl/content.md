@@ -40,7 +40,7 @@
 1. **Phân quyền.** Chọn người và việc, xem cổng mở hay đóng.
 2. **Cấp, thu.** Bấm **Tiến** chạy từng câu lệnh.
 3. **Sao lưu.** Đổi nhịp sao lưu và ngày hỏng.
-4. **Sự cố.** Bấm vào giỏ.
+4. **Sự cố.** Bấm vào nhóm đúng.
 
 ## Câu hỏi gợi mở
 

@@ -1,6 +1,6 @@
 import type { KeVaChoi } from '../../../../engine/models/keVaChoi.ts'
-import { canhKe, canhNay, NHIP_KE } from '../../../../engine/models/kichBan.ts'
-import { sangBuocSau } from '../../../../engine/models/tungDong.ts'
+import { canhNay } from '../../../../engine/models/kichBan.ts'
+import { buocCu, vaoBuoc } from '../../../../engine/models/tungDong.ts'
 import type { Palette, Params, View } from '../../../../engine/models/types.ts'
 import { phaMau } from '../../../../engine/views/drawing.ts'
 import { keoKe, veKe } from '../../../../engine/views/veKeVaChoi.ts'
@@ -47,10 +47,10 @@ function veMayCong(ctx: CanvasRenderingContext2D, a: Canh, b: Canh, u: number, v
   veKhung(ctx, x(SO_BANH - 1) - r * 1.12, y - r * 1.75, r * 2.14 * (SO_BANH - 1) + r * 2.24, r * 3, 12, phaMau(ctx, c.surface, c.ground, 0.35), c.ink, 2.2 * c.line)
   for (let i = 0; i < SO_BANH; i++) {
     const nac = a.nac[i] + (b.nac[i] - a.nac[i]) * u
-    const quay = b.nac[i] !== a.nac[i] && u > 0
+    const quay = b.nac[i] !== a.nac[i] && u < 1
     ctx.strokeStyle = c.ink
     ctx.lineWidth = 2 * c.line
-    veBanh(ctx, x(i), y, r, nac, quay || (u === 0 && a.hang === i), c)
+    veBanh(ctx, x(i), y, r, nac, quay || b.hang === i, c)
     // Ô đọc số và mũi tên chỉ vào đỉnh bánh xe.
     ctx.fillStyle = c.red
     ctx.beginPath()
@@ -102,7 +102,7 @@ function theHe(cd: Canh): San {
 }
 export const san = (cd: Canh): San => (cd.loai === 'babbage' ? babbage(cd) : theHe(cd))
 export function draw(ctx: CanvasRenderingContext2D, s: KeVaChoi<Canh>, _p: Params, view: View): void {
-  if (!s.the && s.canh[s.i].loai === 'banh') return veMayCong(ctx, canhNay(s), canhKe(s), sangBuocSau(s, NHIP_KE, 0.5), view)
+  if (!s.the && s.canh[s.i].loai === 'banh') return veMayCong(ctx, s.canh[buocCu(s)], canhNay(s), vaoBuoc(s), view)
   veKe(ctx, s, view, san)
 }
 export const keo = keoKe<Canh>(san)

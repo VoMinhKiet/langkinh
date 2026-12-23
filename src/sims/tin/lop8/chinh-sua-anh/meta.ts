@@ -4,6 +4,7 @@ export const meta: SimMeta = {
   id: 'tin8-chinh-sua-anh',
   mon: 'tin',
   lop: 8,
+  sgk: { bai: '8b–11b' },
   hinh: 'chinh-sua-anh',
   chuaDuyet: true,
   title: 'Chỉnh sửa ảnh số',

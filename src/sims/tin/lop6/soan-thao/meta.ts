@@ -4,6 +4,7 @@ export const meta: SimMeta = {
   id: 'tin6-soan-thao',
   mon: 'tin',
   lop: 6,
+  sgk: { bai: '11–14' },
   hinh: 'soan-thao',
   chuaDuyet: true,
   title: 'Soạn thảo văn bản',

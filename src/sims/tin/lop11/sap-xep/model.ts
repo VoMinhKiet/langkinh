@@ -6,7 +6,7 @@
 // ĐƠN GIẢN HÓA (ghi trong content.md): ở sắp xếp chèn, bạn đang chờ đứng trên ghế. Trong máy, giá trị đó nằm ở biến value còn ô cũ bị ghi đè.
 import { buocDang, giaTriBien, moBaiPython, soBien, type BaiPython } from '../../../../engine/models/python/baiPython.ts'
 import type { BuocChay } from '../../../../engine/models/python/chay.ts'
-import { tienThoiGian } from '../../../../engine/models/tungDong.ts'
+import { buocCu, tienThoiGian } from '../../../../engine/models/tungDong.ts'
 import type { LoiKe, Params } from '../../../../engine/models/types.ts'
 
 export const KIEU = { noiBot: 0, chon: 1, chen: 2 }
@@ -125,7 +125,14 @@ export function init(p: Params): TrangThai {
 export const step = (s: TrangThai, dt: number): void => tienThoiGian(s, dt, NHIP)
 
 export const canhDang = (s: TrangThai): CanhHang => s.canh[s.i]
-export const canhSau = (s: TrangThai): CanhHang => s.canh[Math.min(s.i + 1, s.canh.length - 1)]
+export const canhTruoc = (s: TrangThai): CanhHang => s.canh[buocCu(s)]
+/** Phép so của dòng đang chạy, viết bằng số, kèm kết quả đúng hay sai. */
+export function theSo(s: TrangThai): { chu: string; dung: boolean } | null {
+  const { so } = canhDang(s)
+  if (so.length < 2) return null
+  const [a, b] = so.map((k) => s.cao[k])
+  return s.kieu === KIEU.chon ? { chu: `${a} < ${b}`, dung: a < b } : { chu: `${a} > ${b}`, dung: a > b }
+}
 /** Các số trong danh sách A của máy ở bước đang xem. */
 export const danhSachA = (s: TrangThai): string[] => buocDang(s).khung[0].bien.find((v) => v.ten === 'A')?.muc ?? []
 

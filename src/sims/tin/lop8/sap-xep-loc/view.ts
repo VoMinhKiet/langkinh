@@ -1,9 +1,9 @@
-import { sangBuocSau } from '../../../../engine/models/tungDong.ts'
+import { buocCu, vaoBuoc } from '../../../../engine/models/tungDong.ts'
 import type { Params, View } from '../../../../engine/models/types.ts'
 import { mauChu, phaMau } from '../../../../engine/views/drawing.ts'
 import { MAU_AO, veDau } from '../../../../engine/views/veDoVat.ts'
 import { chuVua, coChu, nenPhang, phongChu, veKhung } from '../../../../engine/views/veTin.ts'
-import { COT, KHONG_CO, LOP, NHIP, soHangHien, type Canh, type TrangThai } from './model.ts'
+import { COT, KHONG_CO, LOP, soHangHien, type Canh, type TrangThai } from './model.ts'
 
 /** Kiểu tóc của từng bạn, cùng thứ tự với LOP. */
 const TOC = [0, 1, 2, 1, 0, 1, 2, 0]
@@ -23,8 +23,8 @@ export function draw(ctx: CanvasRenderingContext2D, s: TrangThai, _p: Params, vi
   const { width: w, height: h, palette: c } = view
   nenPhang(ctx, view)
   const cd = s.canh[s.i]
-  const ke = s.canh[Math.min(s.i + 1, s.canh.length - 1)]
-  const u = sangBuocSau(s, NHIP, 0.5)
+  const cu = s.canh[buocCu(s)]
+  const u = vaoBuoc(s)
   const n = LOP.length
   const le = Math.max(8, Math.min(w * 0.03, h * 0.04))
   const cao = (h - 2 * le) / (n + 1)
@@ -54,12 +54,12 @@ export function draw(ctx: CanvasRenderingContext2D, s: TrangThai, _p: Params, vi
   ctx.fillStyle = c.muted
   phongChu(ctx, c, co * 0.95)
   ctx.fillText('1', (x[0] + x[1]) / 2, le + cao * 0.49)
-  soHangHien(u < 0.5 ? cd : ke).forEach((so, k) => ctx.fillText(String(so), (x[0] + x[1]) / 2, y0 + cao * (k + 0.51)))
-  const [c1, c2] = [cho(cd), cho(ke)]
+  soHangHien(u < 0.5 ? cu : cd).forEach((so, k) => ctx.fillText(String(so), (x[0] + x[1]) / 2, y0 + cao * (k + 0.51)))
+  const [c1, c2] = [cho(cu), cho(cd)]
   // Vẽ hàng ẩn trước, hàng đi xa sau cùng.
-  const thuTu = LOP.map((_, i) => i).sort((a, b) => Number(cd.hien[a]) - Number(cd.hien[b]) || Math.abs(c2[a] - c1[a]) - Math.abs(c2[b] - c1[b]))
+  const thuTu = LOP.map((_, i) => i).sort((a, b) => Number(cu.hien[a]) - Number(cu.hien[b]) || Math.abs(c2[a] - c1[a]) - Math.abs(c2[b] - c1[b]))
   for (const b of thuTu) {
-    const mo = (cd.hien[b] ? 1 : 0) + ((ke.hien[b] ? 1 : 0) - (cd.hien[b] ? 1 : 0)) * u
+    const mo = (cu.hien[b] ? 1 : 0) + ((cd.hien[b] ? 1 : 0) - (cu.hien[b] ? 1 : 0)) * u
     if (mo <= 0.02) continue
     const hs = LOP[b]
     const y = y0 + (c1[b] + (c2[b] - c1[b]) * u) * cao

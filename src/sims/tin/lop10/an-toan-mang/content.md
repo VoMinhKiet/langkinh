@@ -37,7 +37,7 @@ Tác phẩm, phần mềm đều có tác giả. Sao chép, phát tán, bẻ kh�
 
 1. **Lây lan.** Chọn loại, bấm **Tiến** qua từng ngày. Tăng số máy đã cập nhật rồi chạy lại.
 2. **Mật khẩu.** Đổi độ dài và loại kí tự, đọc thời gian dò.
-3. **Bản quyền.** Đọc thẻ rồi bấm vào giỏ đúng.
+3. **Bản quyền.** Đọc thẻ rồi bấm vào nhóm đúng.
 
 ## Câu hỏi gợi mở
 

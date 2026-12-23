@@ -6,6 +6,7 @@ export const meta: SimMeta = {
   title: 'Quang hợp: bữa ăn của cái cây',
   mon: 'sinhhoc',
   lop: 11,
+  sgk: { bai: '4' },
   chuDe: 'Trao đổi chất và chuyển hóa năng lượng ở sinh vật',
   tomTat: 'Kéo mặt trời lên xuống, thêm bớt CO₂ và đổi nhiệt độ để xem cái cây nhả bọt O₂ nhanh hay chậm.',
   hinh: 'quang-hop',

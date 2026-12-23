@@ -1,7 +1,7 @@
 import { createScale, type Scale } from '../../../../engine/models/scale.ts'
 import { formatNumber, niceTicks } from '../../../../engine/models/ticks.ts'
 import type { DiemVe, Palette, Params, View } from '../../../../engine/models/types.ts'
-import { drawArrow, drawLabel, phaMau } from '../../../../engine/views/drawing.ts'
+import { drawArrow, drawLabel, phaMau, rongChu } from '../../../../engine/views/drawing.ts'
 import { veMat } from '../../../../engine/views/nhanVat.ts'
 import { bangBienThien, BUOC, daToi, diem, giaTri, khungVe, nhanSan, nhanXet, SAN, vietHamSo, viTriBong, xBay, type ParabolState } from './model.ts'
 
@@ -428,9 +428,9 @@ export function drawDoThi(ctx: CanvasRenderingContext2D, s: ParabolState, p: Par
   ctx.textBaseline = 'top'
   ctx.font = `${fs * 0.95}px ${c.font}`
   let rong = 0
-  for (const d of cacDong) rong = Math.max(rong, ctx.measureText(d).width)
+  for (const d of cacDong) rong = Math.max(rong, rongChu(ctx, d))
   ctx.font = `bold ${fs * 1.2}px ${c.font}`
-  rong = Math.max(rong, ctx.measureText(tieuDe).width) + fs * 1.6
+  rong = Math.max(rong, rongChu(ctx, tieuDe)) + fs * 1.6
   const cao = fs * (2.4 + cacDong.length * 1.4)
   const [gx, gy] = gocTrong(s, sc, w, h, rong, cao, duoiNut(c))
   ctx.fillStyle = c.surface

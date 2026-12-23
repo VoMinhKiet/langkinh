@@ -5,6 +5,7 @@ export const meta: SimMeta = {
   id: 'tin12-thiet-ke-web',
   mon: 'tin',
   lop: 12,
+  sgk: { bai: '23–28', dinhHuong: 'ungdung' },
   hinh: 'thiet-ke-web',
   chuaDuyet: true,
   title: 'Dựng trang web: đầu, thân, chân',

@@ -5,6 +5,7 @@ export const meta: SimMeta = {
   id: 'tin11-bao-mat-csdl',
   mon: 'tin',
   lop: 11,
+  sgk: { bai: '15, 16' },
   hinh: 'bao-mat-csdl',
   chuaDuyet: true,
   title: 'Bảo mật và an toàn cơ sở dữ liệu',
@@ -21,7 +22,7 @@ export const meta: SimMeta = {
     { ten: 'Phân quyền', hoi: 'Vì sao không cho mọi người toàn quyền?', thamSo: ['vai', 'viec'] },
     { ten: 'Cấp, thu', hoi: 'Câu lệnh nào cấp quyền, câu nào lấy lại?', thamSo: [] },
     { ten: 'Sao lưu', hoi: 'Sao lưu mấy ngày một lần thì mất ít nhất?', thamSo: ['k', 'd'] },
-    { ten: 'Sự cố', hoi: 'Bấm vào chiếc giỏ phù hợp.', thamSo: [] },
+    { ten: 'Sự cố', hoi: 'Bấm vào nhóm phù hợp.', thamSo: [] },
   ],
   cauHoiGoiY: ['Bản sao lưu nên để cùng chỗ với máy chủ không?', 'Nhà quản trị CSDL cần những phẩm chất gì?'],
 }

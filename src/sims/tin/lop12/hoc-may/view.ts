@@ -66,7 +66,7 @@ const san = (s: object) => (cd: Canh): San => {
       const n = cd.nhom?.[i] ?? -1
       return { k: `k${i}`, hinh: 'tron', x: x(a), y: y(b), r: 0.042, chu: n < 0 ? '' : TEN_NHOM[n], mau: n < 0 ? 'grid' : CHO_TAM[n] }
     })
-    cd.tam?.forEach(([a, b], i) => vat.push({ k: `t${i}`, hinh: 'sao', x: x(a), y: y(b), r: 0.07, nhan: `tâm ${TEN_NHOM[i]}`, nhanTren: b < TOI_DA[1] / 2 }))
+    cd.tam?.forEach(([a, b], i) => vat.push({ k: `t${i}`, hinh: 'sao', x: x(a), y: y(b), r: 0.07, nhan: cd.nhom ? undefined : `tâm ${TEN_NHOM[i]}`, nhanTren: b < TOI_DA[1] / 2 }))
     return { vat, noi: cd.tam ? KHACH.flatMap((_, i) => (cd.nhom && cd.nhom[i] >= 0 ? [{ a: `t${cd.nhom[i]}`, b: `k${i}`, mau: CHO_TAM[cd.nhom[i]] }] : [])) : [], rieng: truc(CHU.muaTruc, CHU.tienTruc, vach(VACH.mua, [0, TOI_DA[0]]), vach(VACH.tien, [0, TOI_DA[1]])) }
   }
   // Lọc thư: thư đã học nằm ở hai giỏ, thư đang đọc ở giữa.
@@ -87,7 +87,7 @@ const san = (s: object) => (cd: Canh): San => {
   if (cd.doc?.diem) cd.doc.diem.forEach((d, i) => chu.push({ chu: `${d} điểm`, x: i ? 0.8 : 0.2, y: 0.3, w: 0.25, co: 1.1, dam: true, nen: i ? 'green' : 'red' }))
   return { vat, chu }
 }
-export const draw = (ctx: CanvasRenderingContext2D, s: KeVaChoi<Canh>, _p: Params, view: View): void => veKe(ctx, s, view, san(s), s.canh[s.i]?.loai === 'con' ? 0.2 : 0.45)
+export const draw = (ctx: CanvasRenderingContext2D, s: KeVaChoi<Canh>, _p: Params, view: View): void => veKe(ctx, s, view, san(s))
 export const drawPhu = vePhuKe<Canh>
 const goc = keoKe<Canh>(san({}))
 export const keo: KeoDef<KeVaChoi<Canh>> = {

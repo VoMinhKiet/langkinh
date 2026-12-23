@@ -23,7 +23,7 @@ export const san = (p: Params) => (cd: Canh): San => {
       vat: [
         ...MO_DUN.map((_, k): Vat => ({ k: `m${k}`, hinh: 'robot', x: X(k), y: 0.3, r: 0.13, net: cd.i === k + 1 ? 'cuoi' : 'vui', noi: cd.i === k + 1, mau: sua === k ? 'yellow' : 'blue' })),
         ...(sua >= 0 ? [{ k: 'bv', hinh: 'banhRang', x: X(sua), y: 0.3, dx: 0.12, dy: -0.12, r: 0.06 } as Vat] : []),
-        ...(cd.goi ? [{ k: 'goi', hinh: 'o', x: Math.max(0.18, Math.min(0.82, X(cd.i - 1))), y: 0.78, r: 0.15, rk: 0.34, chu: cd.goi, mau: 'green' } as Vat] : []),
+        ...(cd.goi ? [{ k: 'goi', hinh: 'o', x: Math.max(0.24, Math.min(0.76, X(cd.i - 1))), y: 0.78, r: 0.15, rk: 0.34, chu: cd.goi, mau: 'green' } as Vat] : []),
       ],
       noi: [0, 1, 2].map((k) => ({ a: `m${k}`, b: `m${k + 1}`, mui: true, dam: cd.i === k + 2 })),
       chu: TEN_MD.map((t, k) => ({ chu: t, x: X(k), y: 0.53, w: 0.23, dam: cd.i === k + 1 || (cd.i === 0 && sua === k) })),
@@ -44,12 +44,14 @@ export const san = (p: Params) => (cd: Canh): San => {
   }
   const n = cd.node!
   const X = (i: number) => 0.27 + i * 0.162
+  // Xếp so le để node đủ to và mũi tên đủ dài.
+  const Y = (i: number) => (i % 2 ? 0.52 : 0.32)
   return {
     vat: [
-      { k: 'head', hinh: 'o', x: 0.1, y: 0.4, r: 0.06, rk: 0.14, chu: CHU.head, ma: true, mau: 'yellow' },
-      ...n.map((d, i): Vat => ({ k: d.k, hinh: 'tron', x: X(i), y: 0.4, r: 0.09, chu: String(d.v), mau: cd.dang === i ? 'yellow' : 'sky', noi: cd.dang === i })),
-      { k: 'none', hinh: 'o', x: X(n.length), y: 0.4, r: 0.055, rk: 0.13, chu: CHU.none, ma: true, mau: 'muted' },
-      ...(cd.le ? [{ k: cd.le.k, hinh: 'tron', x: X(0), y: 0.8, r: 0.09, chu: String(cd.le.v), mau: 'green', mo: p.thao === 1 ? 0.5 : 1 } as Vat] : []),
+      { k: 'head', hinh: 'o', x: 0.1, y: 0.32, r: 0.06, rk: 0.14, chu: CHU.head, ma: true, mau: 'yellow' },
+      ...n.map((d, i): Vat => ({ k: d.k, hinh: 'tron', x: X(i), y: Y(i), r: 0.11, chu: String(d.v), mau: cd.dang === i ? 'yellow' : 'sky', noi: cd.dang === i })),
+      { k: 'none', hinh: 'o', x: X(n.length), y: Y(n.length), r: 0.055, rk: 0.13, chu: CHU.none, ma: true, mau: 'muted' },
+      ...(cd.le ? [{ k: cd.le.k, hinh: 'tron', x: X(0), y: 0.8, r: 0.11, chu: String(cd.le.v), mau: 'green', mo: p.thao === 1 ? 0.5 : 1 } as Vat] : []),
     ],
     noi: [{ a: 'head', b: n[0]?.k ?? 'none', mui: true, dam: true }, ...n.map((d, i) => ({ a: d.k, b: n[i + 1]?.k ?? 'none', mui: true })), ...(cd.le?.noi ? [{ a: cd.le.k, b: n[0].k, mui: true, dut: p.thao === 1 }] : [])],
   }

@@ -49,7 +49,7 @@ export type Canh = LoiKe
 /** Ảnh thật để tính dung lượng. */
 export const ANH_THAT = [1920, 1080] as const
 export const mbAnh = (d: number): number => (ANH_THAT[0] * ANH_THAT[1] * DO_SAU[d]) / 8 / MB
-export const CHU = { that: 'sóng thật', so: 'bản số', giay: 'giây', nhan: ['Số mẫu mỗi giây', 'Bit mỗi mẫu', 'Số kênh', 'Số giây'], ra: (n: number) => `${formatDecimal(n, 2)} MB`, ma: (r: number, g: number, b: number) => `(${r}, ${g}, ${b})` }
+export const CHU = { that: 'sóng thật', so: 'bản số', giay: 'giây', nhan: ['Mẫu mỗi giây', 'Bit mỗi mẫu', 'Số kênh', 'Số giây'], ra: (n: number) => `${formatDecimal(n, 2)} MB`, ma: (r: number, g: number, b: number) => `(${r}, ${g}, ${b})` }
 export function tenMau(r: number, g: number, b: number): string {
   const m = [r, g, b].map((v) => (v >= 200 ? 1 : v <= 55 ? 0 : -9))
   return ['đen', 'lam', 'lục', 'xanh lơ', 'đỏ', 'hồng sẫm', 'vàng', 'trắng'][m[0] * 4 + m[1] * 2 + m[2]] ?? 'màu pha trộn'

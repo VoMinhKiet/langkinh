@@ -17,7 +17,7 @@ const day = (ctx: Ctx, c: Palette, bat: number, ...d: [number, number][]) => {
   ctx.stroke()
 }
 /** Kí hiệu cổng lôgic, tâm (x, y), nửa cỡ r. */
-function veCong(ctx: Ctx, x: number, y: number, r: number, g: number, c: Palette, co: number): void {
+export function veCong(ctx: Ctx, x: number, y: number, r: number, g: number, c: Palette, co: number): void {
   ctx.fillStyle = phaMau(ctx, c.surface, [c.sky, c.green, c.particle2, c.yellow][g], 0.6)
   ctx.strokeStyle = c.ink
   ctx.lineWidth = 3 * c.line
@@ -61,7 +61,7 @@ const viet = (ctx: Ctx, chu: string, x: number, y: number, rong: number, co: num
   ctx.textBaseline = 'middle'
   chuVua(ctx, chu, x, y, rong, co, c.font, true)
 }
-function veCongTac(ctx: Ctx, x: number, y: number, r: number, ten: string, bat: number, c: Palette): void {
+export function veCongTac(ctx: Ctx, x: number, y: number, r: number, ten: string, bat: number, c: Palette): void {
   veKhung(ctx, x - r, y - r * 0.55, r * 2, r * 1.1, r * 0.55, phaMau(ctx, c.surface, bat ? c.green : c.muted, bat ? 0.75 : 0.3), c.ink, 2.6 * c.line)
   ctx.beginPath()
   ctx.arc(x + (bat ? 1 : -1) * r * 0.45, y, r * 0.42, 0, Math.PI * 2)
@@ -71,7 +71,7 @@ function veCongTac(ctx: Ctx, x: number, y: number, r: number, ten: string, bat: 
   viet(ctx, String(bat), x + (bat ? 1 : -1) * r * 0.45, y, r * 0.7, r * 0.6, c)
   viet(ctx, ten, x, y - r * 0.95, r * 2, r * 0.7, c)
 }
-function veDen(ctx: Ctx, x: number, y: number, r: number, sang: number, ten: string, c: Palette): void {
+export function veDen(ctx: Ctx, x: number, y: number, r: number, sang: number, ten: string, c: Palette): void {
   if (sang) {
     ctx.strokeStyle = c.yellow
     ctx.lineWidth = 4 * c.line
@@ -95,7 +95,8 @@ function veDen(ctx: Ctx, x: number, y: number, r: number, sang: number, ten: str
 }
 const boCuc = ({ width: w, height: h }: { width: number; height: number }) => {
   const r = Math.min(w * 0.075, h * 0.12)
-  return { r, x: Math.max(r * 1.6, w * 0.13), yA: h * 0.36, yB: h * 0.72 }
+  const tranh = w < 480 ? 0.045 : 0 // khung hẹp: đèn trên nằm ngay dưới nút mở hình thứ hai
+  return { r, x: Math.max(r * 1.6, w * 0.13), yA: h * (0.36 + tranh), yB: h * (0.72 + tranh) }
 }
 export function draw(ctx: Ctx, s: KeVaChoi<Canh>, p: Params, view: View): void {
   if (s.the) return veKe(ctx, s, view, () => ({ vat: [] }))

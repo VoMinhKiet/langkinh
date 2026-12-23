@@ -6,6 +6,7 @@ export const meta: SimMeta = {
   title: 'Vận chuyển các chất qua màng tế bào',
   mon: 'sinhhoc',
   lop: 10,
+  sgk: { bai: '10' },
   chuDe: 'Trao đổi chất qua màng tế bào',
   tomTat: 'Tế bào như một ngôi nhà: có chất chui thẳng qua tường, có chất phải đi cửa, có chất phải nhờ máy bơm chạy bằng ATP.',
   hinh: 'mang-te-bao',

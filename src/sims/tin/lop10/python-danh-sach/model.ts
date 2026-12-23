@@ -4,7 +4,6 @@ import { type BaiPython, buocDang, loiKePython, moBaiPython, NHIP_PYTHON, soBien
 import { tienThoiGian } from '../../../../engine/models/tungDong.ts'
 import type { LoiKe, Params } from '../../../../engine/models/types.ts'
 
-export const BUOC = { chiSo: 0, duyet: 1, themXoa: 2, soAm: 3 }
 export const DAY = ['3, -1, -4, 5', '2, 6, 8', '-2, -3, -7']
 const DAU = ['Danh sách như đoàn tàu, mỗi toa chở một phần tử. Số toa đếm từ 0.', 'append thêm vào cuối. Rồi i đi qua từng toa để cộng dồn.', 'insert chèn, del xóa theo vị trí, remove xóa theo giá trị.', 'Xóa mọi số âm. Xóa xong thì toa sau dồn lên đúng chỗ i.']
 export const maNguon = (p: Params): string => [

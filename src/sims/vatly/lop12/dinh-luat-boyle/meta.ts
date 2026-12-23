@@ -6,6 +6,7 @@ export const meta: SimMeta = {
   title: 'Định luật Boyle: ống tiêm bịt đầu',
   mon: 'vatly',
   lop: 12,
+  sgk: { bai: '9' },
   chuDe: 'Khí lí tưởng',
   tomTat: 'Kéo pit-tông của ống tiêm bịt đầu, nhìn hạt khí đập vào thành và tự tìm ra quy luật giữa áp suất và thể tích.',
   hinh: 'ong-tiem',

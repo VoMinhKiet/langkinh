@@ -4,6 +4,7 @@ export const meta: SimMeta = {
   id: 'tin12-ngan-xep-hang-doi',
   mon: 'tin',
   lop: 12,
+  sgk: { bai: '1–5', dinhHuong: 'khmt', chuyenDe: 1 },
   hinh: 'ngan-xep-hang-doi',
   chuaDuyet: true,
   title: 'Ngăn xếp và hàng đợi',

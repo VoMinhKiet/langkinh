@@ -4,6 +4,7 @@ export const meta: SimMeta = {
   id: 'tin9-dung-video',
   mon: 'tin',
   lop: 9,
+  sgk: { bai: '9b–13b' },
   hinh: 'dung-video',
   chuaDuyet: true,
   title: 'Dựng video',

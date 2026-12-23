@@ -2,6 +2,7 @@ import type { KeVaChoi } from '../../../../engine/models/keVaChoi.ts'
 import type { KeoDef, Palette, Params, View } from '../../../../engine/models/types.ts'
 import { veBieuTuong } from '../../../../engine/views/bieuTuong.ts'
 import { keoKe, veKe, vePhuKe } from '../../../../engine/views/veKeVaChoi.ts'
+import { giaySang } from '../../../../engine/views/veKhoiXien.ts'
 import type { San, Vat } from '../../../../engine/views/veSan.ts'
 import { chuaNut, chuVua, coTo, type Khung, nenPhang, veKhung } from '../../../../engine/views/veTin.ts'
 import { bamTrang, BUOC, type Canh, CHA, CHU, DE, tenMuc } from './model.ts'
@@ -135,8 +136,8 @@ export function draw(ctx: CanvasRenderingContext2D, s: KeVaChoi<Canh>, _p: Param
   const tren = chuaNut(view)
   const k: Khung = { x: w * 0.04, y: tren, w: w * 0.92, h: h - tren - h * 0.03 }
   const co = coTo(view) * (view.width < 480 ? 0.95 : 1)
-  if (cd.loai === 'lap') veLap(ctx, cd, k, co, c)
-  else veMau(ctx, s, cd, k, co, c)
+  if (cd.loai === 'lap') veLap(ctx, cd, k, co, giaySang(ctx, c))
+  else veMau(ctx, s, cd, k, co, giaySang(ctx, c))
 }
 export const drawPhu = vePhuKe<Canh>
 const goc = keoKe<Canh>(san, bamTrang)

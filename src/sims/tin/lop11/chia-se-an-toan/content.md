@@ -35,7 +35,7 @@ Ba nguyên tắc:
 
 1. **Chia sẻ.** Đổi quyền của Bình, xem Bình làm được gì.
 2. **Lọc thư.** Đổi điều kiện lọc, bấm **Tiến** để xét từng thư.
-3. **Đáng ngờ?** Bấm vào giỏ.
+3. **Đáng ngờ?** Bấm vào nhóm đúng.
 4. **Tin vay tiền.** So hai cách xử lí.
 
 ## Câu hỏi gợi mở

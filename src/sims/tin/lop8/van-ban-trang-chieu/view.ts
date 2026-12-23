@@ -1,7 +1,7 @@
 import type { KeVaChoi } from '../../../../engine/models/keVaChoi.ts'
 import type { Params, View } from '../../../../engine/models/types.ts'
 import { veBieuTuong } from '../../../../engine/views/bieuTuong.ts'
-import { phaMau } from '../../../../engine/views/drawing.ts'
+import { phaMau, rongChu } from '../../../../engine/views/drawing.ts'
 import { chuVua, coTo, type Khung, nenPhang, phongChu, veKhung } from '../../../../engine/views/veTin.ts'
 import { type Canh, CHU, danhSach, DAU_TRANG, DOAN, SO_TRANG, THAN } from './model.ts'
 import { veGiay, veVanBan } from '../../../../engine/views/veTrang.ts'
@@ -34,7 +34,7 @@ function anhVaChu(ctx: Ctx, bao: number, t: Khung, { palette: c }: View): void {
     ctx.textAlign = 'left'
     ctx.textBaseline = 'middle'
     ctx.fillStyle = c.text
-    const cach = ctx.measureText(' ').width
+    const cach = rongChu(ctx, ' ')
     const cao = co * 1.5
     const rA = t.h * 0.23
     const oA = { x1: t.x + t.w * 0.5 - rA * 1.35 - co * 0.6, x2: t.x + t.w * 0.5 + rA * 1.35 + co * 0.6, y1: t.y + t.h * 0.42 - rA, y2: t.y + t.h * 0.42 + rA }
@@ -57,7 +57,7 @@ function anhVaChu(ctx: Ctx, bao: number, t: Khung, { palette: c }: View): void {
       for (const [a, b] of doan) {
         let x = a
         while (i < tu.length) {
-          const wT = ctx.measureText(tu[i]).width
+          const wT = rongChu(ctx, tu[i])
           if (x + wT > b) break
           if (ve) ctx.fillText(tu[i], x, bao === 0 && dong === 1 ? y + caoDong - cao / 2 : y + cao / 2)
           x += wT + cach

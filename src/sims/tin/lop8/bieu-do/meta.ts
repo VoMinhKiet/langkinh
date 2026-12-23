@@ -7,6 +7,7 @@ export const meta: SimMeta = {
   title: 'Trình bày dữ liệu bằng biểu đồ',
   mon: 'tin',
   lop: 8,
+  sgk: { bai: '7' },
   chuDe: 'Ứng dụng tin học',
   tomTat: 'Bảng số biến thành cột, đường gấp khúc hoặc hình tròn. Kéo đỉnh cột để đổi số liệu.',
   hinh: 'bieu-do',

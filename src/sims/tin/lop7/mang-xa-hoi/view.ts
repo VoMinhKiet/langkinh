@@ -1,6 +1,6 @@
 import type { KeVaChoi } from '../../../../engine/models/keVaChoi.ts'
 import type { Params, View } from '../../../../engine/models/types.ts'
-import { phaMau } from '../../../../engine/views/drawing.ts'
+import { phaMau, rongChu } from '../../../../engine/views/drawing.ts'
 import { keoKe, veKe } from '../../../../engine/views/veKeVaChoi.ts'
 import type { MauVat, San, Vat } from '../../../../engine/views/veSan.ts'
 import { chuVua, phongChu } from '../../../../engine/views/veTin.ts'
@@ -46,7 +46,7 @@ function ngay(cd: Canh): San {
         // Tên từng phần: xen kẽ trên và dưới thanh cho khỏi đè nhau.
         const tren = thu++ % 2 === 0
         phongChu(ctx, c, co, true)
-        const nua = ctx.measureText(d.ten).width / 2 + 4
+        const nua = rongChu(ctx, d.ten) / 2 + 4
         const xC = Math.max(nua, Math.min(p(1, 0)[0] - nua, (x1 + x2) / 2))
         const them = xC - nua < mep[tren ? 0 : 1] ? co * 1.15 : 0
         if (!them) mep[tren ? 0 : 1] = xC + nua
@@ -68,5 +68,5 @@ function ngay(cd: Canh): San {
   }
 }
 export const san = (cd: Canh): San => (cd.loai === 'lan' ? lan(cd) : ngay(cd))
-export const draw = (ctx: CanvasRenderingContext2D, s: KeVaChoi<Canh>, _p: Params, view: View): void => veKe(ctx, s, view, san, 0.4)
+export const draw = (ctx: CanvasRenderingContext2D, s: KeVaChoi<Canh>, _p: Params, view: View): void => veKe(ctx, s, view, san)
 export const keo = keoKe<Canh>(san)

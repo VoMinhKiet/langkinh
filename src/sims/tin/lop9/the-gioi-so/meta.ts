@@ -5,6 +5,7 @@ export const meta: SimMeta = {
   id: 'tin9-the-gioi-so',
   mon: 'tin',
   lop: 9,
+  sgk: { bai: '1' },
   hinh: 'the-gioi-so',
   chuaDuyet: true,
   title: 'Thế giới kĩ thuật số',
@@ -18,7 +19,7 @@ export const meta: SimMeta = {
   cacBuoc: [
     { ten: 'Bên trong đồ vật', hoi: 'Bấm vào một đồ vật. Bộ xử lí của nó nhận gì và làm gì?', thamSo: ['tb'] },
     { ten: 'Máy tính nhanh', hoi: 'Một trăm nghìn phép tính, bạn làm bao lâu mới xong?', thamSo: ['n'] },
-    { ten: 'Hai mặt', hoi: 'Bấm vào chiếc giỏ phù hợp.', thamSo: [] },
+    { ten: 'Hai mặt', hoi: 'Bấm vào nhóm phù hợp.', thamSo: [] },
   ],
   cauHoiGoiY: ['Trong nhà bạn có bao nhiêu thiết bị chứa bộ xử lí?', 'Nếu một ngày không có mạng, việc gì của bạn bị ảnh hưởng nhiều nhất?'],
 }

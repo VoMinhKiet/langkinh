@@ -33,12 +33,17 @@ export function draw(ctx: CanvasRenderingContext2D, s: KeVaChoi<Canh>, _p: Param
   if (cd.cay) {
     nenPhang(ctx, view)
     const le = 8
-    const wT = w * 0.5
+    // Khung ngang thì trang bên trái, cây bên phải; khung đứng thì trang ở trên, cây ở dưới.
+    const dung = w < h * 1.12
+    const [wT, hT] = dung ? [0, chuaNut(view) + (h - chuaNut(view)) * 0.42] : [w * 0.5, 0]
     ctx.save()
-    ctx.translate(wT, 0)
-    veSan(ctx, { ...view, width: w - wT, height: h }, cay(cd.cay.dich))
+    ctx.translate(wT, hT)
+    ctx.beginPath()
+    ctx.rect(0, 0, w - wT, h - hT)
+    ctx.clip()
+    veSan(ctx, { ...view, width: w - wT, height: h - hT, haiHinh: false }, { ...cay(cd.cay.dich), chua: !dung })
     ctx.restore()
-    veKeTrang(ctx, view, cd, { khung: { x: le, y: chuaNut(view), w: wT - le, h: h - chuaNut(view) - le }, phong: 1 })
+    veKeTrang(ctx, view, cd, { khung: { x: le, y: chuaNut(view), w: dung ? w - 2 * le : wT - le, h: dung ? hT - chuaNut(view) - le : h - chuaNut(view) - le }, phong: 1 })
     return
   }
   if (cd.gui) {

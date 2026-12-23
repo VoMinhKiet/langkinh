@@ -6,6 +6,7 @@ export const meta: SimMeta = {
   title: 'Hệ nhị phân và phép toán lôgic',
   mon: 'tin',
   lop: 10,
+  sgk: { bai: '4, 5' },
   chuDe: 'Máy tính và xã hội tri thức',
   tomTat: 'Tám bóng đèn biết thức và ngủ viết nên một số. Bấm đèn để đổi số, rồi xem máy cộng và so từng cột.',
   hinh: 'he-nhi-phan',

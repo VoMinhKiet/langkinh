@@ -4,6 +4,7 @@ export const meta: SimMeta = {
   id: 'tin12-html-lien-ket',
   mon: 'tin',
   lop: 12,
+  sgk: { bai: '10–12' },
   hinh: 'html-lien-ket',
   chuaDuyet: true,
   title: 'Liên kết, ảnh và biểu mẫu',

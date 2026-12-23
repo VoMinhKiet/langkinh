@@ -1,5 +1,5 @@
 import type { KeVaChoi } from '../../../../engine/models/keVaChoi.ts'
-import type { Params, View } from '../../../../engine/models/types.ts'
+import type { Palette, Params, View } from '../../../../engine/models/types.ts'
 import { phaMau } from '../../../../engine/views/drawing.ts'
 import { keoKe, veKe, vePhuKe } from '../../../../engine/views/veKeVaChoi.ts'
 import type { HinhVat, San, Vat } from '../../../../engine/views/veSan.ts'
@@ -54,31 +54,68 @@ function matKhau(cd: Canh): San {
     chu: [{ chu: cd.mk, x: 0.5, y: 0.72, co: 1.9, dam: true, ma: true, nen: 'surface' }],
   }
 }
+/** Chỗ cất bản sao theo lựa chọn: cùng máy, USB trong nhà, trên mây. */
+const NOI_CAT = [0, 0.37, 0.58, 0.86]
+/** Vật kể chuyện vừa xảy ra: xóa nhầm, hỏng ổ cứng, mưa ngập. */
+const CHUYEN: readonly HinhVat[] = ['thungRac', 'oCung', 'mua']
+/** Ngôi nhà cắt dọc: mái, tường, bàn có ba ngăn kéo; ngập thì nước dâng quá mặt bàn. */
+function veNha(ctx: CanvasRenderingContext2D, p: (x: number, y: number) => readonly [number, number], c: Palette, ngap: boolean): void {
+  const [x1, yMai] = p(0.03, 0.25)
+  const [x2, day] = p(0.71, 0.97)
+  const [xGiua, dinh] = p(0.37, 0.02)
+  veKhung(ctx, x1 + 8, yMai, x2 - x1 - 16, day - yMai, 4, phaMau(ctx, c.surface, c.yellow, 0.2), c.ink, 2.4 * c.line)
+  ctx.beginPath()
+  ctx.moveTo(x1 - 4, yMai)
+  ctx.lineTo(xGiua, dinh)
+  ctx.lineTo(x2 + 4, yMai)
+  ctx.closePath()
+  ctx.fillStyle = phaMau(ctx, c.surface, c.red, 0.5)
+  ctx.fill()
+  ctx.strokeStyle = c.ink
+  ctx.lineWidth = 2.4 * c.line
+  ctx.lineJoin = 'round'
+  ctx.stroke()
+  // Bàn có ba ngăn, mỗi ngăn là một chỗ có thể cất tệp.
+  const [bx1, by] = p(0.07, 0.6)
+  const [bx2] = p(0.675, 0.6)
+  const go = phaMau(ctx, phaMau(ctx, c.yellow, c.red, 0.3), c.surface, 0.45)
+  veKhung(ctx, bx1, by, bx2 - bx1, day - by - 2, 4, go, c.ink, 2 * c.line)
+  for (const x of [0.17, NOI_CAT[1], NOI_CAT[2]]) {
+    const [ox1, oy1] = p(x - 0.09, 0.645)
+    const [ox2, oy2] = p(x + 0.09, 0.94)
+    veKhung(ctx, ox1, oy1, ox2 - ox1, oy2 - oy1, 6, phaMau(ctx, c.surface, go, 0.35), c.ink, 1.6 * c.line)
+  }
+  if (!ngap) return
+  const [, yn] = p(0, 0.5)
+  ctx.beginPath()
+  ctx.moveTo(x1 + 10, day - 2)
+  const n = 12
+  for (let i = 0; i <= n; i++) ctx.lineTo(x1 + 10 + ((x2 - x1 - 20) * i) / n, yn + (i % 2 ? -4 : 4))
+  ctx.lineTo(x2 - 10, day - 2)
+  ctx.closePath()
+  ctx.globalAlpha = 0.5
+  ctx.fillStyle = c.blue
+  ctx.fill()
+  ctx.globalAlpha = 1
+}
 function saoLuu(cd: Canh): San {
   const duoc = cuuDuoc(cd.luu, cd.co)
-  const ngap = cd.co === 2
-  const ox = cd.luu === 3 ? 0.87 : 0.57
+  const ox = NOI_CAT[cd.luu]
   return {
-    rieng(ctx, p, _s, c) {
-      const [x1, y1] = p(0.04, 0.12)
-      const [x2, y2] = p(0.74, 0.95)
-      veKhung(ctx, x1, y1, x2 - x1, y2 - y1, 10, phaMau(ctx, c.surface, c.yellow, 0.14), c.ink, 2.4 * c.line)
-      if (!ngap) return
-      const [, yn] = p(0, 0.5)
-      ctx.fillStyle = phaMau(ctx, c.surface, c.blue, 0.45)
-      ctx.fillRect(x1 + 2, yn, x2 - x1 - 4, y2 - yn - 2)
-    },
+    rieng: (ctx, p, _s, c) => veNha(ctx, p, c, cd.co === 2),
     vat: [
-      { k: 'may', hinh: 'mayTinh', x: 0.28, y: 0.46, r: 0.17, net: cd.co ? 'ngac' : 'vui', mo: cd.co ? 0.65 : 1 },
-      { k: 'goc', hinh: 'tep', x: 0.16, y: 0.68, r: 0.075, nhan: CHU.goc, mau: 'yellow' },
-      { k: 'xGoc', hinh: 'sai', x: 0.16, y: 0.68, dx: 0.07, dy: -0.06, r: 0.045 },
-      ...(cd.luu === 2 ? [{ k: 'usb', hinh: 'usb', x: ox, y: 0.42, r: 0.1 } satisfies Vat] : []),
-      ...(cd.luu === 3 ? [{ k: 'may2', hinh: 'mayTroi', x: ox, y: 0.34, r: 0.15 } satisfies Vat] : []),
-      ...(cd.luu ? [{ k: 'ban', hinh: 'tep', x: ox, y: 0.68, r: 0.075, nhan: CHU.ban[cd.luu], mau: 'green' } satisfies Vat, { k: 'xBan', hinh: duoc ? 'dung' : 'sai', x: ox, y: 0.68, dx: 0.07, dy: -0.06, r: 0.045 } satisfies Vat] : []),
+      { k: 'may', hinh: 'mayTinh', x: 0.24, y: 0.45, r: 0.14, net: cd.co ? 'ngac' : 'vui', mo: cd.co ? 0.65 : 1 },
+      { k: 'chuyen', hinh: CHUYEN[cd.co], x: 0.41, y: 0.41, r: 0.085 },
+      { k: 'goc', hinh: 'tep', x: 0.17, y: 0.715, r: 0.062, nhan: CHU.goc, mau: 'yellow' },
+      { k: 'xGoc', hinh: 'sai', x: 0.17, y: 0.715, dx: 0.06, dy: -0.045, r: 0.042 },
+      // Hai chỗ cất chưa dùng vẫn hiện mờ để so sánh.
+      { k: 'usb', hinh: 'usb', x: NOI_CAT[2], y: 0.485, r: 0.095, mo: cd.luu === 2 ? 1 : 0.35 },
+      { k: 'may2', hinh: 'mayTroi', x: NOI_CAT[3], y: 0.4, r: 0.15, mo: cd.luu === 3 ? 1 : 0.35 },
+      ...(cd.luu ? [{ k: 'ban', hinh: 'tep', x: ox, y: 0.715, r: 0.062, nhan: CHU.ban[cd.luu], mau: 'green' } satisfies Vat, { k: 'xBan', hinh: duoc ? 'dung' : 'sai', x: ox, y: 0.715, dx: 0.06, dy: -0.045, r: 0.042 } satisfies Vat] : []),
     ],
     chu: [
-      { chu: CHU.nha, x: 0.56, y: 0.2, dam: true, co: 1.1 },
-      ...(cd.luu ? [] : [{ chu: CHU.ban[0], x: 0.56, y: 0.72, w: 0.3, dam: true }]),
+      { chu: CHU.nha, x: 0.37, y: 0.175, dam: true, w: 0.3 },
+      ...(cd.luu ? [] : [{ chu: CHU.ban[0], x: NOI_CAT[3], y: 0.74, w: 0.25, dam: true, nen: 'surface' as const }]),
     ],
   }
 }

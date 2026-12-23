@@ -5,6 +5,7 @@ export const meta: SimMeta = {
   id: 'tin6-chuong-trinh',
   mon: 'tin',
   lop: 6,
+  sgk: { bai: '17' },
   hinh: 'chuong-trinh',
   chuaDuyet: true,
   title: 'Chương trình máy tính',
@@ -20,7 +21,7 @@ export const meta: SimMeta = {
     { ten: 'Tính tiền', hoi: 'Đâu là đầu vào, đâu là đầu ra của chương trình này?', thamSo: ['n', 'gia'] },
     { ten: 'Rẽ nhánh', hoi: 'Bán được bao nhiêu tấm thì chú mèo nói "Đủ rồi"?', thamSo: ['n', 'gia'] },
     { ten: 'Vẽ hình', hoi: 'Lặp mấy lần thì vẽ xong hình vuông? Lặp 6 lần thì sao?', thamSo: ['canh'] },
-    { ten: 'Xếp thẻ', hoi: 'Bấm vào chiếc giỏ phù hợp.', thamSo: [] },
+    { ten: 'Xếp thẻ', hoi: 'Bấm vào nhóm phù hợp.', thamSo: [] },
   ],
   cauHoiGoiY: ['Máy tính có hiểu được sơ đồ khối bạn vẽ trên giấy không?', 'Đổi số tấm thiệp thì phải sửa chương trình không?'],
 }

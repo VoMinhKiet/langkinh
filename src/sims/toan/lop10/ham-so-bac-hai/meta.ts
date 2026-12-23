@@ -6,6 +6,7 @@ export const meta: SimMeta = {
   title: 'Hàm số bậc hai và đồ thị parabol',
   mon: 'toan',
   lop: 10,
+  sgk: { bai: '16, 17' },
   chuDe: 'Hàm số, đồ thị và ứng dụng',
   tomTat: 'Ném bóng vào rổ: đường bay của bóng là một phần parabol. Kéo đỉnh, chỉnh a, b, c rồi đọc đồ thị đầy đủ.',
   hinh: 'parabol',

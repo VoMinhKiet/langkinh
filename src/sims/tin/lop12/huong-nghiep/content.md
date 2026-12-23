@@ -45,7 +45,7 @@
 ## Hướng dẫn
 
 1. **Bắt bệnh máy.** Chọn lời báo của khách, bấm **Tiến** để kiểm tra từng khả năng.
-2. **Sửa máy**, **Quản trị.** Bấm vào giỏ đúng.
+2. **Sửa máy**, **Quản trị.** Bấm vào nhóm đúng.
 3. **Khắp nơi.** Chọn lĩnh vực, xem ở đó cần những việc gì về tin học.
 
 ## Câu hỏi gợi mở

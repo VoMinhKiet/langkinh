@@ -6,6 +6,7 @@ export const meta: SimMeta = {
   title: 'Mendel: tung đồng xu chọn allele',
   mon: 'sinhhoc',
   lop: 12,
+  sgk: { bai: '8' },
   chuDe: 'Di truyền học',
   tomTat: 'Lai cây đậu hoa tím với hoa trắng, tung đồng xu chia allele cho đời con và chờ tỉ lệ 3 : 1, 9 : 3 : 3 : 1 hiện ra.',
   hinh: 'mendel',

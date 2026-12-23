@@ -5,6 +5,7 @@ export const meta: SimMeta = {
   id: 'tin8-thong-tin-so',
   mon: 'tin',
   lop: 8,
+  sgk: { bai: '2–4' },
   hinh: 'thong-tin-so',
   chuaDuyet: true,
   title: 'Thông tin số: tin được hay không?',

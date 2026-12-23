@@ -5,6 +5,7 @@ export const meta: SimMeta = {
   id: 'tin7-trinh-chieu',
   mon: 'tin',
   lop: 7,
+  sgk: { bai: '11–13' },
   hinh: 'trinh-chieu',
   chuaDuyet: true,
   title: 'Bài trình chiếu',
@@ -20,7 +21,7 @@ export const meta: SimMeta = {
   cacBuoc: [
     { ten: 'Phân cấp', hoi: 'Bấm vào một dòng để đẩy nó vào trong, như khi nhấn phím Tab.', thamSo: [] },
     { ten: 'Dễ đọc', hoi: 'Sửa trang chiếu sao cho bạn ngồi cuối lớp cũng đọc được.', thamSo: ['co', 'mau', 'y'] },
-    { ten: 'Chọn lựa', hoi: 'Bấm vào chiếc giỏ phù hợp.', thamSo: [] },
+    { ten: 'Chọn lựa', hoi: 'Bấm vào nhóm phù hợp.', thamSo: [] },
     { ten: 'Hiệu ứng', hoi: 'Mỗi lần nháy chuột thì điều gì hiện ra?', thamSo: [] },
   ],
   cauHoiGoiY: ['Vì sao không nên chép cả đoạn văn dài lên trang chiếu?', 'Hiệu ứng nhiều quá thì người xem chú ý vào đâu?'],
