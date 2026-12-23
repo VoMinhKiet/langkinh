@@ -1,6 +1,5 @@
 import { useSyncExternalStore } from 'react'
 import { Outlet, useLocation } from 'react-router'
-import { useManHinhNho } from '../../../engine/viewmodels/useManHinhNho.ts'
 import { duLieuStore } from '../../models/duLieuMay.ts'
 import { introStore } from '../../models/intro.ts'
 import { useChuyenTrang } from '../../viewmodels/useChuyenTrang.ts'
@@ -22,7 +21,6 @@ export function Layout() {
   // Trang chạy bài: thông báo nằm dưới nội dung để không đẩy mô phỏng xuống. Trang khác: ngay dưới Header.
   const dangXemBai = pathname.startsWith('/bai/')
   const thongBao = !dangChieuIntro && <ThongBaoLuuTru key={`thong-bao-${lanXoa}`} sauKhiDong={toiNoiDung} />
-  const nho = useManHinhNho()
   useRipple()
   usePressSound()
 
@@ -37,8 +35,8 @@ export function Layout() {
         <button type="button" className="nut toi-noi-dung" onClick={toiNoiDung}>
           Bỏ qua tới nội dung chính
         </button>
-        {/* Điện thoại đang mở một bài: trang bài có thanh gọn riêng, nhường chỗ cho hình. */}
-        {!(nho && dangXemBai) && <Header key={`header-${lanXoa}`} />}
+        {/* Trang bài có thanh gọn riêng (SimPage), nhường chỗ cho hình. */}
+        {!dangXemBai && <Header key={`header-${lanXoa}`} />}
         {!dangXemBai && thongBao}
         <main ref={noiDungRef} className="noi-dung" tabIndex={-1}>
           {/* key theo đường dẫn: đổi trang thì phát lại hiệu ứng chuyển trang. */}

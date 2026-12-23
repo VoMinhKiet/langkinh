@@ -1,10 +1,11 @@
 import { Mascot } from '../../../engine/views/Mascot.tsx'
-import { dongPhu, tenLop } from '../../models/trangChu.ts'
+import { loiTienDo, nhanThe, tenLop } from '../../models/trangChu.ts'
 import { useTieuDeTrang } from '../../viewmodels/useTieuDeTrang.ts'
 import { useTrangChu } from '../../viewmodels/useTrangChu.ts'
 import { DongBai } from '../components/DongBai.tsx'
 import { HinhLop } from '../components/HinhLop.tsx'
 import { LapLanh } from '../components/LapLanh.tsx'
+import { LoTrinh } from '../components/LoTrinh.tsx'
 import { MonIcon } from '../components/MonIcon.tsx'
 
 const SAO_HERO = [
@@ -118,7 +119,7 @@ export function HomePage() {
           <ul className="luoi-bai">
             {tc.vuaXem.map((s) => (
               <li key={s.id}>
-                <DongBai meta={s} phu={dongPhu(s, true)} ghiNhanNhap={tc.ghiNhanNhap} />
+                <DongBai meta={s} nhan={nhanThe(s, true)} ghiNhanNhap={tc.ghiNhanNhap} />
               </li>
             ))}
           </ul>
@@ -139,14 +140,24 @@ export function HomePage() {
           <section key={n.ten} className="nhom-bai" style={n.mon && ({ '--mau-mon-chu': `var(--mon-${n.mon}-chu)` } as React.CSSProperties)}>
             <h2>
               {n.mon && <MonIcon mon={n.mon} size={24} />} {n.ten}
+              {n.chang.length > 0 && (
+                <span className="tien-do">
+                  {n.sims.some((s) => s.coSan) && <><span className="nhan-san" aria-hidden="true">✦</span> có sân sáng tạo<span aria-hidden="true"> · </span></>}
+                  {loiTienDo(n, tc.daXem)}
+                </span>
+              )}
             </h2>
+            {n.chang.length > 0 ? (
+              <LoTrinh nhom={n} daXem={tc.daXem} ghiNhanNhap={tc.ghiNhanNhap} />
+            ) : (
             <ul className="luoi-bai">
               {n.sims.map((s) => (
                 <li key={s.id}>
-                  <DongBai meta={s} phu={dongPhu(s, dangTim || (lop === 'moi-lop' && mon === null))} ghiNhanNhap={tc.ghiNhanNhap} />
+                  <DongBai meta={s} nhan={nhanThe(s, dangTim || (lop === 'moi-lop' && mon === null))} ghiNhanNhap={tc.ghiNhanNhap} />
                 </li>
               ))}
             </ul>
+            )}
           </section>
         ))}
       </div>

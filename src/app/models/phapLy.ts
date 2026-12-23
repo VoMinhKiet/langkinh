@@ -39,7 +39,7 @@ const BAO_MAT: TrangPhapLy = {
   slug: 'bao-mat',
   tieuDe: 'Chính sách bảo mật',
   tenNgan: 'Bảo mật',
-  tomTat: 'Lăng Kính không hỏi tên, email hay trường của bạn. App chỉ nhớ vài lựa chọn, lớp đã chọn và bài vừa xem ngay trên máy đang dùng, không gửi đi đâu.',
+  tomTat: 'Lăng Kính không hỏi tên, email hay trường của bạn. App chỉ nhớ vài lựa chọn, lớp đã chọn và các bài đã mở ngay trên máy đang dùng, không gửi đi đâu.',
   muc: [
     {
       tieuDe: 'App có thu thập thông tin cá nhân không?',
@@ -52,7 +52,7 @@ const BAO_MAT: TrangPhapLy = {
     {
       tieuDe: 'App lưu gì trên máy?',
       khoi: [
-        doan('App lưu các lựa chọn như giao diện, âm thanh, chế độ máy chiếu, lớp đang chọn và ba bài mở gần nhất để lần sau bạn không phải tìm lại. Trình duyệt cũng giữ một bản sao các file của app để bạn mở được khi mất mạng. Danh sách đầy đủ và nút xóa nằm ở trang "Cookie và dữ liệu trên máy".'),
+        doan('App lưu các lựa chọn như giao diện, âm thanh, chế độ máy chiếu, lớp đang chọn và những bài đã mở để lần sau bạn không phải tìm lại. Trình duyệt cũng giữ một bản sao các file của app để bạn mở được khi mất mạng. Danh sách đầy đủ và nút xóa nằm ở trang "Cookie và dữ liệu trên máy".'),
       ],
     },
     {

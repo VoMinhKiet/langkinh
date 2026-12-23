@@ -2,7 +2,7 @@
 // Mỗi tùy chọn là một `Pref` (khóa lưu + cách mã hóa + hàm áp lên trang); cách lưu an toàn nằm ở storage.ts.
 
 import { boolCodec, enumCodec, loadPref, type Pref } from './storage.ts'
-import { lopCodec, vuaXemCodec, type LopChon } from './trangChu.ts'
+import { daXemCodec, lopCodec, vuaXemCodec, type LopChon } from './trangChu.ts'
 
 export type Theme = 'sinhdong' | 'codien'
 
@@ -76,6 +76,9 @@ export const PREF_LOP: Pref<LopChon> = { key: 'langkinh.lop', codec: lopCodec }
 
 /** Mã các bài vừa mở, mới nhất đứng đầu, để trang chủ hiện lối vào lại. */
 export const PREF_VUA_XEM: Pref<string[]> = { key: 'langkinh.vuaXem', codec: vuaXemCodec }
+
+/** Mã các bài đã mở trên máy này, để đánh dấu trên lộ trình ở trang chủ. */
+export const PREF_DA_XEM: Pref<string[]> = { key: 'langkinh.daXem', codec: daXemCodec }
 
 /** Áp mọi tùy chọn đã lưu lên trang lúc khởi động (trước khi vẽ React, để không bị nháy giao diện). */
 export function applyPreferences(): void {

@@ -2,10 +2,13 @@ import { Link, useParams } from 'react-router'
 import { useManHinhNho } from '../../../engine/viewmodels/useManHinhNho.ts'
 import { SimStage } from '../../../engine/views/SimStage.tsx'
 import { SimStageNho } from '../../../engine/views/SimStageNho.tsx'
+import { nhanSgk } from '../../models/baiSgk.ts'
 import { useAutoPlay } from '../../viewmodels/useAutoPlay.ts'
+import { useProjectorMode } from '../../viewmodels/useProjectorMode.ts'
 import { useSim, type SimLoad } from '../../viewmodels/useSim.ts'
 import { useTieuDeTrang } from '../../viewmodels/useTieuDeTrang.ts'
 import { useVuaXem } from '../../viewmodels/useVuaXem.ts'
+import { NutMayChieu } from '../components/NutMayChieu.tsx'
 import { SettingsMenu } from '../components/SettingsMenu.tsx'
 import { NotFoundPage } from './NotFoundPage.tsx'
 
@@ -20,32 +23,26 @@ export function SimPage() {
 }
 
 function NoiDungBai({ sim, autoPlay }: { sim: Exclude<SimLoad, { status: 'khong-co' }>; autoPlay: boolean }) {
-  const { title, id } = sim.entry.meta
+  const { title, id, lop, chuDe } = sim.entry.meta
   const nho = useManHinhNho()
+  const { projector, toggleProjector } = useProjectorMode()
   useTieuDeTrang(title)
   useVuaXem(id)
 
   return (
     <>
-      {nho ? (
-        // Điện thoại: một thanh gọn thay cho đầu trang, để hình lên cao nhất có thể.
-        <div className="dau-bai">
+      {/* Một thanh gọn thay cho đầu trang, để hình lên cao nhất có thể. */}
+      <div className="dau-bai">
           <Link to="/" className="nut-ve" aria-label="Về danh sách bài">
             <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
               <path fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" d="M15 5l-7 7 7 7" />
             </svg>
           </Link>
           <h1>{title}</h1>
+          <span className="dau-bai-chu-de">{[`Lớp ${lop}`, nhanSgk(sim.entry.meta), chuDe].filter(Boolean).join(' · ')}</span>
+          {!nho && <NutMayChieu bat={projector} doi={toggleProjector} gon />}
           <SettingsMenu />
         </div>
-      ) : (
-        <>
-          <p className="lien-ket-ve">
-            <Link to="/">← Danh sách bài</Link>
-          </p>
-          <h1 className="tieu-de-bai">{title}</h1>
-        </>
-      )}
       {sim.status === 'dang-tai' && <p role="status">Đang tải bài mô phỏng...</p>}
       {sim.status === 'loi' && (
         <div role="alert" className="rong">
@@ -56,7 +53,7 @@ function NoiDungBai({ sim, autoPlay }: { sim: Exclude<SimLoad, { status: 'khong-
         </div>
       )}
       {sim.status === 'san-sang' &&
-        (nho ? <SimStageNho key={sim.def.id} def={sim.def} autoStart={autoPlay} /> : <SimStage key={sim.def.id} def={sim.def} autoStart={autoPlay} />)}
+        (nho ? <SimStageNho key={sim.def.id} def={sim.def} autoStart={autoPlay} /> : <SimStage key={sim.def.id} def={sim.def} autoStart={autoPlay} moBang={!projector} />)}
     </>
   )
 }

@@ -26,6 +26,7 @@ export function useProjectorMode() {
       if (e.key.toLowerCase() !== PHIM_TAT_MAY_CHIEU) return
       if (e.repeat || e.ctrlKey || e.altKey || e.metaKey || e.defaultPrevented) return
       if (dangGoVan(e.target)) return
+      e.preventDefault() // nhiều nơi cùng dùng hook này (thanh đầu trang, bảng Cài đặt): chỉ nơi nghe đầu tiên được đổi
       toggleProjector()
     }
     document.addEventListener('keydown', onKeyDown)

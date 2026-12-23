@@ -11,3 +11,6 @@ export const TEN_MON: Record<MonHoc, string> = {
   toan: 'Toán',
   tin: 'Tin học',
 }
+
+/** Tên gọi tắt, dùng ở nhãn hẹp trên thẻ bài. */
+export const TEN_MON_NGAN: Record<MonHoc, string> = { vatly: 'Lý', hoahoc: 'Hóa', sinhhoc: 'Sinh', toan: 'Toán', tin: 'Tin' }

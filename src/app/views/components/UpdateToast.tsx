@@ -1,16 +1,24 @@
 import { useEffect } from 'react'
+import { useLocation } from 'react-router'
 import { usePwaStatus } from '../../viewmodels/usePwaStatus.ts'
 
-/** Thông báo nhỏ ở góc dưới: "Đã sẵn sàng dùng khi mất mạng" và "Có bản mới – tải lại". */
+/**
+ * Thông báo nhỏ ở góc dưới: "Đã sẵn sàng dùng khi mất mạng" và "Có bản mới – tải lại".
+ * Đang ở trang bài thì giữ lại, về trang khác mới hiện: hai tin này không gấp, mà đáy trang bài là hàng nút điều khiển.
+ */
 export function UpdateToast() {
   const { sanSangOffline, coBanMoi, anSanSangOffline, anBanMoi, taiLai } = usePwaStatus()
 
+  const dangHoc = useLocation().pathname.startsWith('/bai/')
+
   // Thông báo offline tự tắt sau vài giây; thông báo bản mới chờ người dùng chọn.
   useEffect(() => {
-    if (!sanSangOffline) return
-    const id = window.setTimeout(anSanSangOffline, 8000)
+    if (!sanSangOffline || dangHoc) return
+    const id = window.setTimeout(anSanSangOffline, 6000)
     return () => window.clearTimeout(id)
-  }, [sanSangOffline, anSanSangOffline])
+  }, [sanSangOffline, anSanSangOffline, dangHoc])
+
+  if (dangHoc) return null
 
   if (coBanMoi) {
     return (

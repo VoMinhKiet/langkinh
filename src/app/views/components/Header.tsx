@@ -1,6 +1,7 @@
 import { Link } from 'react-router'
 import { useProjectorMode } from '../../viewmodels/useProjectorMode.ts'
 import { LapLanh } from './LapLanh.tsx'
+import { NutMayChieu } from './NutMayChieu.tsx'
 import { SettingsMenu } from './SettingsMenu.tsx'
 
 const SAO_LOGO = [
@@ -21,19 +22,7 @@ export function Header() {
         </Link>
       </nav>
       <div className="cong-cu">
-        <button
-          type="button"
-          className="nut nut-may-chieu"
-          aria-pressed={projector}
-          aria-keyshortcuts="P"
-          title="Bật/tắt chế độ máy chiếu (phím P)"
-          onClick={toggleProjector}
-        >
-          Chế độ máy chiếu
-          <kbd className="phim-tat" aria-hidden="true">
-            P
-          </kbd>
-        </button>
+        <NutMayChieu bat={projector} doi={toggleProjector} />
         <SettingsMenu />
       </div>
     </header>

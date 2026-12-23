@@ -32,10 +32,12 @@ Lăng Kính là web mô phỏng cho học sinh lớp 6 đến lớp 12, soạn t
 ## Có gì trong app
 
 - **Dạy theo từng bước.** Mỗi bài chia thành vài bước, có một câu lời kể nói điều đang xảy ra trên hình. Hiểu bước này rồi mới bấm sang bước sau.
+- **Năm tia, năm việc.** Mỗi trang bài chia thành các tia màu như ánh sáng qua lăng kính: Xem, Thử, Sáng tạo, Hiểu, Kiểm tra. Mỗi lúc chỉ mở một tia nên màn hình không bị dồn chữ.
 - **Chỉnh được tham số.** Kéo thanh trượt, tự gõ số, và ở nhiều bài thì kéo thẳng vật trên hình.
 - **Hai góc nhìn.** Nhiều bài mở được hình thứ hai bên cạnh, ví dụ nhìn sóng từ trên xuống và nhìn ngang.
+- **Sân sáng tạo.** 12 bài Tin học có chỗ làm theo ý mình: lái robot, nối mạch logic, vẽ hình bằng vòng lặp, viết trang web nhỏ. Bài có sân mang nhãn "Có sân sáng tạo" ở trang chủ.
 - **Hai giao diện.** Sinh động (màu tươi) và Cổ điển (bảng xanh, phấn trắng).
-- **Chế độ máy chiếu.** Chữ to, nét dày, cả bài nằm vừa một màn hình 1366 × 768.
+- **Chế độ máy chiếu.** Chữ và nét phóng theo độ phân giải của máy chiếu, bảng bên cạnh thu lại để nhường chỗ cho hình.
 - **Dùng được khi mất mạng** sau lần mở đầu tiên, cài được lên màn hình chính.
 - **Mỗi bài có phần chữ đi kèm:** ô Ghi nhớ, lý thuyết, hướng dẫn, câu hỏi gợi mở và tự kiểm tra có đáp án.
 
@@ -43,11 +45,13 @@ Lăng Kính là web mô phỏng cho học sinh lớp 6 đến lớp 12, soạn t
 
 ![Bài vòng lặp Python: chương trình chạy từng dòng, bộ nhớ hiện bên cạnh](docs/anh/python-vong-lap.png)
 
+![Bài sắp xếp lớp 11: các khối 3D đổi chỗ theo đúng dòng lệnh đang sáng](docs/anh/sap-xep.png)
+
 ![Giao diện trên điện thoại](docs/anh/dien-thoai.png)
 
 ## Danh sách bài
 
-Hiện có 87 bài, bám theo bộ sách Kết nối tri thức với cuộc sống.
+Hiện có 100 bài, bám theo bộ sách Kết nối tri thức với cuộc sống.
 
 | Môn | Lớp 10 | Lớp 11 | Lớp 12 |
 | --- | --- | --- | --- |
@@ -60,9 +64,9 @@ Riêng **Tin học** có từ lớp 6 đến lớp 12:
 
 | Lớp | 6 | 7 | 8 | 9 | 10 | 11 | 12 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Số bài | 9 | 8 | 8 | 8 | 13 | 13 | 16 |
+| Số bài | 9 | 8 | 8 | 8 | 19 | 16 | 20 |
 
-Các bài Tin gồm thuật toán, bảng tính, Python, SQL, HTML và CSS, mạng máy tính, an toàn trên Internet, học máy. Chương trình trong bài chạy ngay trên trình duyệt bằng bộ chạy thử viết riêng, chỉ hiểu phần lệnh mà bài dùng.
+Các bài Tin gồm thuật toán, bảng tính, Python, SQL, HTML và CSS, mạng máy tính, an toàn trên Internet, học máy, robot, hoạt hình, xử lí ảnh, phân tích dữ liệu và quản lí dự án. Chương trình trong bài chạy ngay trên trình duyệt bằng bộ chạy thử viết riêng, chỉ hiểu phần lệnh mà bài dùng.
 
 ## Dùng trên lớp và ở nhà
 
@@ -155,15 +159,16 @@ src/
 │  ├─ viewmodels/        useTrangChu, useTheme, useProjectorMode, useVuaXem...
 │  └─ views/             pages/ và components/
 ├─ engine/               Khung dùng chung cho mọi mô phỏng
-│  ├─ models/            Kiểu SimDefinition, bước thời gian, bộ chạy thử Python, SQL, HTML, bảng tính
+│  ├─ models/            Kiểu SimDefinition, bước thời gian, các tia, sân sáng tạo, bộ chạy thử Python, SQL, HTML, bảng tính
 │  ├─ viewmodels/        SimRunner (vòng lặp bước cố định), kéo trên hình, phím tắt
-│  └─ views/             SimStage (máy tính), SimStageNho (điện thoại), bảng tham số, đồ thị, hàm vẽ dùng lại
+│  └─ views/             SimStage (máy tính), SimStageNho (điện thoại), bảng tham số, đồ thị, khối 3D, phông nền, hàm vẽ dùng lại
 ├─ sims/                 Mỗi mô phỏng một thư mục: <môn>/<lớp>/<tên-bài>/
 │  └─ vatly/lop11/giao-thoa-song/
 │     ├─ meta.ts         Thông tin nhẹ: mã, tên, lớp, chủ đề, tham số, các bước dạy, câu hỏi
 │     ├─ model.ts        Công thức, trạng thái, lời kể
 │     ├─ view.ts         Hàm vẽ canvas
 │     ├─ viewModel.ts    Nối model, hình vẽ và nội dung bằng defineSim
+│     ├─ san.ts          (tùy bài) Sân sáng tạo, tải riêng khi mở
 │     └─ content.md      Ghi nhớ, lý thuyết, hướng dẫn, câu hỏi, tự kiểm tra
 └─ styles/               Biến màu của hai giao diện, máy chiếu, điện thoại
 ```
@@ -175,8 +180,8 @@ Trang chủ chỉ tải `meta.ts` của các bài. Phần còn lại của một
 1. Tạo thư mục `src/sims/<môn>/<lớp>/<tên-bài>/`, ví dụ `src/sims/vatly/lop10/nem-xien/`. Dùng chữ thường, không dấu, nối bằng dấu gạch ngang.
 2. Viết `model.ts`: công thức, trạng thái và lời kể. Ghi chú công thức lấy từ trang nào của SGK nào. Chỗ nào đơn giản hóa thì ghi rõ, cả ở đây lẫn trong `content.md`.
 3. Viết `view.ts`: nhận trạng thái và vẽ lên canvas (hoặc `view.tsx` cho SVG). Màu lấy từ `palette`, không ghi cứng mã màu. Độ dày nét nhân với `palette.line` để dày hơn khi chiếu.
-4. Viết `meta.ts`: mã bài có tiền tố môn và lớp (`vl10-nem-xien`), tên, môn, lớp, chủ đề, tham số, các bước dạy `cacBuoc`, 2 đến 3 câu hỏi gợi mở, khóa hình minh họa `hinh` và `chuaDuyet: true` khi nội dung chưa đối chiếu SGK. File này không import công thức hay hình vẽ.
-5. Viết `viewModel.ts`: ghép mọi thứ bằng `defineSim`. Có thể thêm lời kể (`loiKe`), kéo trên hình (`keo`), hình thứ hai (`hinhPhu`), đồ thị (`graphs`) và số hiển thị (`readouts`).
+4. Viết `meta.ts`: mã bài có tiền tố môn và lớp (`vl10-nem-xien`), tên, môn, lớp, số bài trong SGK (`sgk`, để hiện trên thẻ và xếp thứ tự), chủ đề, tham số, các bước dạy `cacBuoc`, 2 đến 3 câu hỏi gợi mở, khóa hình minh họa `hinh` và `chuaDuyet: true` khi nội dung chưa đối chiếu SGK. File này không import công thức hay hình vẽ.
+5. Viết `viewModel.ts`: ghép mọi thứ bằng `defineSim`. Có thể thêm lời kể (`loiKe`), kéo trên hình (`keo`), hình thứ hai (`hinhPhu`), đồ thị (`graphs`), số hiển thị (`readouts`), phông nền (`nen`) và sân sáng tạo (`san`, kèm `coSan: true` trong `meta.ts`). Bài có chương trình chạy từng dòng thì khai báo `dangVao` để hình chuyển xong rồi dòng lệnh mới sang dòng kế.
 6. Viết `content.md` với 5 mục: Ghi nhớ (đúng 3 gạch đầu dòng), Lý thuyết, Hướng dẫn, Câu hỏi gợi mở, Tự kiểm tra. Dùng "bạn" hoặc bỏ đại từ, không gọi người dùng là "em", vì giáo viên cũng dùng app.
 7. Vẽ hình thẻ trong `HinhBai.tsx` (môn Tin: `dsHinhTin.tsx`).
 8. Đăng kí bài trong `src/app/models/registry.ts`: một dòng gồm `meta` và hàm `load` nạp `viewModel.ts` bằng `import()`.
@@ -213,9 +218,10 @@ Lăng Kính ("prism" in Vietnamese) is a web app of interactive simulations for 
 
 ## Features
 
-- 87 lessons: 12 in Physics, Chemistry, Biology and Math (one per subject for each of grades 10–12) and 75 in Computer Science (grades 6–12).
+- 100 lessons: 12 in Physics, Chemistry, Biology and Math (one per subject for each of grades 10–12) and 88 in Computer Science (grades 6–12).
 - Each lesson is split into steps, with one line of narration describing what is happening.
 - Parameters can be changed with sliders, typed in, or dragged directly on the picture in many lessons.
+- Twelve Computer Science lessons have a small sandbox: drive a robot, wire logic gates, draw with loops, write a tiny web page.
 - Two themes, a projector mode (key `P`) and a dedicated phone layout.
 - Works offline after the first visit and can be installed as a PWA.
 - No accounts, ads, cookies or tracking. Preferences stay in the browser. The site is hosted on GitHub Pages, which logs visitor IP addresses for security.
