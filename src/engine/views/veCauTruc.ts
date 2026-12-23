@@ -1,7 +1,7 @@
 // Vẽ ngăn xếp (chồng đĩa), hàng đợi (hàng người), cây và đồ thị. Chỉ vẽ; mọi trạng thái do model đưa.
 import type { CanhHinh, ChuyenDay, NutHinh } from '../models/cauTruc.ts'
 import type { DiemVe, Palette } from '../models/types.ts'
-import { drawArrow, mauChu, phaMau } from './drawing.ts'
+import { drawArrow, mauChu, phaMau, rongChu } from './drawing.ts'
 import { veDau } from './veDoVat.ts'
 import { chuVua, PHONG_MA, veKhung, type Khung } from './veTin.ts'
 
@@ -46,7 +46,9 @@ export function veNganXep(ctx: Ctx, k: Khung, p: ChuyenDay & { toiDa: number; di
     const y = yD - (muc.length - 0.5) * h
     const xT = x + w + 14
     drawArrow(ctx, xT + co * 2, y, xT, y, c.red, 3 * c.line)
-    viet(ctx, p.dinh, xT + co * 2.4, y, k.x + k.w - xT - co * 2.4, Math.min(co * 1.2, h * 0.7), c, { can: 'left', mau: mauChu(ctx, c.red, c) })
+    const cD = Math.min(co * 1.2, h * 0.7)
+    veKhung(ctx, xT + co * 2.1, y - cD * 0.85, Math.min(cD * 3, k.x + k.w - xT - co * 2.1), cD * 1.7, cD * 0.6, c.surface, c.red, 1.8 * c.line)
+    viet(ctx, p.dinh, xT + co * 2.1 + Math.min(cD * 3, k.x + k.w - xT - co * 2.1) / 2, y, cD * 2.6, cD, c, { mau: mauChu(ctx, c.red, c) })
   }
 }
 /** Hàng đợi: hàng người cầm số, vào ở cuối, ra ở đầu. */
@@ -172,7 +174,7 @@ export function veChuGiai(ctx: Ctx, k: Khung, ds: readonly { loai: NutHinh['loai
   let cc = co
   const rong = (s: number) => {
     ctx.font = `600 ${s}px ${c.font}`
-    return ds.map((d) => ctx.measureText(d.chu).width + s * 2.6)
+    return ds.map((d) => rongChu(ctx, d.chu) + s * 2.6)
   }
   let w = rong(cc)
   const tong = w.reduce((a, b) => a + b, 0)

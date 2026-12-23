@@ -1,7 +1,7 @@
 // Vẽ một bảng dữ liệu (bảng của cơ sở dữ liệu quan hệ): tên bảng, tiêu đề cột có dấu khóa, từng dòng được giữ hay bỏ. Chỉ vẽ.
 import type { BangDuLieuVe } from '../models/bangDuLieu.ts'
 import type { Palette } from '../models/types.ts'
-import { phaMau } from './drawing.ts'
+import { phaMau, rongChu } from './drawing.ts'
 import { veDauDungSai } from './veDoVat.ts'
 import { chuVua, PHONG_MA, veKhung, type Khung } from './veTin.ts'
 
@@ -13,7 +13,7 @@ export function boCucBang(ctx: CanvasRenderingContext2D | null, k: Khung, b: Ban
   const do1 = (s: string, ph = phong) => {
     if (!ctx) return s.length * c * 0.56
     ctx.font = `bold ${c}px ${ph}`
-    return ctx.measureText(s).width
+    return rongChu(ctx, s)
   }
   let rong = b.cot.map((t, i) => Math.max(do1(t, PHONG_MA) + c * (t === b.khoaChinh || t === b.khoaNgoai ? 3 : 1.4), ...b.hang.map((h) => do1(String(h[i])) + c * 1.4)))
   const tong = rong.reduce((a, r) => a + r, 0)

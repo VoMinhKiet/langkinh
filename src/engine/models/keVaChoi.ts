@@ -3,7 +3,7 @@ import { loiKeCanh, moKichBan, NHIP_KE, type KichBan } from './kichBan.ts'
 import type { HangKhoi } from './khoiLenh.ts'
 import { loiKeThe, moThe, NHIP_THE, type BoThe, type TrangThaiThe } from './phanLoai.ts'
 import type { SoDoKhoi } from './soDoKhoi.ts'
-import { hetVet, tienThoiGian } from './tungDong.ts'
+import { dangVao, hetVet, tienThoiGian } from './tungDong.ts'
 import type { LoiKe, Params } from './types.ts'
 
 export interface KeVaChoi<C extends LoiKe> extends KichBan<C> {
@@ -14,6 +14,7 @@ export const moKe = <C extends LoiKe>(canh: readonly C[]): KeVaChoi<C> => ({ ...
 export const moChoi = <C extends LoiKe>(bo: BoThe, p: Params): KeVaChoi<C> => ({ ...moKichBan<C>([]), the: moThe(bo, p) })
 export const buocKe = <C extends LoiKe>(s: KeVaChoi<C>, dt: number): void => (s.the ? tienThoiGian(s.the, dt, NHIP_THE) : tienThoiGian(s, dt, NHIP_KE))
 export const loiKeKe = <C extends LoiKe>(s: KeVaChoi<C>): LoiKe => (s.the ? loiKeThe(s.the) : loiKeCanh(s))
+export const dangVaoKe = <C extends LoiKe>(s: KeVaChoi<C>): boolean => dangVao(s.the ?? s)
 export const xongKe = <C extends LoiKe>(s: KeVaChoi<C>): boolean => hetVet(s.the ?? s)
 
 /** Nội dung hình thứ hai của một cảnh: chương trình, các bước bằng lời, hoặc một bảng nhỏ. */

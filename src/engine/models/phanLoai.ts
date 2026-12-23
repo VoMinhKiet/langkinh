@@ -1,4 +1,4 @@
-// Trò chơi xếp thẻ vào giỏ: mỗi thẻ một câu hỏi, chọn giỏ nào thì máy nói đúng hay sai và vì sao. Thuần TS.
+// Trò chơi xếp thẻ vào nhóm (các nhóm gọi tắt là giỏ): mỗi thẻ một câu hỏi, chọn giỏ nào thì máy nói đúng hay sai và vì sao. Thuần TS.
 // Mỗi thẻ có hai cảnh: cảnh hỏi rồi cảnh đáp. Bấm Tiến ở cảnh hỏi thì hiện đáp án; bấm đúng giỏ cũng sang cảnh đáp.
 import { batDau, type TungDong } from './tungDong.ts'
 import type { LoiKe, ParamDef, Params } from './types.ts'
@@ -40,7 +40,7 @@ export const THAM_SO_THE: readonly ParamDef[] = [
 export function moThe(bo: BoThe, p: Params): TrangThaiThe {
   const tong = bo.the.length * 2
   const tu = Math.min(p.vt ?? 0, tong - 1)
-  return { ...batDau(tong), i: tu, t: tu * NHIP_THE, bo, sai: (p.sai ?? 0) - 1, tu }
+  return { ...batDau(tong), i: tu, t: tu * NHIP_THE, u: tu % 2 ? 0 : 1, bo, sai: (p.sai ?? 0) - 1, tu }
 }
 export const soThe = (s: TrangThaiThe): number => Math.floor(s.i / 2)
 export const dangDap = (s: TrangThaiThe): boolean => s.i % 2 === 1
@@ -51,7 +51,7 @@ export function loiKeThe(s: TrangThaiThe): LoiKe {
   const the = s.bo.the[k]
   if (dangDap(s)) return { nhan: 'Đúng rồi', chu: `${s.bo.gio[the.gio]}: ${the.vi}` }
   const sai = chonSai(s)
-  if (sai >= 0) return { nhan: 'Thử lại', chu: `Chưa phải "${s.bo.gio[sai]}". ${the.goi ?? 'Đọc lại tên thẻ rồi chọn giỏ khác nhé.'}` }
+  if (sai >= 0) return { nhan: 'Thử lại', chu: `Chưa phải "${s.bo.gio[sai]}". ${the.goi ?? 'Đọc lại tên thẻ rồi chọn nhóm khác nhé.'}` }
   return { nhan: `Thẻ ${k + 1}/${s.bo.the.length}`, chu: s.bo.hoi }
 }
 /** Bấm vào giỏ `g`: đúng thì sang cảnh đáp, sai thì ở lại và nhắc. Đang ở cảnh đáp thì sang thẻ kế. */

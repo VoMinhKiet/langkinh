@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import type { AnySimDefinition } from '../models/types.ts'
 import type { SimRunner } from '../viewmodels/SimRunner.ts'
-import { useRunnerUi } from '../viewmodels/useRunnerUi.ts'
+import { useLanLac, useRunnerChon } from '../viewmodels/useRunnerUi.ts'
 import { Mascot } from './Mascot.tsx'
 
 const GOI_Y_CHUNG = [
@@ -13,17 +13,18 @@ const GOI_Y_CHUNG = [
 
 /** Nhân vật Lăng nói gợi ý; lắc nhẹ mỗi khi bạn đổi tham số. */
 export function Tutor({ def, runner }: { def: AnySimDefinition; runner: SimRunner }) {
-  const ui = useRunnerUi(runner)
+  const dangChay = useRunnerChon(runner, (ui) => ui.running)
+  useRunnerChon(runner, (ui) => ui.params.buoc) // câu hỏi tùy bước
+  const lanLac = useLanLac(runner)
   const goiY = def.cauHoiGoiY.length > 0 ? def.cauHoiGoiY : GOI_Y_CHUNG
   const hoi = runner.buocDay()?.hoi
   const [i, setI] = useState(0)
-  // Đổi key khi tham số đổi để phát lại hoạt ảnh lắc.
-  const paramKey = Object.values(ui.params).join('|')
 
   return (
     <div className="tutor">
-      <span key={paramKey} className="tutor-nv">
-        <Mascot mood={ui.running ? 'vui' : 'nghi'} size={64} />
+      {/* Đổi qua lại hai giá trị để phát lại hoạt ảnh lắc (xem fx.css). */}
+      <span className="tutor-nv" data-lac={lanLac % 2}>
+        <Mascot mood={dangChay ? 'vui' : 'nghi'} size={64} />
       </span>
       <p className="tutor-noi" role="status">
         {hoi ?? goiY[i % goiY.length]}

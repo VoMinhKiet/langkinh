@@ -10,12 +10,12 @@ function Markdown({ text, className }: { text: string; className?: string }) {
 }
 
 /**
- * Hiển thị content.md: ô "Ghi nhớ" luôn hiện, các mục còn lại (Lý thuyết, Hướng dẫn, Câu hỏi gợi mở, Tự kiểm tra) gập sẵn, cần gì mở nấy.
- * `chi`: chỉ hiện các mục này (các thẻ trên điện thoại). `moSan`: mục mở sẵn.
+ * Hiển thị content.md: ô "Ghi nhớ" và các mục còn lại (Lý thuyết, Hướng dẫn, Câu hỏi gợi mở, Tự kiểm tra) dạng gập mở.
+ * `chi`: chỉ hiện các mục này (tùy tia đang mở). `moSan`: mục mở sẵn.
  * `nhap`: ghi thêm một dòng nhắc rằng nội dung chưa đối chiếu SGK.
  * File không có tiêu đề chuẩn nào thì hiện nguyên văn để không mất nội dung.
  */
-export function ContentView({ markdown, chi, moSan, nhap }: { markdown: string; chi?: readonly KhoiKey[]; moSan?: KhoiKey; nhap?: boolean }) {
+export function ContentView({ markdown, chi, moSan, nhap }: { markdown: string; chi?: readonly KhoiKey[]; moSan?: readonly KhoiKey[]; nhap?: boolean }) {
   const { khoi, conLai } = useMemo(() => tachNoiDung(markdown), [markdown])
   const conLaiHienThi = conLai.replace(/<!--[\s\S]*?-->/g, '').trim()
 
@@ -34,7 +34,7 @@ export function ContentView({ markdown, chi, moSan, nhap }: { markdown: string; 
       {khoi
         .filter((k) => k.key !== 'ghi-nho' && hien(k.key))
         .map((k) => (
-          <details key={k.key} className={`khoi-noi-dung khoi-${k.key}`} open={k.key === moSan}>
+          <details key={k.key} className={`khoi-noi-dung khoi-${k.key}`} open={moSan?.includes(k.key)}>
             <summary>
               <h2>{k.title}</h2>
             </summary>

@@ -1,7 +1,9 @@
 // Các cảnh của bài thuật toán: bảng ô hai chiều, dãy thẻ bài, thanh bị chia đôi, chồng lời gọi hàm, tháp Hà Nội, bàn cờ xếp hậu. Chỉ vẽ.
-import type { Palette } from '../models/types.ts'
+import type { Palette, View } from '../models/types.ts'
 import { drawArrow, phaMau } from './drawing.ts'
+import { chieu, datMay, veBong, veKhoi, veTheoSau, veTru } from './khoi3d.ts'
 import { veMat } from './nhanVat.ts'
+import { giaySang, veHopXien } from './veKhoiXien.ts'
 import { chuVua, PHONG_MA, veKhung, type Khung } from './veTin.ts'
 
 type Ctx = CanvasRenderingContext2D
@@ -31,14 +33,17 @@ export function veLuoiO(ctx: Ctx, k: Khung, p: LuoiO, c: Palette, co: number): v
   const x0 = k.x + (k.w - w * (m + 0.9)) / 2 + w * 0.9
   const y0 = k.y + (k.h - h * (n + 0.75)) / 2 + h * 0.75
   const cc = Math.min(co * 1.05, h * 0.42)
+  const g = giaySang(ctx, c)
+  const d = Math.min(w, h) * 0.16
   for (let j = 0; j < m; j++) giua(ctx, String(j), x0 + (j + 0.5) * w, y0 - h * 0.35, w, cc, c, true, p.j === j ? c.red : c.muted)
   p.hang.forEach((hang, i) => {
     giua(ctx, String(i), x0 - w * 0.4, y0 + (i + 0.5) * h, w * 0.6, cc, c, true, p.i === i ? c.red : c.muted)
     hang.forEach((v, j) => {
       const dang = p.i === i && (p.j === undefined || p.j === j)
       const [vua, qua] = [p.vua?.has(`${i},${j}`), p.qua?.has(`${i},${j}`)]
-      veKhung(ctx, x0 + j * w + 2, y0 + i * h + 2, w - 4, h - 4, 6, phaMau(ctx, c.surface, dang ? c.yellow : vua ? c.green : qua ? c.muted : c.sky, dang ? 0.8 : vua ? 0.7 : qua ? 0.25 : 0.35), dang || vua ? c.red : c.ink, (dang || vua ? 3.4 : 1.7) * c.line)
-      giua(ctx, v, x0 + (j + 0.5) * w, y0 + (i + 0.52) * h, w * 0.8, Math.min(h * 0.5, co * 1.4), c, true)
+      const lun = dang ? d * 0.5 : 0
+      veHopXien(ctx, x0 + j * w + 2, y0 + i * h + d * 0.6 - lun, w - 4 - d, h - 4 - d * 0.6, d + lun, phaMau(ctx, g.surface, dang ? c.yellow : vua ? c.green : qua ? g.muted : c.blue, dang ? 0.8 : vua ? 0.6 : qua ? 0.35 : 0.2), g, dang || vua ? c.red : g.ink, (dang || vua ? 2.8 : 1.4) * c.line)
+      giua(ctx, v, x0 + (j + 0.5) * w - d / 2, y0 + (i + 0.5) * h + d * 0.2 - lun, w * 0.76, Math.min(h * 0.48, co * 1.4), g, true)
     })
   })
 }
@@ -55,29 +60,50 @@ export interface TheBai {
   thay?: number
   moc?: readonly { i: number; ten: string }[]
 }
-/** Dãy thẻ úp; lật tới thẻ nào thì thấy số ở thẻ đó. */
+/** Dãy hộp đóng nắp; mở tới hộp nào thì tấm thẻ mang số nhô lên từ hộp đó. */
 export function veTheBai(ctx: Ctx, k: Khung, p: TheBai, c: Palette, co: number): void {
   const n = p.so.length
-  const w = Math.min((k.w * 0.99) / n, k.h * 0.36)
-  const h = Math.min(w * 1.3, k.h * 0.4)
+  const g = giaySang(ctx, c)
+  // Khung thấp (nửa màn điện thoại): biển ghi số cần tìm dời lên ngang tên khung, mốc viết sát dưới chỉ số, bỏ mũi tên.
+  const thap = k.h < 140
+  const yN = thap ? k.y - co * 2.3 : k.y
+  const w = Math.min((k.w * 0.99) / n, k.h * 0.34)
+  const h = Math.min(w * 1.25, k.h * 0.26)
+  const d = w * 0.16
   const x0 = k.x + (k.w - w * n) / 2
-  const y = k.y + k.h * 0.3
+  const y = k.y + k.h * (thap ? 0.3 : 0.52)
+  const hThe = Math.min(h * 1.05, k.h * 0.2)
   if (p.nhan) {
-    veKhung(ctx, k.x + k.w / 2 - co * 4, k.y, co * 8, co * 1.8, co * 0.9, phaMau(ctx, c.surface, c.yellow, 0.5), c.ink, 2 * c.line)
-    giua(ctx, p.nhan, k.x + k.w / 2, k.y + co * 0.95, co * 7, co * 1.2, c, true)
+    const wN = Math.min(co * 9, k.w * 0.5)
+    const xN = thap ? k.x + k.w * 0.96 - wN : k.x + k.w / 2 - wN / 2
+    veKhung(ctx, xN + 3, yN + 5, wN, co * 2, co, phaMau(ctx, g.ink, g.surface, 0.35), null)
+    veKhung(ctx, xN, yN, wN, co * 2, co, phaMau(ctx, g.surface, c.yellow, 0.6), g.ink, 2 * c.line)
+    giua(ctx, p.nhan, xN + wN / 2, yN + co * 1.05, wN * 0.9, co * 1.3, g, true)
   }
   const cs = Math.min(co, w * 0.42)
+  // Mặt bàn dưới dãy hộp.
+  veHopXien(ctx, x0 - 2, y + h, w * n - d, co * 0.5, d * 1.6, phaMau(ctx, phaMau(ctx, c.yellow, c.red, 0.35), g.ink, 0.3), g, g.ink, 1.4 * c.line)
   p.so.forEach((v, i) => {
     const x = x0 + i * w
     const mo = p.mo.has(i)
     const thay = p.thay === i
-    const dy = p.dang === i ? -k.h * 0.045 : 0
-    ctx.globalAlpha = p.bo?.has(i) && !thay ? 0.32 : 1
-    veKhung(ctx, x + w * 0.05, y + dy, w * 0.9, h, Math.min(8, w * 0.16), mo ? phaMau(ctx, c.surface, thay ? c.green : c.yellow, thay ? 0.75 : 0.35) : phaMau(ctx, c.surface, c.accent, 0.65), p.dang === i ? c.red : c.ink, (p.dang === i ? 3.6 : 1.8) * c.line)
-    if (mo) giua(ctx, v, x + w / 2, y + dy + h * (thay ? 0.36 : 0.52), w * 0.78, Math.min(w * 0.5, co * 1.4), c, true)
-    else giua(ctx, '?', x + w / 2, y + dy + h * 0.53, w, w * 0.45, c, false, c.surface)
-    if (thay) veMat(ctx, x + w / 2, y + dy + h * 0.75, w * 0.22, 'cuoi', c)
-    giua(ctx, String(i), x + w / 2, y + h + cs * 0.75, w, cs * 0.9, c, true, c.muted)
+    const dang = p.dang === i
+    const bo = p.bo?.has(i) && !thay
+    const vien = thay ? c.green : dang ? c.red : g.ink
+    const net = (dang || thay ? 3 : 1.5) * c.line
+    ctx.globalAlpha = bo ? 0.42 : 1
+    const go = phaMau(ctx, g.surface, bo ? g.muted : c.accent, bo ? 0.5 : dang ? 0.75 : 0.55)
+    if (mo) {
+      // Nắp dựng phía sau, thẻ số nhô lên, thân hộp che chân thẻ.
+      veHopXien(ctx, x + w * 0.08 + d, y - d * 0.62 - h * 0.3, w * 0.8 - d, h * 0.3, 1, phaMau(ctx, go, g.ink, 0.3), g, g.ink, 1.2 * c.line)
+      const yT = y - hThe
+      veKhung(ctx, x + w * 0.1, yT, w * 0.72, hThe + 6, Math.min(7, w * 0.1), phaMau(ctx, g.surface, thay ? c.green : c.yellow, thay ? 0.6 : 0.3), vien, net)
+      giua(ctx, v, x + w * 0.46, yT + hThe * 0.5, w * 0.62, Math.min(w * 0.46, co * 1.5), g, true)
+    }
+    veHopXien(ctx, x + w * 0.04, y, w * 0.92 - d, h, mo ? d * 0.5 : d, go, g, vien, net)
+    if (thay) veMat(ctx, x + w * 0.42, y + h * 0.52, Math.min(w, h) * 0.4, 'cuoi', g)
+    else if (!mo) giua(ctx, '?', x + w * 0.5 - d / 2, y + h * 0.54, w, Math.min(w * 0.5, co * 1.6), { ...g, text: g.ink }, true)
+    giua(ctx, String(i), x + w / 2, y + h + co * 0.5 + cs * 0.85, w, cs * 0.95, c, true, dang ? c.red : c.muted)
     ctx.globalAlpha = 1
   })
   const theo = new Map<number, string[]>()
@@ -85,9 +111,9 @@ export function veTheBai(ctx: Ctx, k: Khung, p: TheBai, c: Palette, co: number):
   for (const [i, ten] of theo) {
     if (i < 0 || i >= n) continue
     const x = x0 + (i + 0.5) * w
-    const yT = y + h + cs * 1.4
-    drawArrow(ctx, x, yT + cs * 1.1, x, yT, c.red, 2.6 * c.line)
-    giua(ctx, ten.join(', '), Math.max(k.x + cs * 2, Math.min(k.x + k.w - cs * 2, x)), yT + cs * 1.7, w * 3, cs * 1.1, c, true, c.red)
+    const yT = y + h + co * 0.5 + cs * (thap ? 0.35 : 1.5)
+    if (!thap) drawArrow(ctx, x, yT + cs * 1.2, x, yT, c.red, 2.8 * c.line)
+    giua(ctx, ten.join(', '), Math.max(k.x + cs * 2, Math.min(k.x + k.w - cs * 2, x)), yT + cs * 1.8, w * 3, cs * 1.15, c, true, c.red)
   }
 }
 
@@ -113,13 +139,15 @@ export function veChongGoi(ctx: Ctx, k: Khung, ds: readonly LoiGoi[], toiDa: num
   const w = Math.min(k.w * 0.72, co * 22)
   const buoc = Math.min((k.w - w) / Math.max(1, toiDa - 1), co * 1.6)
   const x0 = k.x + (k.w - w - buoc * (toiDa - 1)) / 2
+  const s = giaySang(ctx, c)
+  const d = Math.min(h * 0.4, co * 0.8)
   ds.forEach((g, i) => {
     const x = x0 + i * buoc
     const y = k.y + k.h - (i + 1) * h
     const tren = i === ds.length - 1
-    veKhung(ctx, x, y + 2, w, h - 4, 8, phaMau(ctx, c.surface, g.ra !== undefined ? c.green : tren ? c.yellow : c.sky, g.ra !== undefined || tren ? 0.65 : 0.4), tren ? c.red : c.ink, (tren ? 3.4 : 1.8) * c.line)
-    giua(ctx, g.ten, x + w * 0.25, y + h / 2, w * 0.46, Math.min(co * 1.2, h * 0.5), c, true)
-    giua(ctx, g.ra !== undefined ? `= ${g.ra}` : g.viec, x + w * 0.72, y + h / 2, w * 0.5, Math.min(co * 1.1, h * 0.46), c, true)
+    veHopXien(ctx, x, y + d * 0.5, w - d, h - d * 0.55, d, phaMau(ctx, s.surface, g.ra !== undefined ? c.green : tren ? c.yellow : c.blue, g.ra !== undefined ? 0.6 : tren ? 0.75 : 0.25 + 0.06 * (i % 4)), s, tren ? c.red : s.ink, (tren ? 2.8 : 1.5) * c.line)
+    giua(ctx, g.ten, x + w * 0.24, y + h / 2 + d * 0.22, w * 0.44, Math.min(co * 1.2, h * 0.62), s, true)
+    giua(ctx, g.ra !== undefined ? `= ${g.ra}` : g.viec, x + w * 0.69, y + h / 2 + d * 0.22, w * 0.48, Math.min(co * 1.1, h * 0.58), s, true)
   })
 }
 
@@ -131,36 +159,45 @@ export interface ThapHaNoi {
   /** Đĩa đang bay từ cọc này sang cọc kia; u từ 0 tới 1. */
   bay?: { tu: number; den: number; u: number }
 }
-export function veThapHaNoi(ctx: Ctx, k: Khung, p: ThapHaNoi, c: Palette, co: number): void {
-  const yD = k.y + k.h - co * 1.7
-  const wC = k.w / 3
-  const hD = Math.min((yD - k.y) / (p.tong + 2.2), co * 2)
-  const cao = hD * (p.tong + 0.7)
-  const xC = (i: number) => k.x + (i + 0.5) * wC
-  veKhung(ctx, k.x + wC * 0.05, yD, k.w - wC * 0.1, co * 0.45, 4, phaMau(ctx, c.surface, c.ground, 0.7), c.ink, 2 * c.line)
-  for (let i = 0; i < 3; i++) {
-    veKhung(ctx, xC(i) - co * 0.2, yD - cao, co * 0.4, cao, 4, phaMau(ctx, c.surface, c.ground, 0.7), c.ink, 1.8 * c.line)
-    giua(ctx, p.ten[i], xC(i), yD + co * 1.1, wC, co * 1.1, c)
-  }
+/** Tháp Hà Nội dựng bằng khối 3D: đế gỗ, ba cọc, đĩa tròn có số ở mặt trước. Đĩa đang chuyển thì nhấc lên, bay ngang rồi hạ xuống. */
+export function veThapHaNoi(ctx: Ctx, k: Khung, p: ThapHaNoi, view: View, co: number): void {
+  const { palette: c } = view
+  const g = giaySang(ctx, c)
+  const H = 0.36
+  const cao = H * p.tong + 0.42
+  const xC = (i: number) => (i - 1) * 2.3
+  const rD = (d: number) => 0.42 + (0.62 * d) / p.tong
+  const m = datMay(0, 20, { x: k.x, y: k.y, w: k.w, h: k.h - co * 0.4 }, { x1: -3.5, x2: 3.5, y1: -0.3, y2: cao + H * 1.5, z1: -1.1, z2: 1.5 }, 15)
+  const go = phaMau(ctx, phaMau(ctx, c.yellow, c.red, 0.3), g.ink, 0.22)
+  veBong(ctx, m, 0, -0.3, 0.1, 7, 2.5, c, 0.5)
+  veKhoi(ctx, m, { x: 0, y: -0.3, z: 0.1, w: 7, h: 0.3, d: 2.5, mau: go }, view)
   const mau = [c.red, c.yellow, c.green, c.blue, c.particle2]
   const dia = (d: number, x: number, y: number) => {
-    const w = wC * (0.3 + (0.6 * d) / p.tong)
-    veKhung(ctx, x - w / 2, y - hD + 2, w, hD - 3, hD * 0.4, phaMau(ctx, c.surface, mau[(d - 1) % 5], 0.8), c.ink, 2 * c.line)
-    giua(ctx, String(d), x, y - hD / 2, w, Math.min(hD * 0.55, co), c)
+    const r = rD(d)
+    veTru(ctx, m, { x, y, z: 0, r, h: H - 0.03, mau: mau[(d - 1) % 5] }, view)
+    const [px, py] = chieu(m, x, y + H * 0.42, r)
+    giua(ctx, String(d), px, py, m.zoom * r, Math.min(m.zoom * H * 0.62, co * 1.3), g)
   }
-  p.coc.forEach((ds, i) => ds.forEach((d, j) => {
-    if (p.bay && p.bay.tu === i && j === ds.length - 1) return
-    dia(d, xC(i), yD - j * hD)
-  }))
-  if (p.bay) {
-    const { tu, den, u } = p.bay
+  const bay = p.bay
+  veTheoSau(m, [0, 1, 2].map((i) => ({ x: xC(i), y: 0, z: 0, ve: () => {
+    const ds = p.coc[i]
+    const so = bay?.tu === i ? ds.length - 1 : ds.length
+    ds.slice(0, so).forEach((d, j) => dia(d, xC(i), j * H))
+    veTru(ctx, m, { x: xC(i), y: so * H, z: 0, r: 0.09, h: cao - so * H, mau: go }, view)
+    const [tx, ty] = chieu(m, xC(i), -0.15, 1.35)
+    giua(ctx, p.ten[i], tx, ty, m.zoom, Math.min(co * 1.2, m.zoom * 0.3), { ...g, text: g.surface })
+  } })))
+  if (bay) {
+    const { tu, den, u } = bay
     const ds = p.coc[tu]
-    const d = ds[ds.length - 1]
-    const [y1, y2, yT] = [yD - (ds.length - 1) * hD, yD - p.coc[den].length * hD, yD - cao - hD * 0.25]
+    const [y1, y2, yT] = [(ds.length - 1) * H, p.coc[den].length * H, cao + H * 0.3]
     // Nhấc lên, đi ngang, hạ xuống.
     const x = u < 0.3 ? xC(tu) : u > 0.7 ? xC(den) : xC(tu) + ((xC(den) - xC(tu)) * (u - 0.3)) / 0.4
     const y = u < 0.3 ? y1 + ((yT - y1) * u) / 0.3 : u > 0.7 ? yT + ((y2 - yT) * (u - 0.7)) / 0.3 : yT
-    dia(d, x, y)
+    dia(ds[ds.length - 1], x, y)
+    // Phần cọc xuyên qua lỗ giữa đĩa.
+    const cocGan = u < 0.5 ? tu : den
+    if (Math.abs(x - xC(cocGan)) < 0.01 && y + H < cao) veTru(ctx, m, { x, y: y + H, z: 0, r: 0.09, h: cao - y - H, mau: go }, view)
   }
 }
 
@@ -172,12 +209,15 @@ export interface BanCo {
   thu?: { r: number; c: number; duoc?: boolean }
 }
 export function veBanCo(ctx: Ctx, k: Khung, p: BanCo, c: Palette): void {
-  const o = Math.min(k.w, k.h) / p.n
+  c = giaySang(ctx, c)
+  const o = (Math.min(k.w, k.h) * 0.93) / p.n
   const x0 = k.x + (k.w - o * p.n) / 2
   const y0 = k.y + (k.h - o * p.n) / 2
+  const go = phaMau(ctx, phaMau(ctx, c.yellow, c.red, 0.3), c.ink, 0.35)
+  veHopXien(ctx, x0 - o * 0.12, y0 - o * 0.12, o * (p.n + 0.24), o * (p.n + 0.24), o * 0.14, go, c, c.ink, 1.8 * c.line)
   const biAn = (r: number, cot: number) => p.hau.some((h, i) => i < r && (h === cot || Math.abs(h - cot) === r - i))
   for (let r = 0; r < p.n; r++) for (let j = 0; j < p.n; j++) {
-    ctx.fillStyle = (r + j) % 2 ? phaMau(ctx, c.surface, c.ground, 0.5) : c.surface
+    ctx.fillStyle = (r + j) % 2 ? phaMau(ctx, c.surface, c.green, 0.42) : phaMau(ctx, c.surface, c.yellow, 0.12)
     ctx.fillRect(x0 + j * o, y0 + r * o, o, o)
     if (r >= p.hau.length && biAn(r, j)) {
       ctx.strokeStyle = c.muted

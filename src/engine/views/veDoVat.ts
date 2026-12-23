@@ -1,6 +1,8 @@
 // Đồ vật và nhân vật hoạt hình dùng chung cho các bài Tin học: bạn nhỏ, máy tính, điện thoại, robot, thư, tệp, thư mục... Mỗi hình vẽ quanh tâm (x, y).
 import type { Palette } from '../models/types.ts'
 import { phaMau } from './drawing.ts'
+import { mauSang, mauToi } from './khoi3d.ts'
+import { veBongDat } from './veKhoiXien.ts'
 import { veMat, type NetMat } from './nhanVat.ts'
 import { veKhung } from './veTin.ts'
 
@@ -12,6 +14,7 @@ export const MAU_AO = ['red', 'blue', 'green', 'yellow', 'accent', 'particle2'] 
 
 /** Bạn nhỏ đứng, chân chạm đất ở (x, y), cao `cao` pixel. Bạn cao thấp khác nhau thì thân dài ngắn khác nhau, đầu giữ nguyên cỡ `dau`. */
 export function veBanNho(ctx: Ctx, x: number, y: number, cao: number, dau: number, ao: string, nm: NetMat, c: Palette, toc = 0): void {
+  c = mauNguoi(ctx, c)
   const r = dau / 2
   const than = cao - dau
   ctx.save()
@@ -52,9 +55,13 @@ export function veBanNho(ctx: Ctx, x: number, y: number, cao: number, dau: numbe
   ctx.restore()
 }
 
+/** Người thì tóc luôn sẫm, da luôn sáng, kể cả khi hình có phông tối. */
+const mauNguoi = (ctx: Ctx, c: Palette): Palette => ({ ...c, ink: mauToi(ctx, c), surface: mauSang(ctx, c) })
+
 /** Chỉ cái đầu bạn nhỏ. `toc`: 0 tóc ngắn, 1 hai bím, 2 đội mũ. */
 export function veDau(ctx: Ctx, x: number, y: number, r: number, nm: NetMat, c: Palette, toc = 0): void {
-  const da = phaMau(ctx, c.yellow, c.surface, 0.55)
+  c = mauNguoi(ctx, c)
+  const da = phaMau(ctx, phaMau(ctx, c.yellow, c.red, 0.12), c.surface, 0.55)
   const mauToc = phaMau(ctx, c.ink, c.red, 0.12)
   ctx.save()
   ctx.strokeStyle = c.ink
@@ -69,7 +76,11 @@ export function veDau(ctx: Ctx, x: number, y: number, r: number, nm: NetMat, c: 
       ctx.stroke()
     }
   }
-  ctx.fillStyle = da
+  // Da sáng ở phía có nắng, sẫm dần xuống cằm cho đầu tròn khối.
+  const g = ctx.createRadialGradient(x - r * 0.35, y - r * 0.3, r * 0.1, x, y, r * 1.1)
+  g.addColorStop(0, phaMau(ctx, da, c.surface, 0.35))
+  g.addColorStop(1, phaMau(ctx, da, c.red, 0.2))
+  ctx.fillStyle = g
   ctx.beginPath()
   ctx.arc(x, y, r, 0, Math.PI * 2)
   ctx.fill()
@@ -80,6 +91,13 @@ export function veDau(ctx: Ctx, x: number, y: number, r: number, nm: NetMat, c: 
   ctx.quadraticCurveTo(x, y - r * (toc === 2 ? 0.15 : 0.5), x - r * 0.97, y - r * 0.25)
   ctx.closePath()
   ctx.fill()
+  ctx.stroke()
+  // Vệt bóng trên tóc.
+  ctx.strokeStyle = phaMau(ctx, toc === 2 ? c.red : mauToc, c.surface, 0.45)
+  ctx.lineWidth = r * 0.09
+  ctx.lineCap = 'round'
+  ctx.beginPath()
+  ctx.arc(x, y, r * 0.8, Math.PI * 1.22, Math.PI * 1.42)
   ctx.stroke()
   veMat(ctx, x, y + r * 0.2, r * 0.9, nm, c)
   ctx.restore()
@@ -277,26 +295,6 @@ export function veThuMuc(ctx: Ctx, x: number, y: number, r: number, c: Palette, 
   ctx.restore()
 }
 
-/** Đám mây (dịch vụ trên Internet). */
-export function veMay(ctx: Ctx, x: number, y: number, r: number, c: Palette, mau: string = c.surface, nm: NetMat | null = null): void {
-  ctx.save()
-  ctx.fillStyle = mau
-  ctx.strokeStyle = c.ink
-  ctx.lineWidth = net(c, r)
-  ctx.lineJoin = 'round'
-  ctx.beginPath()
-  ctx.moveTo(x - r * 1.05, y + r * 0.55)
-  ctx.bezierCurveTo(x - r * 1.75, y + r * 0.55, x - r * 1.6, y - r * 0.3, x - r * 0.95, y - r * 0.2)
-  ctx.bezierCurveTo(x - r * 0.95, y - r * 1, x + r * 0.2, y - r * 1.1, x + r * 0.35, y - r * 0.45)
-  ctx.bezierCurveTo(x + r * 0.95, y - r * 0.8, x + r * 1.35, y - r * 0.2, x + r * 1.1, y)
-  ctx.bezierCurveTo(x + r * 1.65, y + r * 0.05, x + r * 1.5, y + r * 0.55, x + r * 1.05, y + r * 0.55)
-  ctx.closePath()
-  ctx.fill()
-  ctx.stroke()
-  if (nm) veMat(ctx, x, y - r * 0.02, r * 0.55, nm, c)
-  ctx.restore()
-}
-
 /** Dấu đúng (V) hoặc sai (X) trong vòng tròn. */
 export function veDauDungSai(ctx: Ctx, x: number, y: number, r: number, dung: boolean, c: Palette): void {
   ctx.save()
@@ -377,4 +375,37 @@ export function veLoiThoai(ctx: Ctx, x: number, y: number, w: number, h: number,
   ctx.lineTo(gx + dx * 0.72, gy + dy * 0.72)
   ctx.stroke()
   ctx.restore()
+}
+
+/** Thân mèo ngồi, đuôi cong; đầu mèo là vật `meo` đặt chồng lên trên. */
+export function veThanMeo(ctx: Ctx, x: number, y: number, r: number, c: Palette): void {
+  const mau = phaMau(ctx, c.yellow, c.red, 0.12)
+  veBongDat(ctx, x, y + r * 1.02, r * 1.1, c)
+  ctx.lineCap = 'round'
+  for (const [m, n] of [[c.ink, r * 0.34], [mau, r * 0.34 - 4 * c.line]] as const) {
+    ctx.strokeStyle = m
+    ctx.lineWidth = n
+    ctx.beginPath()
+    ctx.moveTo(x - r * 0.5, y + r * 0.85)
+    ctx.bezierCurveTo(x - r * 1.5, y + r * 0.9, x - r * 1.35, y - r * 0.05, x - r * 1.05, y - r * 0.1)
+    ctx.stroke()
+  }
+  ctx.fillStyle = mau
+  ctx.strokeStyle = c.ink
+  ctx.lineWidth = 2.4 * c.line
+  ctx.beginPath()
+  ctx.ellipse(x, y + r * 0.25, r * 0.68, r * 0.8, 0, 0, Math.PI * 2)
+  ctx.fill()
+  ctx.stroke()
+  ctx.fillStyle = c.surface
+  ctx.beginPath()
+  ctx.ellipse(x, y + r * 0.4, r * 0.36, r * 0.5, 0, 0, Math.PI * 2)
+  ctx.fill()
+  for (const p of [-1, 1]) {
+    ctx.fillStyle = mau
+    ctx.beginPath()
+    ctx.ellipse(x + p * r * 0.38, y + r * 0.95, r * 0.3, r * 0.17, 0, 0, Math.PI * 2)
+    ctx.fill()
+    ctx.stroke()
+  }
 }

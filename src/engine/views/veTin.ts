@@ -1,9 +1,13 @@
 // Hàm vẽ dùng chung cho các bài Tin học: khung chương trình có dòng đang chạy, hộp biến, dãy ô, màn hình kết quả. Chỉ có hình học và màu.
 import type { BienHien, KhungHien } from '../models/python/chay.ts'
+import { coTrenLuoi } from '../models/coPhong.ts'
 import { toMauWeb } from '../models/keTrang.ts'
 import { toMau, type LoaiChu, type MauChu } from '../models/python/cuPhap.ts'
 import type { Palette, View } from '../models/types.ts'
-import { mauChu, phaMau } from './drawing.ts'
+import { mauChu, phaMau, rongChu, rongChuCo, taoNho } from './drawing.ts'
+import { mauSang, mauToi } from './khoi3d.ts'
+import { giaySang, veHopXien } from './veKhoiXien.ts'
+import { vePhongNen } from './vePhongNen.ts'
 
 export const PHONG_MA = "Consolas, 'Cascadia Mono', Menlo, 'DejaVu Sans Mono', monospace"
 /** Bề ngang một chữ của phông mã so với cỡ chữ (Consolas 0,55; phông khác rộng tới 0,6). */
@@ -22,10 +26,16 @@ export const coChu = ({ width, height, palette }: View, chia = 26): number => Ma
 /** Cỡ chữ lớn hơn `coChu`, cho cảnh ít chữ: to rõ trên màn hình rộng mà vẫn vừa điện thoại. */
 export const coTo = ({ width, height, palette }: View): number => Math.min(palette.fontPx * 1.3, width / 25, height / 13)
 
+/** Hình trên điện thoại: cầm dọc, hoặc cầm ngang (hình chiếm nửa trái màn, thấp dưới 480 px). */
+const oDienThoai = ({ width, height }: View): boolean => width < 480 || (width < 620 && height < 480)
+/** Nửa khung thấp và dài, khi điện thoại mở hai hình chồng nhau. */
+export const nuaManDT = (view: View): boolean => !!view.haiHinh && oDienThoai(view) && view.width > view.height * 1.3
 /** Khoảng trống phía trên hình dành cho nhãn tên hình và nút đóng mở hình thứ hai (HTML nằm đè lên canvas). */
-export const chuaNut = ({ width, palette, haiHinh }: View): number => (width < 480 ? (haiHinh ? 40 : 56) : 18 + palette.fontPx * 2.2)
+export const chuaNut = (view: View): number => (oDienThoai(view) ? Math.max(view.haiHinh ? 40 : 56, view.palette.fontPx * 2.7) : 14 + view.palette.fontPx * 2)
 /** Khoảng trống phía trên của hình thứ hai: ở đó có nút đóng, trên điện thoại nút này to. */
-export const chuaNutPhu = (view: View): number => (view.width < 480 ? 48 : chuaNut(view))
+export const chuaNutPhu = (view: View): number => Math.max(oDienThoai(view) ? 54 : 0, chuaNut(view))
+/** Cỡ chữ nhỏ nhất còn đọc được trên điện thoại (px). Không đủ chỗ ở cỡ này thì cuộn theo chỗ đang xem, không thu nhỏ thêm. */
+export const CO_DOC = 10.5
 
 export function phongChu(ctx: CanvasRenderingContext2D, c: Palette, co: number, dam = false): void {
   ctx.font = `${dam ? 'bold ' : ''}${co}px ${c.font}`
@@ -52,13 +62,11 @@ export function veKhung(ctx: CanvasRenderingContext2D, x: number, y: number, w: 
 
 /** Viết chữ, tự thu nhỏ để không rộng quá `rong`. Trả về cỡ chữ đã dùng. Phải đặt textAlign, textBaseline trước. */
 export function chuVua(ctx: CanvasRenderingContext2D, chu: string, x: number, y: number, rong: number, co: number, phong: string, dam = false): number {
-  const dat = (s: number) => {
-    ctx.font = `${dam ? 'bold ' : ''}${s}px ${phong}`
-  }
-  dat(co)
-  const w = ctx.measureText(chu).width
-  const s = w > rong ? Math.max(co * 0.45, (co * rong) / w) : co
-  if (s !== co) dat(s)
+  if (!chu) return co
+  const luoi = coTrenLuoi(co) // cỡ chữ thật trên canvas, xem models/coPhong.ts
+  const w = rongChuCo(ctx, chu, dam, luoi, phong)
+  const s = w > rong ? Math.max(co * 0.45, (luoi * rong) / w) : co
+  ctx.font = `${dam ? 'bold ' : ''}${s}px ${phong}`
   ctx.fillText(chu, x, y)
   return s
 }
@@ -70,7 +78,7 @@ export function ngatDong(ctx: CanvasRenderingContext2D, chu: string, rong: numbe
     let dong = ''
     for (const tu of doan.split(' ')) {
       const thu = dong ? `${dong} ${tu}` : tu
-      if (dong && ctx.measureText(thu).width > rong) {
+      if (dong && rongChu(ctx, thu) > rong) {
         kq.push(dong)
         dong = tu
       } else dong = thu
@@ -114,6 +122,62 @@ const mauDong = (d: string, web = false): MauChu[] => {
   return kq
 }
 
+/** Một hàng hiện trên khung: phần từ kí tự `tu` tới `den` của dòng `dong`, thụt vào `thut` kí tự. */
+interface HangMa {
+  dong: number
+  tu: number
+  den: number
+  thut: number
+}
+const nhoXep = new Map<string, { co: number; hang: HangMa[]; cotSo: number }>()
+/** Chọn cỡ chữ lớn nhất còn vừa khung. Dòng mã quá dài thì gập xuống hàng dưới, thụt vào, chứ không thu nhỏ chữ tới mức khó đọc. */
+function xepDong(ctx: CanvasRenderingContext2D, p: ChuongTrinhVe, w: number, cao: number, coLon: number, phong: string): { co: number; hang: HangMa[]; cotSo: number } {
+  const khoa = [Math.round(w), Math.round(cao), coLon.toFixed(1), p.thuong ? phong : ''].join('|') + p.dong.join('\n')
+  const cu = nhoXep.get(khoa)
+  if (cu) return cu
+  const cotSo = String(p.dong.length).length + 3.4
+  // Nhân 0,9 ở vòng thu nhỏ bên dưới vẫn còn từ CO_DOC trở lên.
+  const nho = Math.max(coLon * 0.68, Math.min(coLon, CO_DOC / 0.9))
+  let rong = 8
+  if (p.thuong) {
+    ctx.font = `10px ${phong}`
+    for (const d of p.dong) rong = Math.max(rong, rongChu(ctx, d) / 10 / RONG_CHU)
+  } else {
+    // Vài dòng dài lẻ loi (thường là dòng gán danh sách) không được kéo nhỏ chữ của cả bài: chúng sẽ gập hàng.
+    const dai = p.dong.map((d) => d.length).sort((a, b) => b - a)
+    rong = Math.max(rong, dai[Math.min(dai.length - 1, Math.max(1, Math.floor(dai.length * 0.12)))])
+  }
+  let co = Math.min(coLon, w / ((rong + cotSo + 1) * RONG_CHU))
+  if (!p.thuong) co = Math.max(co, nho)
+  const chia = (co: number): HangMa[] => {
+    const toi = Math.max(12, Math.floor(w / (co * RONG_CHU) - cotSo - 0.6))
+    return p.dong.flatMap((d, dong) => {
+      if (p.thuong || d.length <= toi) return [{ dong, tu: 0, den: d.length, thut: 0 }]
+      const kq: HangMa[] = []
+      const lui = Math.min(8, d.length - d.trimStart().length) + 2
+      for (let tu = 0; tu < d.length; ) {
+        const thut = tu ? lui : 0
+        let den = Math.min(d.length, tu + toi - thut)
+        // Gập ở dấu cách gần nhất cho khỏi cắt đôi một từ.
+        const cach = den < d.length ? d.lastIndexOf(' ', den) : -1
+        if (cach > tu + (toi - thut) * 0.5) den = cach + 1
+        kq.push({ dong, tu, den, thut })
+        tu = den
+      }
+      return kq
+    })
+  }
+  let hang = chia(co)
+  while (co > nho * 0.9 && hang.length * co * 1.55 > cao) {
+    co *= 0.95
+    hang = chia(co)
+  }
+  if (nhoXep.size > 200) nhoXep.clear()
+  const kq = { co, hang, cotSo }
+  nhoXep.set(khoa, kq)
+  return kq
+}
+
 /** Khung chương trình: thanh tên (nếu có), số dòng, dòng đang chạy được tô nền và có mũi tên. Dài quá thì tự cuộn theo dòng đang chạy. */
 export function veChuongTrinh(ctx: CanvasRenderingContext2D, k: Khung, p: ChuongTrinhVe, c: Palette, coLonNhat: number): void {
   if (k.w < 20 || k.h < 20) return
@@ -134,73 +198,71 @@ export function veChuongTrinh(ctx: CanvasRenderingContext2D, k: Khung, p: Chuong
     chuVua(ctx, p.tieuDe, k.x + r * 1.3, k.y + dau / 2, k.w - r * 2, coLonNhat * 0.92, c.font, true)
   }
 
-  // Cỡ chữ: vừa bề ngang dòng dài nhất và vừa chiều cao, nhưng không nhỏ quá 60% cỡ lớn nhất rồi mới cuộn.
   const phongDung = p.thuong ? c.font : PHONG_MA
-  let dai = 8
-  if (p.thuong) {
-    ctx.font = `10px ${phongDung}`
-    for (const d of p.dong) dai = Math.max(dai, ctx.measureText(d).width / 10 / RONG_CHU)
-  } else {
-    // Riêng một dòng quá dài (thường là dòng gán danh sách) thì chỉ thu nhỏ dòng đó, các dòng khác giữ chữ to.
-    const doDai = p.dong.map((d) => d.length).sort((a, b) => b - a)
-    const vua = k.w / ((doDai[0] + 6) * RONG_CHU) > coLonNhat * 0.75
-    dai = Math.max(dai, vua ? doDai[0] : Math.max(doDai[1] ?? 0, doDai[0] * 0.68))
-  }
-  const cotSo = String(p.dong.length).length + 3.4
   const caoTrong = k.h - dau - r
-  let co = Math.min(coLonNhat, k.w / ((dai + cotSo + 1) * RONG_CHU))
-  if (p.dong.length * co * 1.55 > caoTrong) co = Math.max(co * 0.68, caoTrong / (p.dong.length * 1.55))
+  const { co, hang, cotSo } = xepDong(ctx, p, k.w, caoTrong, coLonNhat, phongDung)
   const cao = co * 1.55
   const thay = Math.max(1, Math.floor(caoTrong / cao + 0.01))
-  const dauTien = p.dong.length <= thay ? 0 : Math.max(0, Math.min(p.dong.length - thay, p.dang - 1 - Math.floor(thay / 2)))
+  const hDang = Math.max(0, hang.findIndex((h) => h.dong === p.dang - 1))
+  const dauTien = hang.length <= thay ? 0 : Math.max(0, Math.min(hang.length - thay, hDang - Math.floor(thay / 2)))
   const xMa = k.x + cotSo * co * RONG_CHU
   const y0 = k.y + dau + r * 0.5
-  for (let i = dauTien; i < Math.min(p.dong.length, dauTien + thay); i++) {
+  ctx.font = `${co}px ${phongDung}`
+  const o = rongChu(ctx, '0')
+  for (let i = dauTien; i < Math.min(hang.length, dauTien + thay); i++) {
     const y = y0 + (i - dauTien + 0.5) * cao
-    const dang = i + 1 === p.dang
+    const h = hang[i]
+    const dang = h.dong + 1 === p.dang
     if (dang) {
       ctx.fillStyle = phaMau(ctx, c.surface, p.loi ? c.red : c.yellow, 0.55)
-      ctx.fillRect(k.x, y - cao / 2, k.w, cao)
-      ctx.fillStyle = p.loi ? c.red : c.accent
-      const m = co * 0.42
-      ctx.beginPath()
-      ctx.moveTo(k.x + m * 0.8, y - m)
-      ctx.lineTo(k.x + m * 2.4, y)
-      ctx.lineTo(k.x + m * 0.8, y + m)
-      ctx.closePath()
-      ctx.fill()
+      ctx.fillRect(k.x, y - cao / 2 - 0.5, k.w, cao + 1)
+      if (h.tu === 0) {
+        ctx.fillStyle = p.loi ? c.red : c.accent
+        const m = co * 0.42
+        ctx.beginPath()
+        ctx.moveTo(k.x + m * 0.8, y - m)
+        ctx.lineTo(k.x + m * 2.4, y)
+        ctx.lineTo(k.x + m * 0.8, y + m)
+        ctx.closePath()
+        ctx.fill()
+      }
     }
-    ctx.font = `${co * 0.82}px ${PHONG_MA}`
-    ctx.textAlign = 'right'
-    ctx.fillStyle = dang ? c.text : c.muted
-    ctx.fillText(String(i + 1), xMa - co * 0.62, y)
+    if (h.tu === 0) {
+      ctx.font = `${co * 0.82}px ${PHONG_MA}`
+      ctx.textAlign = 'right'
+      ctx.fillStyle = dang ? c.text : c.muted
+      ctx.fillText(String(h.dong + 1), xMa - co * 0.62, y)
+    }
     ctx.textAlign = 'left'
-    const coDong = p.thuong ? co : co * Math.min(1, dai / Math.max(1, p.dong[i].length))
-    ctx.font = `${dang ? 'bold ' : ''}${coDong}px ${phongDung}`
+    ctx.font = `${dang ? 'bold ' : ''}${co}px ${phongDung}`
     if (p.thuong) {
       ctx.fillStyle = c.text
-      ctx.fillText(p.dong[i], xMa, y)
+      ctx.fillText(p.dong[h.dong], xMa, y)
       continue
     }
-    let x = xMa
-    const o = ctx.measureText('0').width
-    for (const m of mauDong(p.dong[i], p.web)) {
-      ctx.fillStyle = mauChu(ctx, mauLoai(m.loai, c), c)
-      ctx.fillText(m.chu, x, y)
-      x += [...m.chu].length * o
+    // Mỗi mẩu cùng màu chỉ vẽ phần nằm trong hàng này (dòng dài được gập xuống).
+    let cot = 0
+    for (const m of mauDong(p.dong[h.dong], p.web)) {
+      const kt = [...m.chu]
+      const [a, b] = [Math.max(cot, h.tu), Math.min(cot + kt.length, h.den)]
+      if (b > a) {
+        ctx.fillStyle = mauChu(ctx, mauLoai(m.loai, c), c)
+        ctx.fillText(kt.slice(a - cot, b - cot).join(''), xMa + (a - h.tu + h.thut) * o, y)
+      }
+      cot += kt.length
     }
   }
-  if (dauTien + thay < p.dong.length) dauBaCham(ctx, k.x + k.w - r * 1.6, k.y + k.h - r * 0.9, co, c)
+  if (dauTien + thay < hang.length) dauBaCham(ctx, k.x + k.w - r * 1.6, k.y + k.h - r * 0.9, co, c)
   if (dauTien > 0) dauBaCham(ctx, k.x + k.w - r * 1.6, k.y + dau + r * 0.7, co, c)
   ctx.restore()
   veKhung(ctx, k.x, k.y, k.w, k.h, r, null, c.ink, 2 * c.line)
   ctx.restore()
 }
 function dauBaCham(ctx: CanvasRenderingContext2D, x: number, y: number, co: number, c: Palette): void {
-  ctx.fillStyle = c.muted
-  for (const d of [-1, 0, 1]) {
+  for (const [d, mau] of [[-1, c.red], [0, c.yellow], [1, c.green]] as const) {
+    ctx.fillStyle = mau
     ctx.beginPath()
-    ctx.arc(x + d * co * 0.35, y, co * 0.11, 0, Math.PI * 2)
+    ctx.arc(x + d * co * 0.6, y, co * 0.19, 0, Math.PI * 2)
     ctx.fill()
   }
 }
@@ -210,21 +272,27 @@ export function veManHinh(ctx: CanvasRenderingContext2D, k: Khung, dong: readonl
   if (k.w < 20 || k.h < 20) return
   ctx.save()
   const r = co * 0.6
-  veKhung(ctx, k.x, k.y, k.w, k.h, r, c.ink, them.moi ? c.yellow : c.ink, (them.moi ? 4 : 2) * c.line)
+  c = { ...c, ink: mauToi(ctx, c), surface: mauSang(ctx, c) } // màn hình luôn nền sẫm chữ sáng, kể cả khi hình có phông tối
+  veKhung(ctx, k.x + 3, k.y + 5, k.w, k.h, r, phaMau(ctx, c.ink, c.surface, 0.25), null)
+  veKhung(ctx, k.x, k.y, k.w, k.h, r, phaMau(ctx, c.ink, c.surface, 0.03), them.moi ? c.yellow : phaMau(ctx, c.ink, c.surface, 0.3), (them.moi ? 4 : 2) * c.line)
   ctx.beginPath()
   ctx.roundRect(k.x, k.y, k.w, k.h, r)
   ctx.clip()
+  // Thanh tiêu đề của cửa sổ.
+  ctx.fillStyle = phaMau(ctx, c.ink, c.surface, 0.16)
+  ctx.fillRect(k.x, k.y, k.w, co * 1.5)
+  dauBaCham(ctx, k.x + k.w - co * 2.6, k.y + co * 0.75, co, c)
   ctx.textBaseline = 'middle'
   ctx.textAlign = 'left'
   ctx.fillStyle = phaMau(ctx, c.ink, c.surface, 0.72)
   phongChu(ctx, c, co * 0.8, true)
-  ctx.fillText(them.tieuDe ?? 'Màn hình', k.x + r, k.y + co * 0.85)
+  ctx.fillText(them.tieuDe ?? 'Màn hình', k.x + r, k.y + co * 0.8)
   const cao = co * 1.35
-  const soDong = Math.max(1, Math.floor((k.h - co * 1.6 - r * 0.4) / cao))
+  const soDong = Math.max(1, Math.floor((k.h - co * 1.7 - r * 0.4) / cao))
   // Dòng quá dài thì xuống hàng như cửa sổ thật.
   phongMa(ctx, co)
-  const rongChu = ctx.measureText('0').width
-  const toiDa = Math.max(6, Math.floor((k.w - 2 * r) / rongChu))
+  const motChu = rongChu(ctx, '0')
+  const toiDa = Math.max(6, Math.floor((k.w - 2 * r) / motChu))
   const cat = (d: string): string[] => {
     const kt = [...d]
     const kq: string[] = []
@@ -234,7 +302,7 @@ export function veManHinh(ctx: CanvasRenderingContext2D, k: Khung, dong: readonl
   const tatCa = [...dong.slice(-soDong).flatMap(cat).map((d) => [d, false] as const), ...(them.loi ? ngatDong(ctx, them.loi, k.w - 2 * r).map((d) => [d, true] as const) : [])].slice(-soDong)
   tatCa.forEach(([d, loi], i) => {
     ctx.fillStyle = loi ? phaMau(ctx, c.red, c.surface, 0.35) : c.surface
-    ctx.fillText(d, k.x + r, k.y + co * 1.75 + cao * (i + 0.35))
+    ctx.fillText(d, k.x + r, k.y + co * 1.85 + cao * (i + 0.35))
   })
   ctx.restore()
 }
@@ -242,15 +310,19 @@ export function veManHinh(ctx: CanvasRenderingContext2D, k: Khung, dong: readonl
 /** Hộp đựng giá trị của một biến: thẻ tên ở trên, giá trị ở giữa, tên kiểu ở dưới. `noi`: biến vừa đổi. */
 export function veHopBien(ctx: CanvasRenderingContext2D, k: Khung, b: { ten: string; giaTri: string; kieu?: string }, c: Palette, co: number, noi = false): void {
   ctx.save()
+  c = giaySang(ctx, c)
   const cao = co * 1.35
   const y = k.y + cao * 0.62
   const h = k.h - cao * 0.62
-  veKhung(ctx, k.x, y, k.w, h, co * 0.4, phaMau(ctx, c.surface, c.yellow, noi ? 0.75 : 0.3), noi ? c.accent : c.ink, (noi ? 4 : 2) * c.line)
+  // Thùng giấy nhìn xiên: mặt trước ghi giá trị, nhãn tên dán trên mép.
+  const day = co * 0.5
+  k = { ...k, w: k.w - day }
+  veHopXien(ctx, k.x, y, k.w, h, day, phaMau(ctx, c.surface, c.yellow, noi ? 0.85 : 0.38), c, noi ? c.accent : c.ink, (noi ? 3 : 1.6) * c.line)
   ctx.textAlign = 'center'
   ctx.textBaseline = 'middle'
   // Thẻ tên dán lên mép trên của hộp.
   phongMa(ctx, co * 0.95, true)
-  const wTen = Math.min(k.w - co * 0.3, ctx.measureText(b.ten).width + co)
+  const wTen = Math.min(k.w - co * 0.3, rongChu(ctx, b.ten) + co)
   veKhung(ctx, k.x + (k.w - wTen) / 2, k.y, wTen, cao, co * 0.35, noi ? c.accent : c.surface, noi ? c.accent : c.ink, 1.6 * c.line)
   ctx.fillStyle = noi ? c.surface : c.text
   chuVua(ctx, b.ten, k.x + k.w / 2, k.y + cao * 0.53, wTen - co * 0.4, co * 0.95, PHONG_MA, true)
@@ -259,7 +331,7 @@ export function veHopBien(ctx: CanvasRenderingContext2D, k: Khung, b: { ten: str
   chuVua(ctx, b.giaTri, k.x + k.w / 2, k.y + cao + (k.h - cao - coKieu) / 2, k.w - co * 0.7, co * 1.3, PHONG_MA, true)
   if (b.kieu) {
     ctx.fillStyle = c.muted
-    chuVua(ctx, b.kieu, k.x + k.w / 2, k.y + k.h - co * 0.7, k.w - co * 0.4, co * 0.82, c.font)
+    chuVua(ctx, b.kieu, k.x + k.w / 2, k.y + k.h - co * 0.7, k.w - co * 0.5, co * 0.8, c.font)
   }
   ctx.restore()
 }
@@ -340,8 +412,10 @@ interface VungVe {
   muc: MucVe[]
 }
 
+/** Hộp biến nhỏ hơn cỡ này thì bỏ dòng tên kiểu, dành chỗ cho giá trị. */
+const boKieu = (co: number) => co < 9
 /** Xếp chỗ cho mọi biến trong khung rộng `w` với cỡ chữ `co`. Trả về cả chiều cao cần dùng. */
-function xepBoNho(ctx: CanvasRenderingContext2D, khung: readonly KhungHien[], doi: readonly { ten: string; chiSo?: number }[], w: number, co: number, hienTen: boolean): { vung: VungVe[]; cao: number } {
+function xepCot(ctx: CanvasRenderingContext2D, khung: readonly KhungHien[], doi: readonly { ten: string; chiSo?: number }[], w: number, co: number, hienTen: boolean): { vung: VungVe[]; cao: number } {
   const vung: VungVe[] = []
   let y = 0
   khung.forEach((f, fi) => {
@@ -376,11 +450,12 @@ function xepBoNho(ctx: CanvasRenderingContext2D, khung: readonly KhungHien[], do
         y += h + co * 0.4
       } else {
         phongMa(ctx, co * 1.3, true)
-        const rong = Math.min(w - 2 * le, Math.max(co * 5.4, ctx.measureText(b.giaTri).width + co * 1.4))
+        const rong = Math.min(w - 2 * le, Math.max(co * (boKieu(co) ? 3.8 : 5.4), rongChu(ctx, b.giaTri) + co * 1.4))
         if (x > le && x + rong > w - le) xuong()
-        muc.push({ k: { x, y, w: rong, h: co * 4.7 }, b, kieu: 'hop', noi })
+        const cao = co * (boKieu(co) ? 3.7 : 4.7)
+        muc.push({ k: { x, y, w: rong, h: cao }, b, kieu: 'hop', noi })
         x += rong + co * 0.7
-        caoHang = co * 4.7
+        caoHang = cao
       }
     }
     xuong()
@@ -391,11 +466,33 @@ function xepBoNho(ctx: CanvasRenderingContext2D, khung: readonly KhungHien[], do
   return { vung, cao: y }
 }
 
+/** Như `xepCot`, nhưng khung dẹt mà có hai vùng (chương trình chính và hàm) thì đặt cạnh nhau, chia bề ngang theo số biến. */
+function xepBoNho(ctx: CanvasRenderingContext2D, khung: readonly KhungHien[], doi: readonly { ten: string; chiSo?: number }[], k: Khung, co: number, hienTen: boolean): { vung: VungVe[]; cao: number } {
+  if (!hienTen || khung.length !== 2 || k.w < k.h * 1.8) return xepCot(ctx, khung, doi, k.w, co, hienTen)
+  const [n1, n2] = khung.map((f) => Math.max(1.2, f.bien.length))
+  const ho = co * 0.6
+  const w1 = ((k.w - ho) * n1) / (n1 + n2)
+  const [a, b] = [xepCot(ctx, [khung[0]], [], w1, co, true), xepCot(ctx, [khung[1]], doi, k.w - ho - w1, co, true)]
+  const cao = Math.max(a.cao, b.cao)
+  const doiCho = (v: VungVe, dx: number, dang: boolean): VungVe => ({ ...v, dang, k: { ...v.k, x: v.k.x + dx, h: cao - co * 0.5 }, muc: v.muc.map((m) => ({ ...m, k: { ...m.k, x: m.k.x + dx } })) })
+  return { vung: [...a.vung.map((v) => doiCho(v, 0, false)), ...b.vung.map((v) => doiCho(v, w1 + ho, true))], cao }
+}
+
+const nhoCoBoNho = taoNho<number>()
 /** Cỡ chữ lớn nhất (tới 1,5 lần cỡ thường) để mọi biến còn nằm gọn trong khung. */
 export function coVuaBoNho(ctx: CanvasRenderingContext2D, k: Khung, khung: readonly KhungHien[], coLonNhat: number, hienTen: boolean): number {
-  let co = coLonNhat * 1.5
-  while (co > 6 && xepBoNho(ctx, khung, [], k.w, co, hienTen).cao > k.h) co *= 0.93
-  return co
+  const bien = khung.map((f) => f.bien.map((b) => (b.hang ? `B${b.hang.length}x${Math.max(...b.hang.map((h) => h.length))}` : b.muc ? 'D' : b.giaTri)).join('\t')).join('\n')
+  return nhoCoBoNho([k.w.toFixed(1), k.h.toFixed(1), coLonNhat, hienTen, bien].join('|'), () => {
+    let co = coLonNhat * 1.5
+    while (co > 6 && xepBoNho(ctx, khung, [], k, co, hienTen).cao > k.h) co *= 0.93
+    return co
+  })
+}
+
+/** Tấm kệ gỗ để các thùng biến đứng lên. */
+function veKe(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, co: number, c: Palette): void {
+  const g = giaySang(ctx, c)
+  veHopXien(ctx, x, y, w - co * 0.5, co * 0.34, co * 0.5, phaMau(ctx, phaMau(ctx, c.yellow, c.red, 0.35), g.ink, 0.28), g, g.ink, 1.4 * c.line)
 }
 
 /** Bộ nhớ: mỗi biến một hộp, danh sách là dãy ô, mỗi lần gọi hàm là một vùng riêng. Tự thu nhỏ cho vừa khung. */
@@ -406,22 +503,23 @@ export function veBoNho(
   doi: readonly { ten: string; chiSo?: number }[],
   c: Palette,
   coLonNhat: number,
-  them: { trong?: string; hienTen?: boolean; co?: number; conTro?: Readonly<Record<string, readonly string[]>> } = {},
+  them: { trong?: string; hienTen?: boolean; co?: number; conTro?: Readonly<Record<string, readonly string[]>>; u?: number } = {},
 ): void {
   const hienTen = them.hienTen ?? khung.length > 1
   let co = them.co ?? coVuaBoNho(ctx, k, khung, coLonNhat, hienTen)
-  let xep = xepBoNho(ctx, khung, doi, k.w, co, hienTen)
+  let xep = xepBoNho(ctx, khung, doi, k, co, hienTen)
   while (xep.cao > k.h && co > 6) {
     co *= 0.93
-    xep = xepBoNho(ctx, khung, doi, k.w, co, hienTen)
+    xep = xepBoNho(ctx, khung, doi, k, co, hienTen)
   }
   ctx.save()
   ctx.translate(k.x, k.y + Math.max(0, Math.min((k.h - xep.cao) / 2, co * 1.2)))
   if (khung.every((f) => f.bien.length === 0) && them.trong) {
+    if (!hienTen && k.h > coLonNhat * 4) veKe(ctx, 0, k.h * 0.5 + coLonNhat * 1.2, k.w, coLonNhat, c)
     ctx.fillStyle = c.muted
     ctx.textAlign = 'center'
     ctx.textBaseline = 'middle'
-    chuVua(ctx, them.trong, k.w / 2, k.h * 0.4, k.w * 0.94, coLonNhat, c.font)
+    chuVua(ctx, them.trong, k.w / 2, k.h * 0.5, k.w * 0.94, coLonNhat, c.font)
   }
   for (const v of xep.vung) {
     if (hienTen) {
@@ -432,9 +530,11 @@ export function veBoNho(
       chuVua(ctx, v.ten, v.k.x + co * 0.7, v.k.y + co * 0.9, v.k.w - co * 1.4, co * 0.95, c.font, true)
     }
     const giaTri = new Map(v.muc.map((m) => [m.b.ten, m.b.giaTri]))
+    // Các thùng cùng hàng đứng trên một tấm kệ gỗ.
+    if (!hienTen) for (const y of new Set(v.muc.flatMap((m) => (m.kieu === 'hop' ? [m.k.y + m.k.h] : [])))) veKe(ctx, 0, y, k.w, co, c)
     for (const m of v.muc) {
       if (m.kieu === 'hop') {
-        veHopBien(ctx, m.k, { ten: m.b.ten, giaTri: m.b.giaTri, kieu: TEN_KIEU_NGAN[m.b.kieu] ?? m.b.kieu }, c, co, m.noi)
+        veHopBien(ctx, m.noi ? { ...m.k, y: m.k.y - (1 - (them.u ?? 1)) * co * 0.7 } : m.k, { ten: m.b.ten, giaTri: m.b.giaTri, kieu: boKieu(co) ? undefined : (TEN_KIEU_NGAN[m.b.kieu] ?? m.b.kieu) }, c, co, m.noi)
         continue
       }
       ctx.textAlign = 'left'
@@ -442,7 +542,7 @@ export function veBoNho(
       ctx.fillStyle = m.noi ? mauChu(ctx, c.accent, c) : c.text
       phongMa(ctx, co * 1.05, true)
       ctx.fillText(m.b.ten, m.k.x, m.k.y + co * 0.6)
-      const rongTen = ctx.measureText(m.b.ten).width
+      const rongTen = rongChu(ctx, m.b.ten)
       ctx.fillStyle = c.muted
       phongChu(ctx, c, co * 0.78)
       const n = (m.b.hang ?? m.b.muc!).length
@@ -469,11 +569,8 @@ export function veBoNho(
   ctx.restore()
 }
 
-/** Nền phẳng của cả khung hình. */
-export function nenPhang(ctx: CanvasRenderingContext2D, { width, height, palette: c }: View, dam = 0.35): void {
-  ctx.fillStyle = phaMau(ctx, c.surface, c.sky, dam)
-  ctx.fillRect(0, 0, width, height)
-}
+/** Nền của cả khung hình: phông mà bài đã chọn. */
+export const nenPhang = (ctx: CanvasRenderingContext2D, view: View): void => vePhongNen(ctx, view)
 
 /** Một hàng thẻ biến gọn `ten = giaTri`, căn giữa trong khung, tự thu nhỏ cho vừa. Dùng khi hình chính là một cảnh khác, bộ nhớ chỉ là phần phụ. */
 export function veDayBien(ctx: CanvasRenderingContext2D, k: Khung, bien: readonly { ten: string; giaTri: string; noi?: boolean }[], c: Palette, coLonNhat: number): void {
@@ -498,27 +595,39 @@ export function veDayBien(ctx: CanvasRenderingContext2D, k: Khung, bien: readonl
 }
 
 /** Thuật toán viết bằng lời: mỗi bước một đoạn, tự xuống hàng, bước đang làm được tô và có mũi tên. `phu`: số cấp thụt vào của từng bước. */
+const nhoXepBuoc = taoNho<{ co: number; doan: string[][]; tong: number }>()
 export function veCacBuoc(ctx: CanvasRenderingContext2D, k: Khung, p: { buoc: readonly string[]; dang: number; phu?: readonly number[] }, c: Palette, coLonNhat: number): void {
   if (k.w < 20 || k.h < 20) return
   ctx.save()
   const r = coLonNhat * 0.6
   veKhung(ctx, k.x, k.y, k.w, k.h, r, c.surface, null)
-  let co = coLonNhat
-  let doan: string[][] = []
+  const { co, doan, tong } = nhoXepBuoc([k.w.toFixed(1), k.h.toFixed(1), coLonNhat, c.font, p.phu?.join(), ...p.buoc].join('|'), () => {
+    let co = coLonNhat
+    for (;;) {
+      phongChu(ctx, c, co, true) // đo bằng chữ đậm cho chắc vì bước đang làm in đậm
+      const doan = p.buoc.map((b, i) => ngatDong(ctx, b, k.w - co * 2.4 - (p.phu?.[i] ?? 0) * co * 1.1))
+      const tong = doan.reduce((t, d) => t + d.length * co * 1.28 + co * 0.62, 0)
+      if (tong <= k.h - r || co <= CO_DOC) return { co, doan, tong }
+      co *= 0.95
+    }
+  })
   const thut = (i: number) => (p.phu?.[i] ?? 0) * co * 1.1
-  const xep = () => {
-    phongChu(ctx, c, co, true) // đo bằng chữ đậm cho chắc vì bước đang làm in đậm
-    doan = p.buoc.map((b, i) => ngatDong(ctx, b, k.w - co * 2.4 - thut(i)))
-    return doan.reduce((t, d) => t + d.length * co * 1.28 + co * 0.62, 0)
-  }
-  while (xep() > k.h - r && co > 6) co *= 0.95
-  const du = Math.max(0, k.h - r - xep()) / (p.buoc.length + 1)
+  const du = Math.max(0, k.h - r - tong) / (p.buoc.length + 1)
   const them = Math.min(du, co * 0.5)
-  let y = k.y + r * 0.5 + them
+  const caoCua = (d: readonly string[]) => d.length * co * 1.28 + co * 0.62
+  // Dài hơn khung thì cuộn cho bước đang làm nằm giữa.
+  const thua = tong - (k.h - r)
+  const truocDo = doan.slice(0, Math.max(0, p.dang - 1)).reduce((t, d) => t + caoCua(d), 0)
+  const cuon = thua > 0 ? Math.max(0, Math.min(thua, truocDo + caoCua(doan[Math.max(0, p.dang - 1)]) / 2 - (k.h - r) / 2)) : 0
+  let y = k.y + r * 0.5 + them - cuon
+  ctx.save()
+  ctx.beginPath()
+  ctx.roundRect(k.x, k.y, k.w, k.h, r)
+  ctx.clip()
   ctx.textAlign = 'left'
   ctx.textBaseline = 'middle'
   doan.forEach((d, i) => {
-    const h = d.length * co * 1.28 + co * 0.62
+    const h = caoCua(d)
     const dang = i + 1 === p.dang
     if (dang) {
       ctx.fillStyle = phaMau(ctx, c.surface, c.yellow, 0.55)
@@ -538,6 +647,9 @@ export function veCacBuoc(ctx: CanvasRenderingContext2D, k: Khung, p: { buoc: re
     d.forEach((chu, j) => ctx.fillText(chu, k.x + co * 1.6 + thut(i), y + co * 0.31 + (j + 0.5) * co * 1.28))
     y += h + them
   })
+  if (cuon < thua - 1) dauBaCham(ctx, k.x + k.w - r * 1.6, k.y + k.h - r * 0.9, co, c)
+  if (cuon > 1) dauBaCham(ctx, k.x + k.w - r * 1.6, k.y + r * 0.7, co, c)
+  ctx.restore()
   veKhung(ctx, k.x, k.y, k.w, k.h, r, null, c.ink, 2 * c.line)
   ctx.restore()
 }

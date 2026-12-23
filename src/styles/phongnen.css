@@ -1,0 +1,28 @@
+/*
+ * Hình có phông tối (thành phố số ban đêm, bảng mạch, bản vẽ, màn hình dòng lệnh): canvas khai báo lại bộ màu cho riêng nó.
+ * Code vẽ vẫn đọc cùng tên biến (xem useCanvasRenderer), nên chữ và nét tự sáng lên trên nền tối. Chỉ dùng ở giao diện Sinh động.
+ */
+:root[data-theme='sinhdong'] .canvas-sim.nen-toi {
+  --surface: #141a45;
+  --text: #f2f5ff;
+  --text-h: #ffffff;
+  --text-muted: #b9c4f0;
+  --ink: #dfe7ff;
+  --accent: #ffb547;
+  --grid: #35407f;
+  --sky: #1c2a78;
+  --ground: #1d5a5e;
+  --c-blue: #4db3ff;
+  --c-red: #ff7583;
+  --c-green: #3fdc97;
+  --c-yellow: #ffd34d;
+  --c-purple: #a78bff;
+  --fg: var(--text);
+  --muted: var(--text-muted);
+  --vector-v: var(--c-blue);
+  --vector-a: var(--c-red);
+  --vector-f: var(--c-green);
+  --particle-1: var(--c-yellow);
+  --particle-2: var(--c-purple);
+  --particle-3: var(--c-green);
+}

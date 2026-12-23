@@ -1,56 +1,49 @@
 import type { AnySimDefinition } from '../models/types.ts'
-import { useRunnerUi } from '../viewmodels/useRunnerUi.ts'
+import { useRunnerChon } from '../viewmodels/useRunnerUi.ts'
 import { useSimRunner } from '../viewmodels/useSimRunner.ts'
-import { ContentView } from './ContentView.tsx'
+import { useTia } from '../viewmodels/useTia.ts'
+import { BangTia } from './BangTia.tsx'
 import { ControlBar } from './ControlBar.tsx'
 import { LoiKe } from './LoiKe.tsx'
 import { KhungHinh } from './NutGocNhin.tsx'
-import { ParamPanel } from './ParamPanel.tsx'
-import { Readouts } from './Readouts.tsx'
+import { SanChoi } from './SanChoi.tsx'
 import { ThanhBuoc } from './ThanhBuoc.tsx'
-import { TimeGraph } from './TimeGraph.tsx'
-import { Tutor } from './Tutor.tsx'
+import { ThanhTia } from './ThanhTia.tsx'
 
-/** Trang chạy một bài: canvas + điều khiển + tham số + số hiển thị + đồ thị + nội dung. Dùng `key={def.id}`. */
-export function SimStage({ def, autoStart = true }: { def: AnySimDefinition; autoStart?: boolean }) {
+/**
+ * Trang bài trên máy tính và máy chiếu: một bàn làm việc vừa đúng màn hình. Bên trái là hình với lời kể và nút chạy,
+ * bên phải là một bảng duy nhất, nội dung tùy tia đang chọn ở dải quang phổ sát mép. Dùng `key={def.id}`.
+ */
+export function SimStage({ def, autoStart = true, moBang = true }: { def: AnySimDefinition; autoStart?: boolean; moBang?: boolean }) {
   const runner = useSimRunner(def, autoStart)
-  const haiHinh = useRunnerUi(runner).haiHinh && runner.hinhPhu() !== null
-  const buoc = runner.buocDay()
-  const hienSoLieu = !buoc || buoc.soLieu === true
+  const haiHinh = useRunnerChon(runner, (ui) => ui.haiHinh)
+  const buoc = useRunnerChon(runner, (ui) => ui.params.buoc)
+  const dk = useTia(def, buoc, moBang)
 
   return (
-    <div className="bai">
-      <div className={haiHinh ? 'bai-luoi hai-hinh' : 'bai-luoi'}>
-        <div className="o-canvas">
-          <figure className="hinh">
+    <div className={`ban ban-${dk.tia}${dk.mo ? ' co-bang' : ''}`}>
+      {dk.tia === 'tao' && def.san ? (
+        <SanChoi san={def.san} runner={runner} />
+      ) : (
+        <>
+          <section className="ban-hinh" aria-label="Mô phỏng">
             <ThanhBuoc runner={runner} />
-            <LoiKe runner={runner} />
-            <KhungHinh runner={runner} />
-            <figcaption className="nhan-hinh">{def.title}</figcaption>
-          </figure>
-        </div>
-        {def.mode === 'time' && (
-          <div className="o-dieukhien">
-            <ControlBar runner={runner} />
-          </div>
-        )}
-        <aside className="o-bang">
-          <Tutor def={def} runner={runner} />
-          <ParamPanel runner={runner} />
-          {hienSoLieu && <Readouts runner={runner} />}
-        </aside>
-        {hienSoLieu && def.graphs && def.graphs.length > 0 && (
-          <div className="o-dothi">
-            {def.graphs.map((g, i) => (
-              <figure key={g.title} className="hinh">
-                <TimeGraph runner={runner} index={i} />
-                <figcaption className="nhan-hinh">{g.title}</figcaption>
+            <div className="o-canvas">
+              <figure className={haiHinh && runner.hinhPhu() !== null ? 'hinh hai-hinh' : 'hinh'}>
+                <KhungHinh runner={runner} />
+                <LoiKe runner={runner} />
               </figure>
-            ))}
-          </div>
-        )}
-      </div>
-      <ContentView markdown={def.content} nhap={def.chuaDuyet} />
+            </div>
+            {def.mode === 'time' && <ControlBar runner={runner} />}
+          </section>
+          {dk.mo && (
+            <aside className="ban-bang" aria-label={dk.cac.find((t) => t.id === dk.tia)!.ten}>
+              <BangTia runner={runner} dk={dk} />
+            </aside>
+          )}
+        </>
+      )}
+      <ThanhTia dk={dk} thu />
     </div>
   )
 }

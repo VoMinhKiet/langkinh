@@ -1,7 +1,6 @@
 // Vẽ bài kể theo cảnh bằng sân khấu (veSan), bước chơi thì vẽ trò xếp thẻ.
 import type { KeVaChoi, PhuKe } from '../models/keVaChoi.ts'
-import { NHIP_KE } from '../models/kichBan.ts'
-import { sangBuocSau } from '../models/tungDong.ts'
+import { buocCu, vaoBuoc } from '../models/tungDong.ts'
 import type { KeoDef, LoiKe, Params, View } from '../models/types.ts'
 import { veBangNho } from './veBangNho.ts'
 import { veKhoiLenh } from './veKhoiLenh.ts'
@@ -10,13 +9,13 @@ import { vatTai, veSan, type San } from './veSan.ts'
 import { nenSoDo, veSoDoKhoi } from './veSoDoKhoi.ts'
 import { coChu, khungPhu, nenPhang, veCacBuoc, veChuongTrinh } from './veTin.ts'
 
-export function veKe<C extends LoiKe>(ctx: CanvasRenderingContext2D, s: KeVaChoi<C>, view: View, san: (c: C) => San, phan = 0.35): void {
+export function veKe<C extends LoiKe>(ctx: CanvasRenderingContext2D, s: KeVaChoi<C>, view: View, san: (c: C) => San): void {
   if (s.the) return vePhanLoai(ctx, s.the, view)
   // Cảnh có hình thứ hai thì góc trên phải có nút bật hình đó: chừa một hàng cho nút.
   const san1 = (c: C): San => { const x = san(c); return x.chua === undefined && (c as { phu?: PhuKe }).phu ? { ...x, chua: true } : x }
-  const a = san1(s.canh[s.i])
-  const u = sangBuocSau(s, NHIP_KE, phan)
-  veSan(ctx, view, a, u > 0 ? san1(s.canh[s.i + 1]) : a, u)
+  const b = san1(s.canh[s.i])
+  const u = vaoBuoc(s)
+  veSan(ctx, view, u < 1 ? san1(s.canh[buocCu(s)]) : b, b, u)
 }
 /** Hình thứ hai: chương trình, các bước bằng lời hoặc bảng của cảnh đang xem. */
 export function vePhuKe<C extends LoiKe & { phu?: PhuKe }>(ctx: CanvasRenderingContext2D, s: KeVaChoi<C>, _p: Params, view: View): void {

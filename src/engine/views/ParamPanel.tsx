@@ -1,7 +1,7 @@
 import { useState, useSyncExternalStore, type KeyboardEvent } from 'react'
 import { formatDecimal, parseDecimal } from '../models/decimal.ts'
 import { chuSoHienThi, chuanHoa, goiYNhap, khoangNhap } from '../models/param.ts'
-import { useRunnerUi } from '../viewmodels/useRunnerUi.ts'
+import { useRunnerUiThua } from '../viewmodels/useRunnerUi.ts'
 import type { SimRunner } from '../viewmodels/SimRunner.ts'
 
 /**
@@ -9,7 +9,7 @@ import type { SimRunner } from '../viewmodels/SimRunner.ts'
  * Ô nhập là ô chữ (không phải type=number) để hiện và nhận dấu phẩy như SGK ("9,8"), nhận cả dấu chấm.
  */
 export function ParamPanel({ runner }: { runner: SimRunner }) {
-  const ui = useRunnerUi(runner)
+  const ui = useRunnerUiThua(runner)
   // Chữ người dùng đang gõ trong ô số, để gõ dở dang (vd "-" hoặc rỗng) không bị ghi đè.
   const [drafts, setDrafts] = useState<Record<string, string>>({})
   const daDoi = useSyncExternalStore(runner.subscribeUi, runner.hasChangedParams)

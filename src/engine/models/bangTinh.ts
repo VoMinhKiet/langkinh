@@ -374,8 +374,3 @@ function viet(v: KetQuaO, ngan: string, thapPhan: string): string {
   const [a, b] = s.split('.')
   return a.replace(/\B(?=(\d{3})+$)/g, ngan) + (b ? thapPhan + b : '')
 }
-
-/** Vị trí của một ô so với ô khác, tính theo bước lên xuống trái phải (để đi con trỏ). */
-export function trongKhoi(cot: number, hang: number, v: { dau: DiaChi; cuoi: DiaChi }): boolean {
-  return cot >= Math.min(v.dau.cot, v.cuoi.cot) && cot <= Math.max(v.dau.cot, v.cuoi.cot) && hang >= Math.min(v.dau.hang, v.cuoi.hang) && hang <= Math.max(v.dau.hang, v.cuoi.hang)
-}

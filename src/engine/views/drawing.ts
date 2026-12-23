@@ -40,7 +40,16 @@ export function drawArrow(
 }
 
 /** Đọc màu CSS bất kỳ thành [đỏ, lục, lam] 0–255 (nhờ canvas tự chuẩn hóa về #rrggbb). */
-export function mauRgb(ctx: CanvasRenderingContext2D, mau: string): [number, number, number] {
+const nhoRgb = new Map<string, readonly [number, number, number]>()
+export function mauRgb(ctx: CanvasRenderingContext2D, mau: string): readonly [number, number, number] {
+  let kq = nhoRgb.get(mau)
+  if (!kq) {
+    if (nhoRgb.size > 2000) nhoRgb.clear()
+    nhoRgb.set(mau, (kq = docRgb(ctx, mau)))
+  }
+  return kq
+}
+function docRgb(ctx: CanvasRenderingContext2D, mau: string): [number, number, number] {
   ctx.save()
   ctx.fillStyle = mau
   const hex = String(ctx.fillStyle)
@@ -49,10 +58,75 @@ export function mauRgb(ctx: CanvasRenderingContext2D, mau: string): [number, num
   return [(n >> 16) & 255, (n >> 8) & 255, n & 255]
 }
 
-/** Pha hai màu của giao diện: t = 0 là màu a, t = 1 là màu b. */
+/**
+ * Bề rộng của chữ theo phông đang đặt. Bề rộng tỉ lệ thuận với cỡ chữ (đã đo, lệch dưới 0,001%), nên mỗi chuỗi chỉ đo một lần
+ * ở cỡ chuẩn rồi nhân lên. Nhờ vậy dò cỡ chữ vừa khung không bắt trình duyệt dựng phông cho từng cỡ thử.
+ */
+const CO_CHUAN = 32
+const nhoRong = new Map<string, Map<string, number>>()
+const nhoPhong = new Map<string, { chuan: string; co: number }>()
+export function rongChu(ctx: CanvasRenderingContext2D, chu: string): number {
+  const phong = String(ctx.font)
+  let p = nhoPhong.get(phong)
+  if (!p) {
+    if (nhoPhong.size > 2000) nhoPhong.clear()
+    const co = parseFloat(/([\d.]+)px/.exec(phong)?.[1] ?? '') || CO_CHUAN
+    nhoPhong.set(phong, (p = { chuan: phong.replace(/[\d.]+px/, `${CO_CHUAN}px`), co }))
+  }
+  return (rongChuan(ctx, p.chuan, chu, phong) * p.co) / CO_CHUAN
+}
+/** Như `rongChu` nhưng nói thẳng phông và cỡ, khỏi đọc `ctx.font` (trình duyệt phải ghép lại chuỗi phông, gọi vài trăm lần mỗi khung là đáng kể). */
+export function rongChuCo(ctx: CanvasRenderingContext2D, chu: string, dam: boolean, co: number, phong: string): number {
+  return (rongChuan(ctx, `${dam ? 'bold ' : ''}${CO_CHUAN}px ${phong}`, chu) * co) / CO_CHUAN
+}
+function rongChuan(ctx: CanvasRenderingContext2D, chuan: string, chu: string, traLai?: string): number {
+  let kho = nhoRong.get(chuan)
+  if (!kho) nhoRong.set(chuan, (kho = new Map()))
+  let rong = kho.get(chu)
+  if (rong === undefined) {
+    if (kho.size > 3000) kho.clear()
+    ctx.font = chuan
+    kho.set(chu, (rong = ctx.measureText(chu).width))
+    if (traLai !== undefined) ctx.font = traLai
+  }
+  return rong
+}
+
+/**
+ * Nhớ kết quả dàn chữ (cỡ chữ vừa khung, chỗ ngắt dòng). Tìm cỡ vừa khung phải đo chữ hàng trăm lần, mà nội dung chỉ đổi
+ * khi sang bước mới, nên mỗi khung hình chỉ cần tra lại. `khoa` phải chứa mọi thứ ảnh hưởng tới kết quả.
+ */
+export function taoNho<T>(toiDa = 200): (khoa: string, tinh: () => T) => T {
+  const kho = new Map<string, T>()
+  return (khoa, tinh) => {
+    let kq = kho.get(khoa)
+    if (kq === undefined) {
+      if (kho.size >= toiDa) kho.clear()
+      kho.set(khoa, (kq = tinh()))
+    }
+    return kq
+  }
+}
+
+/** Pha hai màu của giao diện: t = 0 là màu a, t = 1 là màu b. Nhớ kết quả vì mỗi khung hình gọi rất nhiều lần. */
+const nhoPha = new Map<string, string>()
 export function phaMau(ctx: CanvasRenderingContext2D, a: string, b: string, t: number): string {
+  const khoa = `${a}|${b}|${t}`
+  let kq = nhoPha.get(khoa)
+  if (kq === undefined) {
+    if (nhoPha.size > 3000) nhoPha.clear()
+    nhoPha.set(khoa, (kq = tinhPha(ctx, a, b, t)))
+  }
+  return kq
+}
+function tinhPha(ctx: CanvasRenderingContext2D, a: string, b: string, t: number): string {
   const u = mauRgb(ctx, a)
   const v = mauRgb(ctx, b)
+  // Vàng pha thẳng với nền xanh đêm ra màu bùn: chuyển sang hổ phách cho tươi và chữ sáng còn đọc được.
+  if (t > 0.1 && t < 0.95 && u[0] + u[1] + u[2] < 200 && v[0] > 200 && v[1] > 140 && v[2] < 120) {
+    const m = t ** 0.8
+    return `rgb(${[235, 135, 25].map((k, i) => Math.round(k * m + u[i] * (1 - m) * 0.7)).join(', ')})`
+  }
   return `rgb(${u.map((k, i) => Math.round(k + (v[i] - k) * t)).join(', ')})`
 }
 
@@ -64,7 +138,7 @@ export function drawBang(ctx: CanvasRenderingContext2D, dong: readonly string[],
   let rong = 0
   for (let i = 0; i < dong.length; i++) {
     ctx.font = phong(i)
-    rong = Math.max(rong, ctx.measureText(dong[i]).width)
+    rong = Math.max(rong, rongChu(ctx, dong[i]))
   }
   const h = cao * dong.length + le
   ctx.save()

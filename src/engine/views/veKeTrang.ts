@@ -1,5 +1,5 @@
 // Vẽ bài kể trang web: khung trình duyệt chiếm cả hình chính, mã nguồn ở hình thứ hai.
-import { khop, moiNut, type NutHtml } from '../models/html.ts'
+import { khop, type NutHtml } from '../models/html.ts'
 import type { CanhTrang } from '../models/keTrang.ts'
 import type { View } from '../models/types.ts'
 import type { TenBieuTuong } from './bieuTuong.ts'
@@ -24,11 +24,4 @@ export function veKeTrang(ctx: CanvasRenderingContext2D, view: View, c: CanhTran
   const trong = veTrinhDuyet(ctx, k, { ten: c.ten ?? '', diaChi: c.diaChi, hinh: t.hinh, ...(t.khung ? {} : { le: chuaNut(view) * 2.35, cao: chuaNut(view) - le }) }, view.palette, co * 0.8)
   const chon = c.chon
   return veHtml(ctx, trong, { ma: c.ma, css: c.css, du: c.du, dang: c.dang, nhap: c.nhap, co: co * (t.phong ?? 1.15), anh: t.anh, chiChuot: t.chiChuot, noi: chon ? (n) => chon.split(',').some((x) => khop(n, x.trim())) : undefined }, view.palette)
-}
-/** Phần tử nằm dưới con trỏ, sâu nhất trước. */
-export function nutTai(goc: NutHtml, vien: ReturnType<typeof veHtml>, x: number, y: number): NutHtml | null {
-  return moiNut(goc).reverse().find((n) => {
-    const o = vien.get(n)
-    return !!o && x >= o.x && x <= o.x + o.w && y >= o.y && y <= o.y + o.h
-  }) ?? null
 }

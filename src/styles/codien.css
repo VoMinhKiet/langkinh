@@ -128,7 +128,7 @@ html[data-theme='codien'] .o-canvas .hinh {
 html[data-theme='codien'] .loi-ke {
   color: var(--paper-ink);
   background: transparent;
-  border-color: var(--paper-edge);
+  border-color: transparent;
 }
 
 /* Nhãn và nút nằm đè lên hình: nền giấy để đọc được trên mọi màu. */
@@ -137,15 +137,6 @@ html[data-theme='codien'] .o-hinh .nut-goc-nhin {
   color: var(--paper-ink);
   background: var(--paper);
   border-color: var(--paper-muted);
-}
-
-html[data-theme='codien'] .thanh-buoc .nut { border-color: var(--paper-muted, var(--paper-ink)); }
-
-html[data-theme='codien'] .thanh-buoc .nut-buoc[aria-current='step'],
-html[data-theme='codien'] .thanh-buoc .nut-buoc-sau:not(:disabled) {
-  color: var(--paper);
-  background: var(--paper-accent);
-  border-color: var(--paper-accent);
 }
 
 html[data-theme='codien'] .loi-ke-nhan {
@@ -267,3 +258,15 @@ html.projector[data-theme='codien'] .ten-app,
 html.projector[data-theme='codien'] .nut {
   text-shadow: none;
 }
+
+/* Bước đang mở và nút "Bước sau": phấn vàng tô kín. */
+html[data-theme='codien'] .thanh-buoc .nut-buoc[aria-current='step'],
+html[data-theme='codien'] .thanh-buoc .nut-buoc-sau:not(:disabled) {
+  color: var(--on-accent);
+  background: var(--accent);
+  border-color: var(--accent);
+  text-shadow: none;
+}
+/* Khung gỗ quanh màn hình che một dải ở mép: thanh đầu trang bài lùi xuống bấy nhiêu. */
+html[data-theme='codien']:not(.projector) .trang:has(.ban) { padding-top: 0.35rem; }
+html[data-theme='codien']:not(.projector) .ban { height: calc(100vh - 5.7rem); height: calc(100svh - 5.7rem); }

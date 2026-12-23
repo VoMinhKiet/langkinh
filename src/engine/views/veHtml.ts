@@ -2,7 +2,7 @@
 import { conNut, cssTrong, docCss, docHtml, luoiBang, px, soMuc, tinhKieu, type Kieu, type NutHtml, type QuyTac } from '../models/html.ts'
 import type { Palette } from '../models/types.ts'
 import { BIEU_TUONG, veBieuTuong, type TenBieuTuong } from './bieuTuong.ts'
-import { phaMau } from './drawing.ts'
+import { phaMau, rongChu } from './drawing.ts'
 import { chuVua, veKhung, type Khung } from './veTin.ts'
 
 type Ctx = CanvasRenderingContext2D
@@ -47,6 +47,14 @@ function dan(ctx: Ctx, p: TrangVe, x0: number, y0: number, w0: number, s: number
       vien.set(n, { x, y, w: Math.max(cu.x + cu.w, o.x + o.w) - x, h: Math.max(cu.y + cu.h, o.y + o.h) - y })
     }
   }
+  // Màu nền của body phủ cả vùng trang chứ không dừng ở chỗ hết chữ, giống trình duyệt thật.
+  const nenTrang = tatCa(goc).find((n) => n.the === 'body')
+  const mauTrang = nenTrang && kieu.get(nenTrang)?.nen
+  if (mauTrang)
+    ve.push(() => {
+      ctx.fillStyle = mauTrang
+      ctx.fillRect(x0 - 1, y0 - 1, w0 + 2, 1e5)
+    })
   const nenVien = (o: O, k: Kieu) => {
     if (k.nen) {
       ctx.fillStyle = k.nen
@@ -76,11 +84,11 @@ function dan(ctx: Ctx, p: TrangVe, x0: number, y0: number, w0: number, s: number
         continue
       }
       ctx.font = phongCua(k, c, s)
-      const cach = ctx.measureText(' ').width
+      const cach = rongChu(ctx, ' ')
       const f = ctx.font
       for (const t of x.match(/[ \t\r\n]+|[^ \t\r\n]+/g) ?? []) {
         const trang = /^[ \t\r\n]/.test(t)
-        const w = trang ? cach : ctx.measureText(t).width
+        const w = trang ? cach : rongChu(ctx, t)
         const lech = n.the === 'sup' ? -k.co * s * 0.45 : n.the === 'sub' ? k.co * s * 0.25 : 0
         ds.push({
           w, h: k.co * s * k.cach, n, trang,
@@ -177,7 +185,7 @@ function dan(ctx: Ctx, p: TrangVe, x0: number, y0: number, w0: number, s: number
     const chon = n.the === 'select' ? conNut(n).filter((x) => x.the === 'option').map((x) => x.con.join('').trim()) : []
     const chu = nutBam ? (n.the === 'button' ? n.con.join('') : gt || { submit: 'Gửi', reset: 'Nhập lại', button: '' }[loai as 'submit']) : n.the === 'select' ? gt || chon[0] || '' : n.the === 'textarea' ? gt || n.con.join('').trim() : loai === 'password' ? '•'.repeat(gt.length) : gt
     ctx.font = `${14 * s}px ${c.font}`
-    const w = nutBam ? ctx.measureText(chu).width + 26 * s : k.rong ? px(k.rong, k.co, 300) * s : (n.the === 'textarea' ? 210 : n.the === 'select' ? 130 : loai === 'number' ? 70 : loai === 'color' ? 44 : 150) * s
+    const w = nutBam ? rongChu(ctx, chu) + 26 * s : k.rong ? px(k.rong, k.co, 300) * s : (n.the === 'textarea' ? 210 : n.the === 'select' ? 130 : loai === 'number' ? 70 : loai === 'color' ? 44 : 150) * s
     const h = (n.the === 'textarea' ? 46 : 24) * s
     return o(n, w, h, (x, y) => {
       veKhung(ctx, x, y, w, h, (nutBam ? 5 : 2) * s, nutBam ? phaMau(ctx, c.surface, c.sky, 0.8) : c.surface, c.ink, net)

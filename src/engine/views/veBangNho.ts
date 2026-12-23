@@ -1,6 +1,6 @@
 // Bảng quy tắc nhỏ (bảng cộng nhị phân, bảng chân lí, bảng chia...) tự co cho vừa khung, hàng đang dùng được tô và có mũi tên.
 import type { Palette } from '../models/types.ts'
-import { phaMau } from './drawing.ts'
+import { phaMau, rongChu, taoNho } from './drawing.ts'
 import { phongChu, veKhung, type Khung } from './veTin.ts'
 
 export interface BangNho {
@@ -12,6 +12,7 @@ export interface BangNho {
   muiLen?: boolean
 }
 
+const nhoCo = taoNho<number>()
 export function veBangNho(ctx: CanvasRenderingContext2D, k: Khung, b: BangNho, c: Palette, coLonNhat: number): void {
   if (k.w < 30 || k.h < 30) return
   ctx.save()
@@ -21,10 +22,13 @@ export function veBangNho(ctx: CanvasRenderingContext2D, k: Khung, b: BangNho, c
   let rong: number[] = []
   const do_ = () => {
     phongChu(ctx, c, co, true)
-    rong = b.dau.map((d, i) => Math.max(ctx.measureText(d).width, ...b.hang.map((h) => ctx.measureText(h[i] ?? '').width)) + co * 1.5)
+    rong = b.dau.map((d, i) => Math.max(rongChu(ctx, d), ...b.hang.map((h) => rongChu(ctx, h[i] ?? ''))) + co * 1.5)
     return rong.reduce((a, x) => a + x, 0) + co * (1.4 + du)
   }
-  while (do_() > k.w && co > 6) co *= 0.95
+  co = nhoCo([k.w.toFixed(1), co.toFixed(2), du, c.font, b.dau.join('\t'), ...b.hang.map((h) => h.join('\t'))].join('|'), () => {
+    while (do_() > k.w && co > 6) co *= 0.95
+    return co
+  })
   const cao = Math.min(k.h / n, co * 2.5)
   // Còn chỗ thì nới các cột ra cho thoáng.
   const noi = Math.min(co * 2, (k.w - do_()) / rong.length)

@@ -1,8 +1,8 @@
 // Vẽ trang tính: hàng tên cột, cột số thứ tự hàng, thanh công thức, ô đang chọn, các khối ô được tô. Chỉ có hình học và màu.
 import { tenCot, type DiaChi } from '../models/bangTinh.ts'
 import type { Palette } from '../models/types.ts'
-import { phaMau } from './drawing.ts'
-import { chuVua, phongChu, phongMa, veKhung, type Khung } from './veTin.ts'
+import { phaMau, rongChu } from './drawing.ts'
+import { chuVua, phongChu, veKhung, type Khung } from './veTin.ts'
 
 export interface OVe {
   chu: string
@@ -102,7 +102,7 @@ export function veBangTinh(ctx: CanvasRenderingContext2D, k: Khung, b: BangVe, c
     if (!o.so && !o.giua && !o.nen) {
       // Chữ dài tràn sang các ô trống bên phải, như phần mềm thật.
       phongChu(ctx, c, g.co, o.dam)
-      const can = ctx.measureText(o.chu).width + g.co
+      const can = rongChu(ctx, o.chu) + g.co
       let den = cot + 1
       while (g.x[den] - x < can && den < soCot && !cacO.some((q) => q.cot === den && q.hang === hang)) den++
       if (den > cot + 1) {
@@ -160,17 +160,4 @@ export function oDuoiConTro(g: ReturnType<typeof hinhBangTinh>, x: number, y: nu
   const tim = (ds: readonly number[], v: number) => ds.findIndex((a, i) => i < ds.length - 1 && v >= a && v < ds[i + 1])
   const [cot, hang] = [tim(g.x, x), tim(g.y, y)]
   return cot < 0 || hang < 0 ? null : { cot, hang }
-}
-
-/** Chữ mã đứng riêng một dòng dưới trang tính (vd công thức đang giải thích). */
-export function veDongMa(ctx: CanvasRenderingContext2D, chu: string, x: number, y: number, rong: number, co: number, c: Palette): void {
-  ctx.save()
-  phongMa(ctx, co, true)
-  ctx.textAlign = 'center'
-  ctx.textBaseline = 'middle'
-  const w = Math.min(rong, ctx.measureText(chu).width + co * 1.4)
-  veKhung(ctx, x - w / 2, y - co, w, co * 2, co * 0.4, c.surface, c.ink, 2 * c.line)
-  ctx.fillStyle = c.text
-  chuVua(ctx, chu, x, y + 1, w - co, co, "Consolas, 'Cascadia Mono', monospace", true)
-  ctx.restore()
 }

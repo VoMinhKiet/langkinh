@@ -10,5 +10,4 @@ export interface KichBan<C extends LoiKe> extends TungDong {
 }
 export const moKichBan = <C extends LoiKe>(canh: readonly C[]): KichBan<C> => ({ ...batDau(canh.length), canh })
 export const canhNay = <C extends LoiKe>(s: KichBan<C>): C => s.canh[s.i]
-export const canhKe = <C extends LoiKe>(s: KichBan<C>): C => s.canh[Math.min(s.i + 1, s.canh.length - 1)]
 export const loiKeCanh = <C extends LoiKe>(s: KichBan<C>): LoiKe => ({ nhan: canhNay(s).nhan, chu: canhNay(s).chu })

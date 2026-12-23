@@ -1,7 +1,9 @@
 @import './themes.css';
 @import './engine.css';
+@import './bai.css';
 @import './fx.css';
 @import './codien.css';
+@import './phongnen.css';
 @import './intro.css';
 @import './phaply.css';
 
@@ -16,8 +18,10 @@ html {
   font-size: var(--font-size-base, 100%);
 }
 
+/* Phóng theo bề ngang màn hình: máy chiếu 1280 hay 1920 điểm ảnh thì lên tường chữ vẫn to như nhau. */
 html.projector {
-  font-size: 150%;
+  font-size: 125%;
+  font-size: clamp(115%, 1.5vw, 175%);
 }
 
 body {

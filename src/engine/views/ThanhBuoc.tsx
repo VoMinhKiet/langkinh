@@ -1,9 +1,9 @@
 import type { SimRunner } from '../viewmodels/SimRunner.ts'
-import { useRunnerUi } from '../viewmodels/useRunnerUi.ts'
+import { useRunnerChon } from '../viewmodels/useRunnerUi.ts'
 
 /** Thanh các bước dạy phía trên hình: bấm số để nhảy tới một bước, bấm "Bước sau" khi cả lớp đã hiểu. `gon`: bỏ nút "Bước sau" (điện thoại đặt nó ở đáy màn hình). */
 export function ThanhBuoc({ runner, gon = false }: { runner: SimRunner; gon?: boolean }) {
-  const { buoc } = useRunnerUi(runner).params
+  const buoc = useRunnerChon(runner, (ui) => ui.params.buoc)
   const cac = runner.def.cacBuoc
   if (!cac) return null
   return (

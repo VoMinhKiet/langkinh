@@ -1,6 +1,6 @@
 // Phần chung của các bài có chương trình Python chạy từng dòng: trạng thái, bước đang xem, lời kể. Thuần TS.
 import type { LoiKe } from '../types.ts'
-import { batDau, type TungDong } from '../tungDong.ts'
+import { batDau, buocCu, type TungDong } from '../tungDong.ts'
 import { chayPython, dongManHinh, TEN_CHINH, type BuocChay, type KetQuaChay, type LoaiBuoc, type TuyChon } from './chay.ts'
 
 /** Thời gian mỗi dòng lệnh khi để tự chạy (giây). Chậm để mắt kịp nhìn dòng lệnh, hộp biến và màn hình. */
@@ -22,6 +22,9 @@ export function moBaiPython(ma: string, tc: TuyChon = {}): BaiPython {
 export const buocDang = (s: BaiPython): BuocChay => (s.i === 0 ? CHUA_CHAY : s.vet.buoc[s.i - 1])
 /** Bước liền trước, để hình biết giá trị cũ. */
 export const buocTruoc = (s: BaiPython): BuocChay => (s.i <= 1 ? CHUA_CHAY : s.vet.buoc[s.i - 2])
+
+/** Cảnh liền trước, đã đứng yên: hình so hai cảnh để biết vật nào vừa đi từ đâu tới. */
+export const canhTruoc = (s: BaiPython): BaiPython => ({ ...s, i: buocCu(s), u: 1 })
 
 /** Dòng đang tô trên khung chương trình (0: chưa tô dòng nào). Chạy xong thì không tô nữa. */
 export const dongDang = (s: BaiPython): number => (buocDang(s).loai === 'xong' ? 0 : buocDang(s).dong)

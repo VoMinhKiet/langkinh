@@ -1,6 +1,7 @@
 import type { GraphHistory } from '../models/history.ts'
 import { createScale } from '../models/scale.ts'
 import { formatNumber, niceTicks } from '../models/ticks.ts'
+import { rongChu } from './drawing.ts'
 import type { GraphDef, View } from '../models/types.ts'
 
 // Nhiều đường thì phân biệt bằng kiểu nét (không chỉ bằng màu) và chú thích.
@@ -30,7 +31,7 @@ export function drawGraph<S>(
     ctx.font = font
     let lx = left
     for (let s = 0; s < graph.series.length; s++) {
-      const entryW = fs * 2.2 + ctx.measureText(graph.series[s].label).width
+      const entryW = fs * 2.2 + rongChu(ctx, graph.series[s].label)
       if (lx > left && lx + entryW > w - right) {
         lx = left
         legendRows++

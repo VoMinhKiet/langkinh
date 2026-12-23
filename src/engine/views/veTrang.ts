@@ -1,7 +1,7 @@
 // Vẽ tờ giấy và văn bản đã định dạng: căn lề, giãn dòng, dấu đầu dòng, tô nổi một đoạn chữ.
 import type { DoanVan } from '../models/vanBan.ts'
 import type { Palette } from '../models/types.ts'
-import { mauChu, phaMau } from './drawing.ts'
+import { mauChu, phaMau, rongChu, taoNho } from './drawing.ts'
 import { veKhung, type Khung } from './veTin.ts'
 
 type Ctx = CanvasRenderingContext2D
@@ -24,13 +24,13 @@ export function xepVanBan(ctx: Ctx, k: Khung, ds: readonly DoanVan[], co: number
   ds.forEach((d, iD) => {
     const cd = co * (d.co ?? 1)
     ctx.font = phong(d, cd, c)
-    const cach = ctx.measureText(' ').width
+    const cach = rongChu(ctx, ' ')
     const thut = (d.thut ?? 0) * co
     const rong = k.w - thut
     const tu: { chu: string; w: number; tu: number }[] = []
     let vt = 0
     for (const t of d.chu.split(' ')) {
-      if (t) tu.push({ chu: t, w: ctx.measureText(t).width, tu: vt })
+      if (t) tu.push({ chu: t, w: rongChu(ctx, t), tu: vt })
       vt += t.length + 1
     }
     const dong: (typeof tu)[] = [[]]
@@ -61,12 +61,16 @@ export function xepVanBan(ctx: Ctx, k: Khung, ds: readonly DoanVan[], co: number
   })
   return { tu: kq, cao: y - k.y }
 }
+const nhoCo = taoNho<number>()
 /** Vẽ văn bản; cỡ chữ tự nhỏ lại nếu không vừa khung. Trả về chiều cao đã dùng. */
 export function veVanBan(ctx: Ctx, k: Khung, ds: readonly DoanVan[], coLon: number, c: Palette): number {
   if (k.w < 10 || k.h < 10) return 0
-  let co = coLon
-  let x = xepVanBan(ctx, k, ds, co, c)
-  while (x.cao > k.h && co > 4) x = xepVanBan(ctx, k, ds, (co *= 0.95), c)
+  const co = nhoCo([k.w.toFixed(1), k.h.toFixed(1), coLon, c.font, JSON.stringify(ds)].join('|'), () => {
+    let co = coLon
+    while (xepVanBan(ctx, k, ds, co, c).cao > k.h && co > 4) co *= 0.95
+    return co
+  })
+  const x = xepVanBan(ctx, k, ds, co, c)
   ctx.textAlign = 'left'
   ctx.textBaseline = 'middle'
   for (const t of x.tu) {
@@ -76,8 +80,8 @@ export function veVanBan(ctx: Ctx, k: Khung, ds: readonly DoanVan[], coLon: numb
     if (to) {
       // Chỉ tô đúng phần chữ nằm trong khoảng.
       const [a, b] = [Math.max(0, to[0] - t.tu), Math.min(t.chu.length, to[1] - t.tu)]
-      const x1 = t.x + ctx.measureText(t.chu.slice(0, a)).width
-      const w = ctx.measureText(t.chu.slice(a, b)).width
+      const x1 = t.x + rongChu(ctx, t.chu.slice(0, a))
+      const w = rongChu(ctx, t.chu.slice(a, b))
       ctx.fillStyle = phaMau(ctx, c.surface, c[to[2]], 0.6)
       ctx.fillRect(x1 - 2, t.y - t.co * 0.62, w + 4, t.co * 1.24)
     }

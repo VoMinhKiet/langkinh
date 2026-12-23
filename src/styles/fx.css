@@ -104,6 +104,10 @@ html[data-theme='codien'] .nen-dong {
   :root:not(.no-fx) .tutor-nv {
     animation: nhay 0.6s ease-out;
   }
+  /* Tên khác, nội dung y hệt: đổi qua lại hai tên là hoạt ảnh phát lại mà không phải dựng lại cả hình Lăng. */
+  :root:not(.no-fx) .tutor-nv[data-lac='1'] {
+    animation-name: nhay-lai;
+  }
 
   /* ---------- Nhân vật Lăng ---------- */
   :root:not(.no-fx) .mascot-troi {
@@ -124,8 +128,15 @@ html[data-theme='codien'] .nen-dong {
     animation-delay: var(--d, 0s);
   }
 
+  /* Hoạt ảnh bên trong SVG bắt trình duyệt dàn lại trang ở từng khung hình, tranh thời gian với hình đang chạy.
+     Trong trang bài nên Lăng chỉ lắc người (cả khối, trình duyệt lo được), không chớp mắt hay lấp lánh. */
+  :root:not(.no-fx):not(.projector) .tutor-nv .mascot-mat,
+  :root:not(.no-fx):not(.projector) .tutor-nv .mascot-tia {
+    animation: none;
+  }
+
   :root:not(.no-fx):not(.projector) .header::after {
-    animation: dai-sang 7s linear infinite;
+    animation: dai-sang 7s linear 1;
   }
 
   :root:not(.no-fx):not(.projector) .hero::after {
@@ -228,6 +239,14 @@ html.no-fx *::after {
 }
 
 @keyframes nhay {
+  0% { transform: translateY(0) rotate(0); }
+  25% { transform: translateY(-10px) rotate(-10deg); }
+  55% { transform: translateY(0) rotate(7deg); }
+  75% { transform: translateY(-3px) rotate(-3deg); }
+  100% { transform: translateY(0) rotate(0); }
+}
+
+@keyframes nhay-lai {
   0% { transform: translateY(0) rotate(0); }
   25% { transform: translateY(-10px) rotate(-10deg); }
   55% { transform: translateY(0) rotate(7deg); }

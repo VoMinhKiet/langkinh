@@ -1,7 +1,7 @@
 // Ngăn xếp, hàng đợi, cây nhị phân, đồ thị: đọc trạng thái từ vết chạy Python và xếp chỗ cho các nút. Thuần TS.
-import { buocDang, NHIP_PYTHON, type BaiPython } from './python/baiPython.ts'
+import { buocDang, buocTruoc, type BaiPython } from './python/baiPython.ts'
 import type { BuocChay } from './python/chay.ts'
-import { sangBuocSau } from './tungDong.ts'
+import { vaoBuoc } from './tungDong.ts'
 
 /** Một nút trên hình; x, y từ 0 tới 1 trong khung cảnh. */
 export interface NutHinh {
@@ -33,20 +33,20 @@ export function mucCua(b: BuocChay, ten: string): string[] | null {
 }
 export interface ChuyenDay {
   muc: string[] | null
-  /** Phần tử sắp thêm vào cuối, hoặc phía sắp bớt một phần tử, và mức chuyển động từ 0 tới 1. */
+  /** Phần tử vừa thêm vào cuối, hoặc phía bớt một phần tử, và mức chuyển động từ 0 tới 1. */
   them?: string
   bot?: 'dau' | 'cuoi'
   u: number
 }
-/** Danh sách ở bước đang xem và việc sắp xảy ra với nó ở bước sau. */
+/** Danh sách ở bước trước và việc dòng đang chạy làm với nó; chuyển động xong thì là danh sách ở bước đang xem. */
 export function chuyenDay(s: BaiPython, ten: string): ChuyenDay {
-  const muc = mucCua(buocDang(s), ten)
-  const sau = s.i < s.vet.buoc.length ? mucCua(s.vet.buoc[s.i], ten) : null
-  const u = sangBuocSau(s, NHIP_PYTHON, 0.55)
-  if (!muc || !sau || u === 0) return { muc, u: 0 }
-  if (sau.length === muc.length + 1) return { muc, them: sau[sau.length - 1], u }
-  if (sau.length === muc.length - 1) return { muc, bot: /pop\(0\)/.test(s.dong[s.vet.buoc[s.i].dong - 1]) ? 'dau' : 'cuoi', u }
-  return { muc, u: 0 }
+  const nay = mucCua(buocDang(s), ten)
+  const cu = mucCua(buocTruoc(s), ten)
+  const u = vaoBuoc(s)
+  if (!cu || !nay || u === 1) return { muc: nay, u: 0 }
+  if (nay.length === cu.length + 1) return { muc: cu, them: nay[nay.length - 1], u }
+  if (nay.length === cu.length - 1) return { muc: cu, bot: /pop\(0\)/.test(s.dong[buocDang(s).dong - 1]) ? 'dau' : 'cuoi', u }
+  return { muc: nay, u: 0 }
 }
 
 export interface Cay {

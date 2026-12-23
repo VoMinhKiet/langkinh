@@ -1,5 +1,5 @@
 import { useEffect, type RefObject } from 'react'
-import type { DiemVe, KeoDef } from '../models/types.ts'
+import type { DiemVe, KeoDef, Params } from '../models/types.ts'
 import type { SimRunner } from './SimRunner.ts'
 
 /** Con trỏ xê dịch ít hơn ngần này pixel thì coi là bấm, không phải kéo. */
@@ -16,6 +16,8 @@ export function useCanvasDrag(runner: SimRunner, canvasRef: RefObject<HTMLCanvas
     let dang: string | null = null
     let tu: DiemVe | null = null // chỗ bắt đầu bấm; null khi đã thành kéo
 
+    let dau: { d: DiemVe; p: Params } | undefined
+
     const diem = (e: { clientX: number; clientY: number }): DiemVe => {
       const r = canvas.getBoundingClientRect()
       // Hình vẽ nằm trong viền của canvas (xem useCanvasRenderer) nên trừ viền ra.
@@ -28,6 +30,7 @@ export function useCanvasDrag(runner: SimRunner, canvasRef: RefObject<HTMLCanvas
       tu = diem(e)
       dang = tim(tu)
       if (!dang) return
+      dau = { d: tu, p: runner.ui.params }
       canvas.setPointerCapture(e.pointerId)
       canvas.style.cursor = 'grabbing'
     }
@@ -36,12 +39,14 @@ export function useCanvasDrag(runner: SimRunner, canvasRef: RefObject<HTMLCanvas
       if (dang) {
         if (tu && keo.bam && Math.hypot(d.x - tu.x, d.y - tu.y) < RUNG_TAY) return
         tu = null
-        runner.setParams(keo.toi(runner.state, runner.ui.params, dang, d))
+        runner.keoTrenHinh = true
+        runner.setParams(keo.toi(runner.state, runner.ui.params, dang, d, dau))
       } else if (e.pointerType === 'mouse') canvas.style.cursor = tim(d) ? 'grab' : ''
     }
     const onUp = (e: PointerEvent) => {
       if (dang && tu && keo.bam && e.type === 'pointerup') runner.setParams(keo.bam(runner.state, runner.ui.params, dang))
       dang = null
+      runner.keoTrenHinh = false
       canvas.style.cursor = ''
     }
     // Chạm đúng vật thì chặn cuộn trang để kéo được; phải nghe touchstart không passive mới chặn được.
@@ -55,6 +60,7 @@ export function useCanvasDrag(runner: SimRunner, canvasRef: RefObject<HTMLCanvas
     canvas.addEventListener('pointercancel', onUp)
     canvas.addEventListener('touchstart', onTouch, { passive: false })
     return () => {
+      runner.keoTrenHinh = false
       canvas.removeEventListener('pointerdown', onDown)
       canvas.removeEventListener('pointermove', onMove)
       canvas.removeEventListener('pointerup', onUp)

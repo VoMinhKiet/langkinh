@@ -1,10 +1,11 @@
 // Cảnh chung của các bài Python: bộ nhớ (các hộp biến), màn hình kết quả và chú trăn; hình thứ hai là chương trình.
 import { buocDang, dongDang, manHinh, type BaiPython } from '../models/python/baiPython.ts'
 import type { KhungHien } from '../models/python/chay.ts'
+import { vaoBuoc } from '../models/tungDong.ts'
 import type { Palette, View } from '../models/types.ts'
 import { phaMau } from './drawing.ts'
 import { veMat, type NetMat } from './nhanVat.ts'
-import { chuaNut, chuaNutPhu, coChu, coVuaBoNho, nenPhang, veBoNho, veChuongTrinh, veManHinh, type Khung } from './veTin.ts'
+import { chuaNut, chuaNutPhu, coChu, coVuaBoNho, nenPhang, nuaManDT, veBoNho, veChuongTrinh, veManHinh, type Khung } from './veTin.ts'
 
 /** Chú trăn cuộn tròn, người bạn chạy chương trình. (x, y) là giữa đáy, r là nửa bề ngang; cao chừng 2,3r. */
 export function veTran(ctx: CanvasRenderingContext2D, x: number, y: number, r: number, net: NetMat, c: Palette): void {
@@ -98,11 +99,27 @@ export function boCucPython(view: View, cc: CanhPython): { canh: Khung | null; n
   const le = Math.max(8, co * 0.8)
   const tren = chuaNut(view)
   const hMan = h * (cc.phanManHinh ?? 0.3)
+  if (!cc.canh && !cc.ngang && (cc.phanManHinh ?? 0.3) < 0.5 && nuaManDT(view)) {
+    const [wNho, hO] = [(w - 3 * le) * 0.6, h - tren - le]
+    return { canh: null, nho: { x: le, y: tren, w: wNho, h: hO }, man: { x: 2 * le + wNho, y: tren, w: w - 3 * le - wNho, h: hO }, co, le }
+  }
   if (hMan === 0 && cc.canh) return { canh: { x: le, y: tren, w: w - 2 * le, h: h - tren - le }, nho: { x: 0, y: 0, w: 1, h: 1 }, man: { x: 0, y: 0, w: 1, h: 0 }, co, le }
   const hCanh = cc.canh ? h * cc.canh.phan : 0
   const yNho = tren + hCanh
   if (cc.boNho === false && cc.canh)
     return { canh: { x: le, y: tren, w: w - 2 * le, h: h - hMan - le * 1.5 - tren }, nho: { x: le, y: tren, w: w - 2 * le, h: 1 }, man: { x: le, y: h - hMan - le * 0.8, w: w - 2 * le - co * 5.4, h: hMan }, co, le }
+  // Khung đứng (hai hình đặt cạnh nhau, điện thoại): xếp cảnh, bộ nhớ, màn hình thành ba tầng cho đủ bề ngang.
+  if (cc.ngang && cc.canh && w < h * 1.12) {
+    const hC = h * Math.min(0.42, cc.canh.phan)
+    const hM = h * 0.24
+    return {
+      canh: { x: le, y: tren, w: w - 2 * le, h: hC - le * 0.5 },
+      nho: { x: le, y: tren + hC, w: w - 2 * le, h: h - tren - hC - hM - le * 1.6 },
+      man: { x: le, y: h - hM - le * 0.8, w: w - 2 * le, h: hM },
+      co,
+      le,
+    }
+  }
   if (cc.ngang) {
     const wNho = (w - 3 * le) * cc.ngang
     const hDuoi = h - yNho - le * 0.8
@@ -150,11 +167,11 @@ export function vePython(ctx: CanvasRenderingContext2D, s: BaiPython, view: View
   const b = boCucPython(view, cc)
   if (cc.canh && b.canh) cc.canh.ve(b.canh, b.co)
   const bd = buocDang(s)
-  if (cc.boNho !== false) veBoNho(ctx, b.nho, locBien(bd.khung, cc.an), bd.doi, c, b.co, { trong: cc.trong ?? 'Chưa có biến nào', hienTen: cc.hienTen, conTro: cc.conTro, co: coBoNhoCaBai(ctx, s, b.nho, b.co, cc.hienTen, cc.an) })
+  if (cc.boNho !== false) veBoNho(ctx, b.nho, locBien(bd.khung, cc.an), bd.doi, c, b.co, { trong: cc.trong ?? 'Chưa có biến nào', hienTen: cc.hienTen, conTro: cc.conTro, u: vaoBuoc(s), co: coBoNhoCaBai(ctx, s, b.nho, b.co, cc.hienTen, cc.an) })
   if (cc.phanManHinh === 0) return
   const m = manHinh(s)
   veManHinh(ctx, b.man, m.dong, c, b.co, { loi: m.loi, moi: m.moi || m.loi !== undefined })
-  if (cc.ngang) return
+  if (cc.ngang || b.man.x > b.le) return // màn hình nằm cạnh bộ nhớ thì hết chỗ cho chú trăn
   const r = Math.min(b.co * 2.2, b.man.h * 0.42)
   veTran(ctx, view.width - b.le - b.co * 2.75, b.man.y + b.man.h - r * 0.05, r, netTheoBuoc(s), c)
 }

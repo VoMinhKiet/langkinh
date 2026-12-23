@@ -1,5 +1,8 @@
 // Model của engine: các kiểu dùng chung cho mọi bài mô phỏng. Thuần TS, không React/DOM.
 
+import type { TenPhong } from './phongNen.ts'
+import type { SanCuaBai } from './sanChoi.ts'
+
 export type MonHoc = 'vatly' | 'hoahoc' | 'sinhhoc' | 'toan' | 'tin'
 
 export type Params = Record<string, number>
@@ -31,6 +34,8 @@ export interface ParamDef {
    * Khoảng này phải là khoảng mà công thức và hình vẽ của bài còn đúng. `digits`: số chữ số thập phân giữ lại, mặc định 2.
    */
   nhap?: { min: number; max: number; digits?: number }
+  /** Tham số chỉ đổi góc nhìn của hình chính: hình thứ hai và lời kể không dùng tới, nên đang xoay thì khỏi vẽ lại hình thứ hai. */
+  chiXoay?: boolean
 }
 
 /**
@@ -70,8 +75,8 @@ export interface DiemVe {
 export interface KeoDef<S> {
   /** Tên vật nằm dưới con trỏ, hoặc null nếu không có vật nào kéo được ở đó. */
   tim(s: S, p: Params, d: DiemVe): string | null
-  /** Các tham số mới khi kéo vật `ten` tới điểm `d`. */
-  toi(s: S, p: Params, ten: string, d: DiemVe): Params
+  /** Các tham số mới khi kéo vật `ten` tới điểm `d`. `dau`: chỗ bắt đầu kéo và tham số lúc đó. */
+  toi(s: S, p: Params, ten: string, d: DiemVe, dau?: { d: DiemVe; p: Params }): Params
   /** Các tham số mới khi chỉ bấm vào vật `ten` rồi nhả, không kéo (vd bấm để mở khóa). Không có thì bấm không làm gì. */
   bam?(s: S, p: Params, ten: string): Params
 }
@@ -115,6 +120,12 @@ export interface View {
   palette: Palette
   /** true khi hình thứ hai (`hinhPhu`) đang mở bên cạnh; bài có thể vẽ thêm dấu nối hai hình. */
   haiHinh?: boolean
+  /** Đang vẽ nháp một nhịp sắp tới (viewmodels/veNhap.ts), không phải hình đang hiện: đừng ghi nhớ chỗ bấm chuột. */
+  nhap?: boolean
+  /** Phông nền của hình đang vẽ (xem `nen` của bài). */
+  nen?: TenPhong
+  /** true ở giao diện Cổ điển: hình vẽ nét mảnh như hình SGK. */
+  coDien?: boolean
 }
 
 export interface GraphSeries<S> {
@@ -157,6 +168,16 @@ export interface ReadoutDef<S> {
  * Nằm trong meta.ts của từng bài, không import code vẽ hay công thức, để trang chủ
  * liệt kê bài mà chưa phải tải cả bài.
  */
+/** Bài này ứng với bài nào trong SGK Kết nối tri thức. Các số lấy từ mục lục trên mạng, TODO-KIEMTRA với sách giấy. */
+export interface BaiSgk {
+  /** Số bài đúng như sách ghi: '4', '4, 5', '26–28', '8a–11a'. Mô phỏng gộp nhiều bài thì ghi đủ. */
+  bai: string
+  /** Tin 11, 12: hai định hướng đánh số bài trùng nhau nên phải nói rõ. Phần học chung thì bỏ trống. */
+  dinhHuong?: 'khmt' | 'ungdung'
+  /** Số chuyên đề, khi bài nằm ở sách Chuyên đề học tập (đánh số bài riêng). */
+  chuyenDe?: number
+}
+
 export interface SimMeta {
   /** Mã bài, cũng là đường dẫn /bai/:id. Chữ thường, không dấu, nối bằng gạch ngang, có tiền tố môn + lớp (vd vl10-nem-xien). */
   id: string
@@ -165,6 +186,8 @@ export interface SimMeta {
   mon: MonHoc
   /** Khối lớp, từ 6 đến 12. */
   lop: number
+  /** Số bài trong SGK, để hiện trên thẻ bài và xếp thứ tự. */
+  sgk?: BaiSgk
   /** Chủ đề trong chương trình GDPT 2018 (vd "Chuyển động rơi tự do"). */
   chuDe: string
   /** Một câu tóm tắt bài, hiện trên thẻ bài ở trang chủ. */
@@ -173,6 +196,8 @@ export interface SimMeta {
   hinh?: string
   /** true: nội dung bài còn là bản nháp AI, chưa đối chiếu SGK. Trang chủ hiện nhãn "Bản nháp". Bỏ dòng này khi MKiet duyệt (cùng lúc bỏ dòng NHAP-AI ở đầu content.md). */
   chuaDuyet?: boolean
+  /** true: cuối bài có sân sáng tạo (viewModel khai báo `san`). Trang chủ gắn nhãn cho dễ tìm. */
+  coSan?: boolean
   /** true: không hiện ở trang chủ (vd bài thử khung), vẫn mở được bằng đường dẫn /bai/:id. */
   an?: boolean
   /** Tham số cho giáo viên và học sinh chỉnh. */
@@ -198,6 +223,8 @@ export interface SimDefinition<S> extends SimMeta {
   nhip?: number | ((p: Params) => number)
   /** Bài có điểm kết thúc: trả về true thì engine tự dừng, không đếm thêm thời gian. Bấm Chạy lần nữa là chạy lại từ đầu. */
   xong?(s: S, p: Params): boolean
+  /** true khi hình đang chuyển từ bước trước sang bước này (xem tungDong.ts). Đang tạm dừng thì engine vẫn cho chạy nốt đoạn này. */
+  dangVao?(s: S): boolean
   /** true: hình thứ hai mở sẵn khi vào bài (vd chương trình đi kèm hình minh họa). Người học vẫn đóng được. */
   moSanHinhPhu?: boolean
   /** Tạo trạng thái ban đầu từ tham số. Được gọi lại mỗi khi đặt lại hoặc đổi tham số không `live`. */
@@ -210,10 +237,14 @@ export interface SimDefinition<S> extends SimMeta {
   loiKe?(s: S, p: Params): LoiKe
   /** Kéo trực tiếp vật trên hình (không bắt buộc). */
   keo?: KeoDef<S>
+  /** Phông nền của hình chính (không bắt buộc), có thể khác nhau theo bước dạy. */
+  nen?: TenPhong | ((p: Params) => TenPhong)
   /** Vẽ trạng thái hiện tại lên canvas, theo pixel CSS (engine đã xử lý devicePixelRatio). Không đổi `s`. */
   draw(ctx: CanvasRenderingContext2D, s: S, p: Params, view: View): void
   /** Các hình thứ hai (không bắt buộc). Mỗi bước dạy dùng hình đầu tiên có ghi bước đó. */
   hinhPhu?: readonly HinhPhu<S>[]
+  /** Sân chơi tự do (không bắt buộc), tải riêng khi người học mở tia Sáng tạo. */
+  san?: SanCuaBai
   /** Đồ thị theo thời gian (không bắt buộc). */
   graphs?: GraphDef<S>[]
   /** Các số hiển thị bên cạnh hình (không bắt buộc). */
@@ -231,6 +262,7 @@ export interface HinhPhu<S> {
   tenHinhChinh: string
   /** Các bước dạy (từ 0) có hình này. Không ghi thì bước nào cũng có. */
   buoc?: readonly number[]
+  nen?: TenPhong | ((p: Params) => TenPhong)
   draw(ctx: CanvasRenderingContext2D, s: S, p: Params, view: View): void
   keo?: KeoDef<S>
 }

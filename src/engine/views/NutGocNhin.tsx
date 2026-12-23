@@ -1,6 +1,6 @@
 import { useRef } from 'react'
 import type { SimRunner } from '../viewmodels/SimRunner.ts'
-import { useRunnerUi } from '../viewmodels/useRunnerUi.ts'
+import { useRunnerChon } from '../viewmodels/useRunnerUi.ts'
 import { SimCanvas } from './SimCanvas.tsx'
 
 /**
@@ -8,7 +8,8 @@ import { SimCanvas } from './SimCanvas.tsx'
  * cùng cỡ với hình chính, hai hình chạy cùng lúc. Nút ✕ trên hình thứ hai để đóng lại.
  */
 export function KhungHinh({ runner }: { runner: SimRunner }) {
-  const { haiHinh } = useRunnerUi(runner)
+  const haiHinh = useRunnerChon(runner, (ui) => ui.haiHinh)
+  useRunnerChon(runner, (ui) => ui.params.buoc) // hình thứ hai tùy bước
   const nutMo = useRef<HTMLButtonElement>(null)
   const phu = runner.hinhPhu()
   const mo = haiHinh && phu !== null

@@ -1,8 +1,8 @@
 // Vẽ chồng khối lệnh kéo thả: khối đang chạy có viền vàng và mũi tên. Khối chữ C ôm các khối nằm bên trong.
 import type { HangKhoi, KhoiLenh, LoaiLenh } from '../models/khoiLenh.ts'
 import type { Palette } from '../models/types.ts'
-import { phaMau } from './drawing.ts'
-import { phongChu, veKhung, type Khung } from './veTin.ts'
+import { phaMau, rongChu, taoNho } from './drawing.ts'
+import { CO_DOC, phongChu, veKhung, type Khung } from './veTin.ts'
 
 type Ctx = CanvasRenderingContext2D
 interface Manh {
@@ -21,25 +21,37 @@ function tach(s: string): Manh[] {
 }
 export const CHU_KHAC = 'nếu không thì'
 
+const nhoCo = taoNho<number>()
 export function veKhoiLenh(ctx: Ctx, k: Khung, hang: readonly HangKhoi[], dang: number, c: Palette, coLonNhat: number): void {
   if (k.w < 30 || k.h < 30 || hang.length === 0) return
   ctx.save()
   const mau: Record<LoaiLenh, string> = { 'su-kien': c.yellow, bien: c.accent, noi: c.particle2, di: c.blue, 'dieu-khien': c.yellow, hoi: c.sky, but: c.green }
   const caoHang = (h: HangKhoi) => (h.phan === 'duoi' ? 0.55 : h.phan === 'khac' ? 1.45 : 1.95)
   const tong = hang.reduce((t, h) => t + caoHang(h), 0)
-  let co = Math.min(coLonNhat, k.h / tong)
-  const rongManh = (m: Manh) => ctx.measureText(m.chu).width + (m.kieu === 'o' ? co * 0.95 : m.kieu === 'dk' ? co * 1.5 : 0)
+  let co = Math.min(coLonNhat, Math.max(k.h / tong, CO_DOC))
+  const rongManh = (m: Manh) => rongChu(ctx, m.chu) + (m.kieu === 'o' ? co * 0.95 : m.kieu === 'dk' ? co * 1.5 : 0)
   const rong = (h: KhoiLenh) => tach(h.chu).reduce((t, m) => t + rongManh(m) + co * 0.4, co * 0.8)
   const thut = () => co * 1.1
   const lon = () => {
     phongChu(ctx, c, co, true)
     return Math.max(...hang.map((h) => (h.phan === 'dau' ? rong(h.khoi) : 0) + h.cap * thut()))
   }
-  while (co > 5 && lon() > k.w - co * 1.4) co *= 0.95
+  co = nhoCo([k.w.toFixed(1), co.toFixed(2), c.font, ...hang.map((h) => `${h.cap}${h.phan}${h.khoi.chu}`)].join('|'), () => {
+    while (co > 5 && lon() > k.w - co * 1.4) co *= 0.95
+    return co
+  })
   const rongChung = Math.min(k.w - co * 1.4, lon())
   const cao = tong * co
   const x0 = k.x + co * 1.2 + Math.max(0, (k.w - co * 1.4 - rongChung) / 2)
   let y = k.y + Math.max(0, (k.h - cao) / 2)
+  if (cao > k.h + 1) {
+    // Chồng khối cao hơn khung: cuộn cho khối đang chạy nằm giữa.
+    const truoc = hang.slice(0, Math.max(0, hang.findIndex((h) => h.id === dang && h.phan === 'dau'))).reduce((t, h) => t + caoHang(h) * co, 0)
+    ctx.beginPath()
+    ctx.rect(k.x, k.y, k.w, k.h)
+    ctx.clip()
+    y -= Math.max(0, Math.min(cao - k.h, truoc + co - k.h / 2))
+  }
   const cho: { h: HangKhoi; x: number; y: number; w: number; cao: number }[] = []
   for (const h of hang) {
     const x = x0 + h.cap * thut()

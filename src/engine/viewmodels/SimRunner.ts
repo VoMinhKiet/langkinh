@@ -18,6 +18,9 @@ const GRAPH_SAMPLE_DT = 1 / 30
 /** Một lần bấm "Từng bước" (tiến hoặc lùi) đi một nhịp 1/30 s (4 bước cố định), đủ để thấy hình đổi. */
 const STEP_ONCE_DT = 1 / 30
 
+/** Máy đặt giảm chuyển động (hoặc môi trường không có khung hình, như lúc chạy thử): hình nhảy thẳng tới nơi. */
+const hoiGiamChuyenDong = (): { readonly matches: boolean } | null => (typeof matchMedia === 'function' ? matchMedia('(prefers-reduced-motion: reduce)') : null)
+
 /**
  * Giữ trạng thái một sim đang chạy: vòng lặp requestAnimationFrame với bước thời gian cố định,
  * tham số, lịch sử đồ thị. Không phụ thuộc React; các view đăng ký nhận thông báo qua subscribe.
@@ -28,6 +31,12 @@ export class SimRunner {
   ui: RunnerUi
   readonly histories: GraphHistory[]
   time = 0
+  /** Đổi mỗi khi nội dung các nhịp có thể khác đi (tham số, bước dạy). Xoay góc nhìn thì giữ nguyên. */
+  khoaNhip = 0
+  /** Đang ở trong lượt vẽ của trình duyệt (requestAnimationFrame): hình vẽ được ngay, xem useCanvasRenderer. */
+  trongKhung = false
+  /** Người dùng đang kéo thẳng trên hình: bảng tham số bên cạnh chỉ cần cập nhật thưa, xem UiThua. */
+  keoTrenHinh = false
 
   private readonly fixedDt: number
   private readonly sampleEvery: number
@@ -41,6 +50,12 @@ export class SimRunner {
   private tuDung = false
 
   /** autoStart = false: bài mở ra ở trạng thái dừng, chờ bấm Chạy. Mặc định tự chạy. */
+  /** Hỏi một lần rồi giữ lại (`matches` tự đổi theo máy), vì mỗi khung hình đều cần. */
+  private readonly giamChuyenDong = hoiGiamChuyenDong()
+  private khongChuyenDong(): boolean {
+    return typeof requestAnimationFrame === 'undefined' || this.giamChuyenDong?.matches === true
+  }
+
   constructor(def: AnySimDefinition, options: { autoStart?: boolean } = {}) {
     this.def = def
     this.fixedDt = def.fixedDt ?? 1 / 120
@@ -74,6 +89,23 @@ export class SimRunner {
     this.schedule()
   }
 
+  /** Hình đang chuyển từ bước trước sang bước này. Đang tạm dừng thì engine vẫn cho chạy nốt đoạn này rồi mới đứng yên. */
+  private dangVao(): boolean {
+    return this.def.dangVao?.(this.state) === true
+  }
+
+  /** Đưa hình tới chỗ đứng yên của bước đang mở, không chờ. */
+  private vaoNgay(): void {
+    for (let k = this.stepsPerBeat(); k > 0 && this.dangVao(); k--) this.advance(1)
+  }
+
+  /** Đang dừng mà hình chưa tới nơi: chạy nốt, hoặc nhảy tới nơi nếu máy không cho chuyển động. */
+  private chayNot(): void {
+    if (this.ui.running || !this.dangVao()) return
+    if (this.khongChuyenDong()) this.vaoNgay()
+    else this.start()
+  }
+
   /** Dừng vòng lặp rAF (khi rời trang). Không đổi trạng thái chạy/dừng của người dùng. */
   stop(): void {
     if (this.raf) cancelAnimationFrame(this.raf)
@@ -87,7 +119,7 @@ export class SimRunner {
     this.ui = { ...this.ui, running }
     this.notifyUi()
     if (running) this.start()
-    else this.stop()
+    else if (!this.dangVao()) this.stop()
   }
 
   /**
@@ -101,6 +133,7 @@ export class SimRunner {
     const nhip = this.stepsPerBeat()
     this.advance(this.def.nhip ? nhip - (this.stepCount % nhip) : nhip)
     this.acc = 0
+    this.chayNot()
     this.notifyFrame()
   }
 
@@ -116,7 +149,7 @@ export class SimRunner {
     this.setRunning(false)
     this.tuDung = false
     const nhip = this.stepsPerBeat()
-    const target = Math.max(0, this.def.nhip ? (Math.ceil(this.stepCount / nhip) - 1) * nhip : this.stepCount - nhip)
+    const target = Math.max(0, this.def.nhip ? (Math.floor(this.stepCount / nhip) - 1) * nhip : this.stepCount - nhip)
     this.state = this.def.init(this.ui.params)
     for (const h of this.histories) h.reset()
     this.time = 0
@@ -124,11 +157,31 @@ export class SimRunner {
     this.stepCount = 0
     this.recordSample()
     this.advance(target)
+    this.vaoNgay()
     this.notifyFrame()
   }
 
   private stepsPerBeat(): number {
     return Math.max(1, Math.round(((typeof this.def.nhip === 'function' ? this.def.nhip(this.ui.params) : this.def.nhip) ?? STEP_ONCE_DT) / this.fixedDt))
+  }
+
+  /**
+   * Trạng thái của các nhịp từ đầu bước đang mở tới hết, tính trên một bản riêng, không đụng tới hình đang chạy. Mỗi nhịp đưa ra hai lần:
+   * lúc vừa vào nhịp và lúc hình đã đứng yên. Chỉ có với bài kể theo nhịp. Cùng một object được tiến dần nên phải dùng ngay.
+   */
+  *cacNhipToi(toiDa = 60): Generator<unknown> {
+    const { def, fixedDt } = this
+    if (!def.nhip || !def.step) return
+    const params = this.ui.params
+    const s = def.init(params)
+    const nhip = this.stepsPerBeat()
+    const vao = Math.min(nhip - 1, Math.round(0.3 / fixedDt))
+    for (let i = 0; i < toiDa && !def.xong?.(s, params); i++) {
+      for (let k = 0; k < nhip; k++) {
+        def.step(s, fixedDt, params)
+        if (k === vao || k === nhip - 1) yield s
+      }
+    }
   }
 
   private daXong(): boolean {
@@ -169,6 +222,7 @@ export class SimRunner {
       params[pd.key] = v
       doi = true
       live &&= pd.live === true
+      if (!pd.chiXoay) this.khoaNhip++
     }
     if (!doi) return
     this.ui = { ...this.ui, params }
@@ -196,6 +250,7 @@ export class SimRunner {
   }
 
   private datThamSo(params: Params): void {
+    this.khoaNhip++
     this.ui = { ...this.ui, params }
     this.notifyUi()
     this.reset()
@@ -219,25 +274,32 @@ export class SimRunner {
     this.acc = 0
     this.stepCount = 0
     this.recordSample()
-    this.notifyFrame()
     if (this.tuDung) this.setRunning(true)
+    else this.chayNot()
+    this.notifyFrame()
   }
 
   private schedule(): void {
-    if (this.raf || !this.ui.running || this.def.mode !== 'time') return
+    if (this.raf || this.def.mode !== 'time' || !(this.ui.running || this.dangVao())) return
     this.raf = requestAnimationFrame(this.frame)
   }
 
   private frame = (now: number): void => {
     this.raf = 0
-    if (!this.ui.running) return
+    const not = !this.ui.running // chỉ chạy nốt đoạn chuyển cảnh
+    if (not && !this.dangVao()) return
     const frameDt = this.last === null ? 0 : (now - this.last) / 1000
     this.last = now
     const plan = planSteps(this.acc, frameDt, this.ui.speed, this.fixedDt, MAX_FRAME_DT, MAX_STEPS_PER_FRAME)
     this.acc = plan.acc
-    this.advance(plan.steps)
-    if (plan.steps > 0) this.notifyFrame()
-    if (this.daXong()) {
+    for (let k = 0; k < plan.steps && !(not && !this.dangVao()); k++) this.advance(1)
+    if (this.khongChuyenDong()) this.vaoNgay()
+    if (plan.steps > 0) {
+      this.trongKhung = true
+      this.notifyFrame()
+      this.trongKhung = false
+    }
+    if (!not && this.daXong()) {
       this.setRunning(false)
       this.tuDung = true
     }

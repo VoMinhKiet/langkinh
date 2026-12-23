@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from 'react'
-import { useRunnerUi } from '../viewmodels/useRunnerUi.ts'
+import { useRunnerChon } from '../viewmodels/useRunnerUi.ts'
 import type { SimRunner } from '../viewmodels/SimRunner.ts'
 import { useSimShortcuts } from '../viewmodels/useSimShortcuts.ts'
 
@@ -22,16 +22,17 @@ function NhanNut({ hinh, chu, phim, gon }: { hinh: string; chu: string; phim: st
 
 /** Các nút chạy mô phỏng. `gon`: một hàng nút biểu tượng cho điện thoại, tốc độ gom vào một nút bấm để đổi. */
 export function ControlBar({ runner, gon = false }: { runner: SimRunner; gon?: boolean }) {
-  const ui = useRunnerUi(runner)
+  const running = useRunnerChon(runner, (ui) => ui.running)
+  const speed = useRunnerChon(runner, (ui) => ui.speed)
   useSimShortcuts(runner)
   const coTheLui = useSyncExternalStore(runner.subscribe, runner.canStepBack)
   const theoThoiGian = runner.def.mode === 'time'
-  const chuChay = ui.running ? 'Tạm dừng' : 'Chạy'
+  const chuChay = running ? 'Tạm dừng' : 'Chạy'
 
   return (
     <div className="thanh-dieu-khien">
-      <button type="button" className="nut nut-chay" aria-label={gon ? chuChay : undefined} aria-keyshortcuts="Space" onClick={() => runner.setRunning(!ui.running)}>
-        <NhanNut hinh={ui.running ? '⏸' : '▶'} chu={chuChay} phim="Space" gon={gon} />
+      <button type="button" className="nut nut-chay" aria-label={gon ? chuChay : undefined} aria-keyshortcuts="Space" onClick={() => runner.setRunning(!running)}>
+        <NhanNut hinh={running ? '⏸' : '▶'} chu={chuChay} phim="Space" gon={gon} />
       </button>
       {theoThoiGian && (
         <button type="button" className="nut" aria-label="Lùi một bước" aria-keyshortcuts="ArrowLeft" disabled={!coTheLui} onClick={() => runner.stepBack()}>
@@ -50,15 +51,15 @@ export function ControlBar({ runner, gon = false }: { runner: SimRunner; gon?: b
         <button
           type="button"
           className="nut"
-          aria-label={`Tốc độ ${vietTocDo(ui.speed)}, bấm để đổi`}
-          onClick={() => runner.setSpeed(SPEEDS[(SPEEDS.indexOf(ui.speed) + 1) % SPEEDS.length])}
+          aria-label={`Tốc độ ${vietTocDo(speed)}, bấm để đổi`}
+          onClick={() => runner.setSpeed(SPEEDS[(SPEEDS.indexOf(speed) + 1) % SPEEDS.length])}
         >
-          {vietTocDo(ui.speed)}
+          {vietTocDo(speed)}
         </button>
       ) : (
         <div className="nhom-nut" role="group" aria-label="Tốc độ mô phỏng">
           {SPEEDS.map((s) => (
-            <button key={s} type="button" className="nut" aria-pressed={ui.speed === s} onClick={() => runner.setSpeed(s)}>
+            <button key={s} type="button" className="nut" aria-pressed={speed === s} onClick={() => runner.setSpeed(s)}>
               {vietTocDo(s)}
             </button>
           ))}

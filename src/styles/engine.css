@@ -1,31 +1,4 @@
-/* Trang chạy một bài. Điện thoại: một cột (canvas, điều khiển, tham số, đồ thị). Máy tính: bảng tham số bên phải. */
-.bai-luoi {
-  display: grid;
-  gap: 1rem;
-  grid-template-columns: minmax(0, 1fr);
-  grid-template-areas: 'canvas' 'dieukhien' 'bang' 'dothi';
-}
-
-@media (min-width: 60rem) {
-  .bai-luoi {
-    grid-template-columns: minmax(0, 1fr) 20rem;
-    grid-template-areas: 'canvas bang' 'dieukhien bang' 'dothi bang';
-    grid-template-rows: auto auto 1fr; /* bảng bên phải cao thì chỗ thừa dồn xuống cuối, không chen giữa nút và đồ thị */
-    align-items: start;
-  }
-}
-
-.bai-luoi > * { min-width: 0; }
-.o-canvas { grid-area: canvas; }
-.o-dieukhien { grid-area: dieukhien; }
-.o-bang { grid-area: bang; display: flex; flex-direction: column; gap: 1rem; }
-.o-dothi {
-  grid-area: dothi;
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(18rem, 100%), 1fr));
-  gap: 1rem;
-}
-
+/* Các mảnh của trang bài: canvas, thanh bước, lời kể, bảng tham số, nội dung chữ. Bố cục cả trang nằm ở bai.css (máy tính) và didong.css (điện thoại). */
 .canvas-sim,
 .canvas-dothi {
   display: block;
@@ -61,14 +34,6 @@
 .khung-hinh { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.75rem; }
 @media (min-width: 48rem) {
   .khung-hinh.hai { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
-@media (min-width: 60rem) {
-  /* Hai hình lấy trọn bề ngang; bảng tham số và đồ thị xuống hàng dưới. */
-  .bai-luoi.hai-hinh { grid-template-areas: 'canvas canvas' 'dieukhien bang' 'dothi bang'; }
-  /* Bài tĩnh không có nút điều khiển: Lăng, tham số và số đo xếp thành hàng ngang dưới hai hình. */
-  html:not(.projector) .bai-luoi.hai-hinh:not(:has(> .o-dieukhien)) { grid-template-areas: 'canvas canvas' 'bang bang'; }
-  html:not(.projector) .bai-luoi.hai-hinh:not(:has(> .o-dieukhien)) .o-bang { flex-direction: row; align-items: flex-start; }
-  html:not(.projector) .bai-luoi.hai-hinh:not(:has(> .o-dieukhien)) .o-bang > * { flex: 1 1 0; min-width: 0; }
 }
 .o-hinh { position: relative; min-width: 0; }
 .o-hinh .nut-goc-nhin { position: absolute; z-index: 1; top: 1.5rem; right: 1.5rem; }
@@ -124,81 +89,6 @@
 @media (max-width: 30rem) {
   .loi-ke { display: block; min-height: 5.6rem; }
   .loi-ke-nhan { display: inline-block; max-width: none; margin-right: 0.4rem; padding-block: 0; }
-}
-
-/*
- * Chế độ máy chiếu trên màn hình rộng: cả mô phỏng (khung vẽ + nút điều khiển + tham số) vừa một màn hình,
- * giáo viên không phải cuộn khi đang chiếu. Khung vẽ cao theo chiều cao cửa sổ; đồ thị và nội dung nằm bên dưới.
- */
-@media (min-width: 60rem) {
-  html.projector .lien-ket-ve,
-  html.projector .o-canvas .nhan-hinh { display: none; }
-  html.projector .tieu-de-bai { margin: 0.2rem 0 0.4rem; font-size: 1.25rem; padding-bottom: 0.4rem; }
-  html.projector .header { padding-block: 0.35rem; }
-  html.projector .noi-dung { padding-block: 0.5rem; }
-  html.projector .bai-luoi { grid-template-columns: minmax(0, 1fr) 17rem; gap: 0.6rem; }
-  html.projector .canvas-sim { aspect-ratio: auto; height: calc(100vh - 16.7rem); height: calc(100svh - 16.7rem); min-height: 10rem; }
-
-  /* Bài có lời kể: dải chữ một đến hai dòng phía trên, khung vẽ thấp đi đúng bấy nhiêu. */
-  html.projector .loi-ke { min-height: 3.1rem; margin-bottom: 0.3rem; padding: 0.15rem 0.6rem; font-size: 0.85em; line-height: 1.25; }
-  html.projector .loi-ke ~ .canvas-sim, html.projector .loi-ke ~ .khung-hinh .canvas-sim { height: calc(100vh - 20.3rem); height: calc(100svh - 20.3rem); }
-  html.projector .tham-so-goi-y { display: none; }
-  html.projector .o-hinh .nut-goc-nhin { top: 0.9rem; right: 0.9rem; padding: 0.1rem 0.6rem; font-size: 0.8em; }
-  html.projector .ten-hinh { top: 0.9rem; left: 0.9rem; font-size: 0.8em; }
-
-  /* Bài chia bước: thanh bước thay chỗ tên bài. Bước chưa có số đo thì khung vẽ lấy luôn hàng đó. */
-  html.projector .noi-dung:has(.thanh-buoc) .tieu-de-bai { display: none; }
-  html.projector .thanh-buoc { flex-wrap: nowrap; margin-bottom: 0.45rem; }
-  html.projector .thanh-buoc + .loi-ke { font-size: 1em; }
-  html.projector .thanh-buoc .nut { padding: 0.15rem 0.6rem; font-size: 0.9em; }
-  html.projector .thanh-buoc ~ .canvas-sim, html.projector .thanh-buoc ~ .khung-hinh .canvas-sim { height: calc(100vh - 20.3rem); height: calc(100svh - 20.3rem); }
-  html.projector .bai-luoi:not(:has(.so-hien-thi)) .thanh-buoc ~ .canvas-sim, html.projector .bai-luoi:not(:has(.so-hien-thi)) .thanh-buoc ~ .khung-hinh .canvas-sim { height: calc(100vh - 16.4rem); height: calc(100svh - 16.4rem); }
-  html.projector .bai-luoi:not(:has(.bang-tham-so)) {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-areas: 'canvas' 'dieukhien' 'so' 'dothi';
-  }
-
-  /* Số hiển thị chuyển thành một hàng dưới thanh điều khiển; bảng tham số ở lại bên phải. */
-  html.projector .bai-luoi {
-    grid-template-areas: 'canvas bang' 'dieukhien bang' 'so bang' 'dothi dothi';
-    grid-template-rows: auto auto 1fr; /* bảng tham số cao thì chỗ thừa dồn xuống dưới, không tách khung vẽ khỏi nút */
-  }
-  html.projector .bang-tham-so { padding-block: 0.3rem 0.5rem; }
-  html.projector .tham-so + .tham-so { margin-top: 0.35rem; }
-  html.projector .tham-so label { line-height: 1.25; }
-  html.projector .bang-tham-so .ve-mac-dinh { margin-top: 0.5rem; }
-  html.projector .o-bang { display: contents; }
-
-  /* Hai hình: chiếm trọn bề ngang, tham số xếp thành hàng ngang bên dưới (vẫn kéo được trực tiếp trên hình). */
-  html.projector .bai-luoi.hai-hinh, html.projector .bai-luoi.hai-hinh:not(:has(.bang-tham-so)) {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-areas: 'canvas' 'dieukhien' 'so' 'bang' 'dothi';
-    grid-template-rows: none;
-  }
-  html.projector .hai-hinh .bang-tham-so { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 0.3rem 1.2rem; align-items: end; }
-  html.projector .hai-hinh .tham-so + .tham-so { margin-top: 0; }
-  /* Bài tĩnh không có thanh điều khiển: bỏ hàng trống đó, nhường chỗ cho khung vẽ. */
-  html.projector .bai-luoi:not(:has(> .o-dieukhien)) {
-    grid-template-areas: 'canvas bang' 'so bang' 'dothi dothi';
-    grid-template-rows: auto 1fr;
-  }
-  html.projector .bai-luoi:not(:has(> .o-dieukhien)) .canvas-sim { height: calc(100vh - 13rem); height: calc(100svh - 13rem); }
-  html.projector .bai-luoi:not(:has(> .o-dieukhien)) .thanh-buoc ~ .khung-hinh .canvas-sim { height: calc(100vh - 15.6rem); height: calc(100svh - 15.6rem); }
-  html.projector .bai-luoi:not(:has(> .o-dieukhien)):not(:has(.so-hien-thi)) .thanh-buoc ~ .khung-hinh .canvas-sim { height: calc(100vh - 11.6rem); height: calc(100svh - 11.6rem); }
-  html.projector .bang-tham-so { grid-area: bang; }
-  html.projector .so-hien-thi {
-    grid-area: so;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.1rem 1.5rem;
-    padding: 0.4rem 0.75rem;
-  }
-  html.projector .so-hien-thi div { flex-direction: column; gap: 0; padding: 0; }
-  /* Nút điều khiển đã to; bỏ nhãn phím để thanh vẫn vừa một hàng (phím tắt vẫn dùng được). */
-  html.projector .thanh-dieu-khien .phim-tat { display: none; }
-  html.projector .thanh-dieu-khien { gap: 0.35rem; }
-  html.projector .thanh-dieu-khien .nut { padding-inline: 0.4rem; font-size: 0.95em; }
-  html.projector .thanh-dieu-khien .nhom-nut { gap: 0.25rem; }
 }
 
 /* Thanh điều khiển */
@@ -415,9 +305,6 @@ html.no-fx .khoi-noi-dung > summary::before, html[data-theme='codien'] .khoi-noi
 
 /* Nút về mặc định ở cuối bảng tham số. */
 .bang-tham-so .ve-mac-dinh { margin-top: 0.9rem; }
-
-/* Vùng vẽ SVG cho bài tĩnh: đúng tỉ lệ theo viewBox, co giãn theo bề rộng khung. */
-.svg-sim { display: block; width: 100%; height: auto; }
 
 /* Công thức (xem engine/models/formula.ts): trình duyệt tự dàn trang MathML kiểu TeX, ở đây chỉ chỉnh phông, cỡ chữ và khung. */
 .ct { color: var(--text-h); white-space: nowrap; }
