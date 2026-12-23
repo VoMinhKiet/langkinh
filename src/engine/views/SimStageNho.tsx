@@ -15,8 +15,8 @@ import { ThanhTia } from './ThanhTia.tsx'
  * nút chạy và "Bước sau" nằm ở đáy trong tầm ngón cái. Xoay ngang thì hình bên trái, phần còn lại bên phải (xem didong.css).
  * Mở hai hình cùng lúc thì không đủ chỗ để ghim: hai hình xếp chồng và cuộn theo trang.
  */
-export function SimStageNho({ def, autoStart = true }: { def: AnySimDefinition; autoStart?: boolean }) {
-  const runner = useSimRunner(def, autoStart)
+export function SimStageNho({ def, autoStart = true, tocDo }: { def: AnySimDefinition; autoStart?: boolean; tocDo?: number }) {
+  const runner = useSimRunner(def, autoStart, tocDo)
   const haiHinh = useRunnerChon(runner, (ui) => ui.haiHinh)
   const buoc = useRunnerChon(runner, (ui) => ui.params.buoc)
   const dk = useTia(def, buoc)

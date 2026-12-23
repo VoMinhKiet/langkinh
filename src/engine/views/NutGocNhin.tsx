@@ -1,6 +1,8 @@
-import { useRef } from 'react'
+import { useContext, useEffect, useRef } from 'react'
+import { GiangContext } from '../viewmodels/giangContext.ts'
 import type { SimRunner } from '../viewmodels/SimRunner.ts'
 import { useRunnerChon } from '../viewmodels/useRunnerUi.ts'
+import { LopGiang } from './LopGiang.tsx'
 import { SimCanvas } from './SimCanvas.tsx'
 
 /**
@@ -9,10 +11,13 @@ import { SimCanvas } from './SimCanvas.tsx'
  */
 export function KhungHinh({ runner }: { runner: SimRunner }) {
   const haiHinh = useRunnerChon(runner, (ui) => ui.haiHinh)
-  useRunnerChon(runner, (ui) => ui.params.buoc) // hình thứ hai tùy bước
+  const buoc = useRunnerChon(runner, (ui) => ui.params.buoc) // hình thứ hai tùy bước
+  const { but } = useContext(GiangContext)
   const nutMo = useRef<HTMLButtonElement>(null)
   const phu = runner.hinhPhu()
   const mo = haiHinh && phu !== null
+  // Sang bước khác hay đổi số hình thì nét đã vẽ không còn đúng chỗ.
+  useEffect(() => but?.xoaHet(), [but, buoc, mo])
   const dong = () => {
     runner.setHaiHinh(false)
     requestAnimationFrame(() => nutMo.current?.focus()) // trả con trỏ bàn phím về nút vừa hiện lại
@@ -37,6 +42,7 @@ export function KhungHinh({ runner }: { runner: SimRunner }) {
           <SimCanvas runner={runner} phu={phu} />
         </div>
       )}
+      <LopGiang batDauVe={() => runner.setRunning(false)} />
     </div>
   )
 }

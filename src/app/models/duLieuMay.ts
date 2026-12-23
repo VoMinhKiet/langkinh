@@ -3,14 +3,19 @@
 import {
   applyPreferences,
   PREF_AUTOPLAY,
+  PREF_CON_TRO,
   PREF_DA_XEM,
   PREF_EFFECTS,
   PREF_INTRO_SEEN,
   PREF_LOP,
+  PREF_MAU_TIA,
   PREF_NOTICE_SEEN,
   PREF_PROJECTOR,
+  PREF_SO_KHAM_PHA,
   PREF_SOUND,
   PREF_THEME,
+  PREF_TOC_DO,
+  PREF_TU_DO,
   PREF_VUA_XEM,
 } from './preferences.ts'
 
@@ -25,14 +30,19 @@ export interface KhoaLuu {
 
 export const KHOA_LUU: readonly KhoaLuu[] = [
   { khoa: PREF_THEME.key, noiDung: 'Giao diện đang chọn: Sinh động hay Cổ điển' },
+  { khoa: PREF_MAU_TIA.key, noiDung: 'Màu của tia sáng (màu nhấn của app)' },
+  { khoa: PREF_TU_DO.key, noiDung: 'Lăng đang mặc món đồ nào' },
   { khoa: PREF_PROJECTOR.key, noiDung: 'Chế độ máy chiếu đang bật hay tắt' },
   { khoa: PREF_EFFECTS.key, noiDung: 'Hiệu ứng chuyển động đang bật hay tắt' },
   { khoa: PREF_AUTOPLAY.key, noiDung: 'Có tự chạy mô phỏng khi mở bài không' },
+  { khoa: PREF_TOC_DO.key, noiDung: 'Tốc độ mô phỏng khi mở bài' },
+  { khoa: PREF_CON_TRO.key, noiDung: 'Kiểu con trỏ trên hình khi giảng' },
   { khoa: PREF_SOUND.key, noiDung: 'Âm thanh hiệu ứng đang bật hay tắt' },
   { khoa: PREF_INTRO_SEEN.key, noiDung: 'Đã xem phần giới thiệu chưa' },
   { khoa: PREF_LOP.key, noiDung: 'Lớp đang chọn ở trang chủ' },
   { khoa: PREF_VUA_XEM.key, noiDung: 'Ba bài mở gần đây nhất' },
   { khoa: PREF_DA_XEM.key, noiDung: 'Những bài đã mở, để đánh dấu ở trang chủ' },
+  { khoa: PREF_SO_KHAM_PHA.key, noiDung: 'Các phản ứng đã trộn ra, để ghi vào Sổ khám phá' },
   { khoa: PREF_NOTICE_SEEN.key, noiDung: 'Đã đóng thông báo về dữ liệu trên máy chưa' },
 ]
 

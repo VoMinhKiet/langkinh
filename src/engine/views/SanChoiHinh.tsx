@@ -2,6 +2,7 @@ import type { SanHinhBatKy } from '../models/sanChoi.ts'
 import { useCanvasRenderer } from '../viewmodels/useCanvasRenderer.ts'
 import { useSanCanvas } from '../viewmodels/useSanCanvas.ts'
 import { useSanRunner } from '../viewmodels/useSanRunner.ts'
+import { LopGiang } from './LopGiang.tsx'
 import { Mascot } from './Mascot.tsx'
 
 /** Sân chơi trên hình: hộp đồ, khung vẽ, lời kể, vài mẫu để bắt đầu, hoàn tác và làm lại. */
@@ -43,6 +44,7 @@ export function SanChoiHinh({ san }: { san: SanHinhBatKy }) {
               <div className="o-hinh">
                 <canvas ref={ref} className="canvas-sim canvas-san" tabIndex={0} role="application" aria-label={`${san.ten}. Mũi tên để đi giữa các chỗ, Enter để bấm.`} />
               </div>
+              <LopGiang />
             </div>
             <p className="loi-ke" role="status">
               <strong className="loi-ke-nhan">{k.nhan}</strong>

@@ -14,8 +14,8 @@ import { ThanhTia } from './ThanhTia.tsx'
  * Trang bài trên máy tính và máy chiếu: một bàn làm việc vừa đúng màn hình. Bên trái là hình với lời kể và nút chạy,
  * bên phải là một bảng duy nhất, nội dung tùy tia đang chọn ở dải quang phổ sát mép. Dùng `key={def.id}`.
  */
-export function SimStage({ def, autoStart = true, moBang = true }: { def: AnySimDefinition; autoStart?: boolean; moBang?: boolean }) {
-  const runner = useSimRunner(def, autoStart)
+export function SimStage({ def, autoStart = true, tocDo, moBang = true }: { def: AnySimDefinition; autoStart?: boolean; tocDo?: number; moBang?: boolean }) {
+  const runner = useSimRunner(def, autoStart, tocDo)
   const haiHinh = useRunnerChon(runner, (ui) => ui.haiHinh)
   const buoc = useRunnerChon(runner, (ui) => ui.params.buoc)
   const dk = useTia(def, buoc, moBang)

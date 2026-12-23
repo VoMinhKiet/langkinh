@@ -1,0 +1,168 @@
+/*
+ * Đồ dùng khi giảng (bút vẽ, laser, đèn pin), bảng phím tắt, tủ đồ của Lăng và bảy viên màu.
+ */
+
+/* Lớp phủ trên hình. Bình thường không nhận chuột nên hình bên dưới vẫn kéo được; lấy bút ra thì nhận hết. */
+.khung-hinh { position: relative; }
+.lop-giang { position: absolute; inset: 0; z-index: 1; overflow: hidden; border-radius: var(--radius) var(--radius) 0 0; pointer-events: none; }
+.lop-giang > canvas { display: block; width: 100%; height: 100%; }
+.lop-giang[data-che='but'] { pointer-events: auto; touch-action: none; cursor: crosshair; }
+.lop-giang[data-che='laser'], .lop-giang[data-che='denpin'] { z-index: 3; }
+
+/* Đèn pin: một tấm tối có lỗ sáng ở giữa, rộng gấp đôi hình, chỉ dịch chuyển chứ không vẽ lại nên nhẹ máy. */
+.den-pin {
+  position: absolute;
+  inset: -100%;
+  width: 200%;
+  height: 200%;
+  background: radial-gradient(circle at center, transparent 6rem, var(--bong-toi) 7.5rem);
+  opacity: 0;
+  transition: opacity 0.15s;
+  will-change: transform, opacity;
+}
+.dang-chi > .den-pin { opacity: 1; }
+
+/* Laser thay hẳn mũi tên chuột. Rê lên vật kéo được thì bàn tay vẫn hiện (useCanvasDrag đặt thẳng trên canvas). */
+@media (hover: hover) {
+  .khung-hinh:has(> .lop-giang[data-che='laser']) .canvas-sim { cursor: none; }
+}
+
+/* Hộp bút trên thanh đầu trang bài. */
+.nut-but { display: inline-flex; align-items: center; gap: 0.4rem; flex: none; }
+.nut-but svg, .thanh-but .nut svg { width: 1.25rem; height: 1.25rem; flex: none; }
+.nut-but:disabled { opacity: 0.45; }
+.thanh-but { display: flex; align-items: center; gap: 0.8rem; flex: none; }
+.thanh-but .nhom-nut { align-items: center; }
+.dau-bai .thanh-but .nut-icon { width: 2.4rem; height: 2.2rem; padding: 0; }
+html.projector .dau-bai .thanh-but .nut-icon { width: 2.1rem; height: 1.9rem; }
+.dau-bai .nut { flex: none; }
+.dau-bai:has(.thanh-but) .dau-bai-chu-de { visibility: hidden; }
+@media (max-width: 64rem) {
+  .dau-bai:has(.thanh-but) :is(.dau-bai-chu-de, .nut-may-chieu, .nut-but .phim-tat) { display: none; }
+  .dau-bai:has(.thanh-but) h1 { flex: 1; }
+  .thanh-but { gap: 0.5rem; }
+}
+
+/* Viên màu tròn: viên đang chọn có vành và dấu tích, không chỉ khác màu. */
+.vien-mau {
+  position: relative;
+  flex: none;
+  width: 1.9rem;
+  height: 1.9rem;
+  padding: 0;
+  background: var(--vien);
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+  cursor: pointer;
+}
+.vien-mau[aria-pressed='true'] { box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--text-h); }
+.vien-mau[aria-pressed='true']::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 0.4rem;
+  height: 0.75rem;
+  border: solid #1f1b4d;
+  border-width: 0 0.2rem 0.2rem 0;
+  transform: translateY(-0.1rem) rotate(45deg);
+}
+.dau-bai .vien-mau { width: 1.6rem; height: 1.6rem; margin: 0 0.15rem; }
+
+/* Tranh ở giao diện Cổ điển là tranh màu sáng nên mực bút cũng dùng màu tươi, không dùng màu phấn. */
+html[data-theme='codien'] .thanh-but .vien-mau { --c-red: #ff5a5f; --c-yellow: #ffc933; --c-blue: #2f8cff; --c-green: #22b573; }
+
+/* Bảng cài đặt: màn hình rộng thì hai cột, hẹp thì một cột và cuộn trong bảng. */
+.cai-dat .bang-cai-dat { max-height: calc(100vh - 5rem); max-height: calc(100svh - 5rem); overflow-y: auto; }
+.bang-cai-dat section + section { margin-top: 1rem; }
+.bang-cai-dat .dong-cai-dat { padding: 0.45rem 0; }
+.bang-cai-dat .nut-nho { box-shadow: none; }
+.dong-nut { justify-content: flex-start; }
+@media (min-width: 48rem) {
+  .cai-dat .bang-cai-dat { display: grid; grid-template-columns: 1fr 1fr; gap: 1.6rem; width: 46rem; }
+  .bang-cai-dat section + section { margin-top: 0; }
+}
+@media (max-width: 47.99rem) {
+  .cai-dat .bang-cai-dat { width: 24rem; max-width: calc(100vw - 1rem); }
+}
+@media (hover: none) {
+  .dong-con-tro, .nut-bang-phim { display: none; }
+}
+
+.tu-do { display: flex; gap: 0.8rem; align-items: center; padding-bottom: 0.7rem; }
+.tu-do-guong {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 7.6rem;
+  height: 8.4rem;
+  background: radial-gradient(circle at 50% 35%, var(--surface), var(--sky));
+  border: var(--border-w) solid var(--border);
+  border-radius: 3.8rem 3.8rem 0.8rem 0.8rem;
+}
+.tu-do-mon { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+.tu-do-mon strong { flex: 1 0 100%; color: var(--text-h); }
+.tu-do-mon .nut { padding-inline: 0.6rem; }
+
+.mau-tia { padding: 0.5rem 0 0.7rem; font-weight: 700; color: var(--text-h); border-top: 1px dashed var(--border); }
+.mau-tia-hang { display: flex; align-items: center; justify-content: space-between; gap: 0.35rem; margin-top: 0.5rem; }
+.mau-tia .ghi-chu-cai-dat { display: inline; margin-left: 0.4rem; }
+.vien-mau[data-mau='do'] { --vien: #ff5a5f; }
+.vien-mau[data-mau='cam'] { --vien: #ff9a3d; }
+.vien-mau[data-mau='vang'] { --vien: #ffd23d; }
+.vien-mau[data-mau='luc'] { --vien: #35c987; }
+.vien-mau[data-mau='lam'] { --vien: #4aa3ff; }
+.vien-mau[data-mau='cham'] { --vien: #7f86ff; }
+.vien-mau[data-mau='tim'] { --vien: #c07bff; }
+/* Lăng kính đứng đầu hàng: bấm vào là trả về màu gốc của giao diện. */
+.vien-goc { width: 2.5rem; height: 2.2rem; background: none; border: 0; border-radius: 0.3rem; }
+.vien-goc::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 36'%3E%3Cpath d='M18 3 L34 32 L2 32 Z' fill='%23bfe6ff' stroke='%232b2566' stroke-width='3' stroke-linejoin='round'/%3E%3Cpath d='M31 17 L39 13 M33 22 L40 22 M35 27 L40 30' stroke='%23ff9a3d' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+/* Tủ đồ của Lăng: hình vẽ sẵn trong Mascot, chỉ món đang mặc mới hiện. */
+.mascot { overflow: visible; }
+.mascot-do { display: none; }
+html[data-do-lang~='nonLa'] .mascot-nonLa,
+html[data-do-lang~='cuNhan'] .mascot-cuNhan,
+html[data-do-lang~='taiNghe'] .mascot-taiNghe,
+html[data-do-lang~='kinh'] .mascot-kinh,
+html[data-do-lang~='khan'] .mascot-khan { display: inline; }
+
+/* Bảng phím tắt. */
+.bang-phim {
+  width: min(44rem, calc(100vw - 2rem));
+  max-height: calc(100vh - 3rem);
+  padding: 0;
+  color: var(--text);
+  background: var(--surface);
+  border: var(--border-w) solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+.bang-phim::backdrop { background: var(--bong-toi); opacity: 0.7; }
+.bang-phim-trong { padding: 1rem 1.3rem 1.3rem; }
+.bang-phim header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.8rem; }
+.bang-phim h2, .bang-phim h3 { margin: 0; padding: 0; background: none; }
+.bang-phim h3 { margin-bottom: 0.4rem; font-size: 1rem; color: var(--accent); }
+.bang-phim-nhom { display: grid; grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr)); gap: 1.1rem 1.8rem; }
+.bang-phim dl { margin: 0; }
+.bang-phim dl > div { display: grid; grid-template-columns: 6rem 1fr; align-items: center; gap: 0.6rem; padding: 0.3rem 0; }
+.bang-phim dd { margin: 0; }
+.bang-phim kbd {
+  display: inline-block;
+  min-width: 1.9rem;
+  padding: 0.1rem 0.45rem;
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 700;
+  text-align: center;
+  color: var(--text-h);
+  background: var(--bg);
+  border: 2px solid var(--border);
+  border-bottom-width: 4px;
+  border-radius: 0.45rem;
+}

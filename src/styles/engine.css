@@ -36,10 +36,10 @@
   .khung-hinh.hai { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 .o-hinh { position: relative; min-width: 0; }
-.o-hinh .nut-goc-nhin { position: absolute; z-index: 1; top: 1.5rem; right: 1.5rem; }
+.o-hinh .nut-goc-nhin { position: absolute; z-index: 2; top: 1.5rem; right: 1.5rem; }
 .ten-hinh {
   position: absolute;
-  z-index: 1;
+  z-index: 2;
   top: 1.5rem;
   left: 1.5rem;
   padding: 0.1rem 0.6rem;

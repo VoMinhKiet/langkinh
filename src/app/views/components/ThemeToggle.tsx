@@ -12,7 +12,7 @@ export function ThemeToggle({ theme, onChange }: Props) {
         <button
           key={t.id}
           type="button"
-          className="nut"
+          className="nut nut-nho"
           aria-pressed={theme === t.id}
           onClick={() => onChange(t.id)}
         >

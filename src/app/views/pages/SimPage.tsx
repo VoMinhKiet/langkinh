@@ -1,9 +1,13 @@
 import { Link, useParams } from 'react-router'
 import { useManHinhNho } from '../../../engine/viewmodels/useManHinhNho.ts'
+import { GiangContext } from '../../../engine/viewmodels/giangContext.ts'
 import { SimStage } from '../../../engine/views/SimStage.tsx'
 import { SimStageNho } from '../../../engine/views/SimStageNho.tsx'
+import { NutBut, ThanhBut } from '../../../engine/views/ThanhBut.tsx'
 import { nhanSgk } from '../../models/baiSgk.ts'
 import { useAutoPlay } from '../../viewmodels/useAutoPlay.ts'
+import { useGiang } from '../../viewmodels/useGiang.ts'
+import { useTocDo } from '../../viewmodels/useMoBai.ts'
 import { useProjectorMode } from '../../viewmodels/useProjectorMode.ts'
 import { useSim, type SimLoad } from '../../viewmodels/useSim.ts'
 import { useTieuDeTrang } from '../../viewmodels/useTieuDeTrang.ts'
@@ -26,6 +30,8 @@ function NoiDungBai({ sim, autoPlay }: { sim: Exclude<SimLoad, { status: 'khong-
   const { title, id, lop, chuDe } = sim.entry.meta
   const nho = useManHinhNho()
   const { projector, toggleProjector } = useProjectorMode()
+  const { tocDo } = useTocDo()
+  const giang = useGiang(!nho)
   useTieuDeTrang(title)
   useVuaXem(id)
 
@@ -40,7 +46,13 @@ function NoiDungBai({ sim, autoPlay }: { sim: Exclude<SimLoad, { status: 'khong-
           </Link>
           <h1>{title}</h1>
           <span className="dau-bai-chu-de">{[`Lớp ${lop}`, nhanSgk(sim.entry.meta), chuDe].filter(Boolean).join(' · ')}</span>
-          {!nho && <NutMayChieu bat={projector} doi={toggleProjector} gon />}
+          {!nho && (
+            <>
+              <ThanhBut but={giang.but} />
+              <NutBut but={giang.but} />
+              <NutMayChieu bat={projector} doi={toggleProjector} gon />
+            </>
+          )}
           <SettingsMenu />
         </div>
       {sim.status === 'dang-tai' && <p role="status">Đang tải bài mô phỏng...</p>}
@@ -52,8 +64,11 @@ function NoiDungBai({ sim, autoPlay }: { sim: Exclude<SimLoad, { status: 'khong-
           </button>
         </div>
       )}
-      {sim.status === 'san-sang' &&
-        (nho ? <SimStageNho key={sim.def.id} def={sim.def} autoStart={autoPlay} /> : <SimStage key={sim.def.id} def={sim.def} autoStart={autoPlay} moBang={!projector} />)}
+      {sim.status === 'san-sang' && (
+        <GiangContext value={giang}>
+          {nho ? <SimStageNho key={sim.def.id} def={sim.def} autoStart={autoPlay} tocDo={+tocDo} /> : <SimStage key={sim.def.id} def={sim.def} autoStart={autoPlay} tocDo={+tocDo} moBang={!projector} />}
+        </GiangContext>
+      )}
     </>
   )
 }

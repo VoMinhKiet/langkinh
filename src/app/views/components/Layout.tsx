@@ -5,6 +5,7 @@ import { introStore } from '../../models/intro.ts'
 import { useChuyenTrang } from '../../viewmodels/useChuyenTrang.ts'
 import { usePressSound } from '../../viewmodels/usePressSound.ts'
 import { useRipple } from '../../viewmodels/useRipple.ts'
+import { BangPhimTat } from './BangPhimTat.tsx'
 import { Footer } from './Footer.tsx'
 import { Header } from './Header.tsx'
 import { Intro } from './Intro.tsx'
@@ -28,6 +29,7 @@ export function Layout() {
     <>
       <Intro />
       <UpdateToast />
+      <BangPhimTat />
       {/* inert: đang chiếu intro thì phần trang phía sau không nhận focus hay click. */}
       <div className="trang" inert={dangChieuIntro}>
         {/* Nền động nằm ngoài khung chuyển trang để không bị lệch vị trí khi đang chạy hiệu ứng. Chỉ ở trang chủ. */}

@@ -56,12 +56,12 @@ export class SimRunner {
     return typeof requestAnimationFrame === 'undefined' || this.giamChuyenDong?.matches === true
   }
 
-  constructor(def: AnySimDefinition, options: { autoStart?: boolean } = {}) {
+  constructor(def: AnySimDefinition, options: { autoStart?: boolean; tocDo?: number } = {}) {
     this.def = def
     this.fixedDt = def.fixedDt ?? 1 / 120
     this.sampleEvery = Math.max(1, Math.round(GRAPH_SAMPLE_DT / this.fixedDt))
     const params = this.macDinh(0)
-    this.ui = { running: def.mode === 'time' && (options.autoStart ?? true), speed: 1, params, haiHinh: def.moSanHinhPhu === true }
+    this.ui = { running: def.mode === 'time' && (options.autoStart ?? true), speed: options.tocDo ?? 1, params, haiHinh: def.moSanHinhPhu === true }
     this.histories = (def.graphs ?? []).map((g) => new GraphHistory(g.series.length))
     this.state = def.init(params)
     this.recordSample()

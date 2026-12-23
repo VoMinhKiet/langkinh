@@ -26,6 +26,11 @@ export const M = {} as Record<(typeof TEN)[number], string>
 export const MAU5: string[] = []
 
 export function napMau(doc: (bien: string) => string): void {
-  for (const t of TEN) M[t] = doc(`phim-${t}`)
+  // bản build rút gọn màu trong CSS (#ffffff thành #fff, có khi thành tên màu), nên nhờ canvas đổi về dạng #rrggbb trước khi pha
+  const x = document.createElement('canvas').getContext('2d')!
+  for (const t of TEN) {
+    x.fillStyle = doc(`phim-${t}`)
+    M[t] = String(x.fillStyle)
+  }
   MAU5.splice(0, 5, M.do17, M.vang6, M.luc8, M.lam8, M.tim8)
 }

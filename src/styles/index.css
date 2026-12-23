@@ -6,6 +6,7 @@
 @import './phongnen.css';
 @import './intro.css';
 @import './phaply.css';
+@import './giang.css';
 
 *,
 *::before,
@@ -259,7 +260,7 @@ html.projector .lap-lanh { display: none; }
   transform-origin: top right;
 }
 
-.bang-cai-dat-tieu-de { margin: 0 0 0.6rem; font-size: 1.1rem; }
+.bang-cai-dat-tieu-de { margin: 0 0 0.6rem; padding: 0; font-size: 1.05rem; background: none; }
 
 .dong-cai-dat {
   display: flex;

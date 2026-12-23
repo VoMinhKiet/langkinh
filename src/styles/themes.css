@@ -13,7 +13,8 @@
   --ink: #2b2566; /* màu nét viền và bóng đổ */
   --border: #2b2566;
   --border-w: 3px;
-  --accent: #6c4cf1;
+  --accent-hinh: #6c4cf1; /* màu nhấn gốc, dùng trong hình mô phỏng */
+  --accent: var(--accent-hinh); /* màu nhấn của nút và chữ, đổi theo "Màu của tia sáng" ở cuối file */
   --on-accent: #ffffff;
   --radius: 1.1rem;
   --shadow: 0 0.25rem 0 var(--ink);
@@ -26,6 +27,8 @@
   --c-purple: #8a63ff;
   --sky: #bfe6ff;
   --ground: #7bd36b;
+  --do-la: #f7e6b0; /* nón lá của Lăng */
+  --bong-toi: rgba(12, 10, 40, 0.8); /* phần tối quanh đèn pin và sau bảng phím tắt */
 
   --mon-vatly: #2f8cff;
   --mon-hoahoc: #22b573;
@@ -62,7 +65,7 @@
     radial-gradient(circle at 8% 0%, rgba(255, 201, 51, 0.28), transparent 38%),
     radial-gradient(circle at 92% 6%, rgba(255, 90, 95, 0.16), transparent 36%),
     radial-gradient(circle at 80% 100%, rgba(138, 99, 255, 0.18), transparent 40%);
-  --glow: 0 0 0 0.3rem rgba(108, 76, 241, 0.2);
+  --glow: 0 0 0 0.3rem color-mix(in srgb, var(--accent) 20%, transparent);
 
   /* Độ "nảy" của nút và thẻ (dùng trong fx.css). */
   --lift: -3px;
@@ -199,6 +202,7 @@
  * Các biến alias phải khai báo lại vì chúng đã được tính xong ở <html>.
  */
 :root[data-theme='codien'] .canvas-sim,
+:root[data-theme='codien'] .lop-giang,
 :root[data-theme='codien'] .o-lop-hinh,
 :root[data-theme='codien'] .the-bai-hinh {
   --surface: #f6fbff;
@@ -239,7 +243,7 @@ html.projector[data-theme='sinhdong'] {
   --text-muted: #36326a;
   --border-w: 4px;
   --grid: #9fb0e0;
-  --accent: #5632e0;
+  --accent-hinh: #5632e0;
 }
 
 html.projector[data-theme='codien'] {
@@ -259,3 +263,27 @@ html.projector[data-theme='codien'] .canvas-sim {
   --text-muted: #2a2755;
   --grid: #9fb0e0;
 }
+
+/*
+ * Màu của tia sáng (Cài đặt): chỉ đổi màu nhấn của nút, viền và chữ. Hình mô phỏng giữ màu gốc, vì ở đó màu có nghĩa riêng.
+ * Giao diện Sinh động dùng màu đậm để chữ trắng trên nút đọc rõ; Cổ điển dùng màu phấn nhạt trên mặt bảng.
+ */
+:root[data-theme='sinhdong'] .canvas-sim,
+:root[data-theme='sinhdong'] .the-bai-hinh,
+:root[data-theme='sinhdong'] .o-lop-hinh {
+  --accent: var(--accent-hinh);
+}
+:root[data-theme='sinhdong'][data-mau-tia='do'] { --accent: #cc2233; }
+:root[data-theme='sinhdong'][data-mau-tia='cam'] { --accent: #b4480a; }
+:root[data-theme='sinhdong'][data-mau-tia='vang'] { --accent: #856000; }
+:root[data-theme='sinhdong'][data-mau-tia='luc'] { --accent: #0f7f4e; }
+:root[data-theme='sinhdong'][data-mau-tia='lam'] { --accent: #1665d3; }
+:root[data-theme='sinhdong'][data-mau-tia='cham'] { --accent: #3f3bc4; }
+:root[data-theme='sinhdong'][data-mau-tia='tim'] { --accent: #9329c9; }
+:root[data-theme='codien'][data-mau-tia='do'] { --accent: #ff9a8a; }
+:root[data-theme='codien'][data-mau-tia='cam'] { --accent: #ffb77a; }
+:root[data-theme='codien'][data-mau-tia='vang'] { --accent: #ffd966; }
+:root[data-theme='codien'][data-mau-tia='luc'] { --accent: #9fe0c0; }
+:root[data-theme='codien'][data-mau-tia='lam'] { --accent: #8ec9ff; }
+:root[data-theme='codien'][data-mau-tia='cham'] { --accent: #aebcff; }
+:root[data-theme='codien'][data-mau-tia='tim'] { --accent: #d3b8ff; }

@@ -1,6 +1,9 @@
-// Model: các tùy chọn giao diện (theme, máy chiếu, hiệu ứng, tự chạy, âm thanh). Thuần TS + localStorage, không React.
+// Model: các tùy chọn giao diện (theme, màu, đồ của Lăng, máy chiếu, con trỏ, hiệu ứng, tự chạy, tốc độ, âm thanh). Thuần TS + localStorage, không React.
 // Mỗi tùy chọn là một `Pref` (khóa lưu + cách mã hóa + hàm áp lên trang); cách lưu an toàn nằm ở storage.ts.
 
+import { CON_TRO, type ConTro } from '../../engine/models/giang.ts'
+import { MAU_TIA, tuDoCodec, type MauTia, type MonDo } from './dienMao.ts'
+import { soKhamPhaCodec } from './mucPhanUng.ts'
 import { boolCodec, enumCodec, loadPref, type Pref } from './storage.ts'
 import { daXemCodec, lopCodec, vuaXemCodec, type LopChon } from './trangChu.ts'
 
@@ -27,6 +30,14 @@ export function applySound(on: boolean): void {
   document.documentElement.dataset.sound = on ? 'on' : 'off'
 }
 
+export function applyMauTia(mau: MauTia): void {
+  document.documentElement.dataset.mauTia = mau
+}
+
+export function applyTuDo(mac: readonly MonDo[]): void {
+  document.documentElement.dataset.doLang = mac.join(' ')
+}
+
 export const PREF_THEME: Pref<Theme> = {
   key: 'langkinh.theme',
   codec: enumCodec(THEMES.map((t) => t.id), 'sinhdong'),
@@ -51,6 +62,20 @@ export const PREF_AUTOPLAY: Pref<boolean> = {
   key: 'langkinh.autoplay',
   codec: boolCodec(true),
 }
+
+/** Tốc độ lúc vừa mở bài, là một trong các nút tốc độ dưới hình. */
+export const TOC_DO_MO_BAI = ['0.5', '1', '2'] as const
+export type TocDoMoBai = (typeof TOC_DO_MO_BAI)[number]
+export const PREF_TOC_DO: Pref<TocDoMoBai> = { key: 'langkinh.tocDo', codec: enumCodec(TOC_DO_MO_BAI, '1') }
+
+/** Kiểu con trỏ chuột khi đưa lên hình. */
+export const PREF_CON_TRO: Pref<ConTro> = { key: 'langkinh.conTro', codec: enumCodec(CON_TRO.map((c) => c.id), 'thuong') }
+
+/** Màu nhấn của app; 'goc' là màu sẵn có của giao diện đang chọn. */
+export const PREF_MAU_TIA: Pref<MauTia> = { key: 'langkinh.mauTia', codec: enumCodec(MAU_TIA.map((m) => m.id), 'goc'), apply: applyMauTia }
+
+/** Các món Lăng đang mặc. */
+export const PREF_TU_DO: Pref<MonDo[]> = { key: 'langkinh.tuDo', codec: tuDoCodec, apply: applyTuDo }
 
 /** Âm thanh hiệu ứng khi bấm nút: mặc định TẮT (phòng học, phòng máy). */
 export const PREF_SOUND: Pref<boolean> = {
@@ -80,10 +105,15 @@ export const PREF_VUA_XEM: Pref<string[]> = { key: 'langkinh.vuaXem', codec: vua
 /** Mã các bài đã mở trên máy này, để đánh dấu trên lộ trình ở trang chủ. */
 export const PREF_DA_XEM: Pref<string[]> = { key: 'langkinh.daXem', codec: daXemCodec }
 
+/** Sổ khám phá: các phản ứng đã tự trộn ra ở trang Phản ứng hóa học. */
+export const PREF_SO_KHAM_PHA: Pref<string[]> = { key: 'langkinh.soKhamPha', codec: soKhamPhaCodec }
+
 /** Áp mọi tùy chọn đã lưu lên trang lúc khởi động (trước khi vẽ React, để không bị nháy giao diện). */
 export function applyPreferences(): void {
   applyTheme(loadPref(PREF_THEME))
   applyProjector(loadPref(PREF_PROJECTOR))
   applyEffects(loadPref(PREF_EFFECTS))
   applySound(loadPref(PREF_SOUND))
+  applyMauTia(loadPref(PREF_MAU_TIA))
+  applyTuDo(loadPref(PREF_TU_DO))
 }
