@@ -36,8 +36,11 @@ Lăng Kính là web mô phỏng cho học sinh lớp 6 đến lớp 12, soạn t
 - **Chỉnh được tham số.** Kéo thanh trượt, tự gõ số, và ở nhiều bài thì kéo thẳng vật trên hình.
 - **Hai góc nhìn.** Nhiều bài mở được hình thứ hai bên cạnh, ví dụ nhìn sóng từ trên xuống và nhìn ngang.
 - **Sân sáng tạo.** 12 bài Tin học có chỗ làm theo ý mình: lái robot, nối mạch logic, vẽ hình bằng vòng lặp, viết trang web nhỏ. Bài có sân mang nhãn "Có sân sáng tạo" ở trang chủ.
+- **Phòng thí nghiệm hóa học.** Chọn hai chất trong hơn 220 chất vô cơ và hữu cơ rồi trộn: xem hiện tượng, phương trình, chất thu được và vì sao. Cặp không phản ứng cũng có lời giải thích.
 - **Hai giao diện.** Sinh động (màu tươi) và Cổ điển (bảng xanh, phấn trắng).
 - **Chế độ máy chiếu.** Chữ và nét phóng theo độ phân giải của máy chiếu, bảng bên cạnh thu lại để nhường chỗ cho hình.
+- **Đồ dùng khi giảng.** Bút vẽ khoanh, gạch, chỉ mũi tên ngay trên hình; con trỏ đổi được thành chấm laser hoặc đèn pin.
+- **Đổi theo ý mình.** Bảy màu của tia sáng cho cả app, tủ đồ cho nhân vật Lăng, tốc độ mặc định khi mở bài.
 - **Dùng được khi mất mạng** sau lần mở đầu tiên, cài được lên màn hình chính.
 - **Mỗi bài có phần chữ đi kèm:** ô Ghi nhớ, lý thuyết, hướng dẫn, câu hỏi gợi mở và tự kiểm tra có đáp án.
 
@@ -82,6 +85,9 @@ Các bài Tin gồm thuật toán, bảng tính, Python, SQL, HTML và CSS, mạ
 | `→` `←` | Tiến hoặc lùi một nhịp |
 | `R` | Đặt lại |
 | `P` | Bật, tắt chế độ máy chiếu |
+| `B` | Lấy bút vẽ lên hình, bấm lần nữa để cất |
+| `L` | Đổi con trỏ: thường, laser, đèn pin |
+| `?` | Mở bảng phím tắt đầy đủ |
 
 **Dùng khi không có mạng.** Mở app một lần khi có mạng và chờ thông báo "Đã sẵn sàng dùng khi mất mạng". Lớp học mạng yếu thì nên mở trước ở nhà.
 
@@ -219,10 +225,12 @@ Lăng Kính ("prism" in Vietnamese) is a web app of interactive simulations for 
 ## Features
 
 - 100 lessons: 12 in Physics, Chemistry, Biology and Math (one per subject for each of grades 10–12) and 88 in Computer Science (grades 6–12).
+- Chemistry lab: pick any two of 220+ inorganic and organic substances and mix them to see what happens, the balanced equation and the products.
 - Each lesson is split into steps, with one line of narration describing what is happening.
 - Parameters can be changed with sliders, typed in, or dragged directly on the picture in many lessons.
 - Twelve Computer Science lessons have a small sandbox: drive a robot, wire logic gates, draw with loops, write a tiny web page.
 - Two themes, a projector mode (key `P`) and a dedicated phone layout.
+- Teaching tools: draw on the picture (key `B`), laser pointer and spotlight (key `L`). Press `?` for all shortcuts.
 - Works offline after the first visit and can be installed as a PWA.
 - No accounts, ads, cookies or tracking. Preferences stay in the browser. The site is hosted on GitHub Pages, which logs visitor IP addresses for security.
 

@@ -1,10 +1,12 @@
 import { Mascot } from '../../../engine/views/Mascot.tsx'
+import { hienPhongThiNghiem } from '../../models/mucPhanUng.ts'
 import { loiTienDo, nhanThe, tenLop } from '../../models/trangChu.ts'
 import { useTieuDeTrang } from '../../viewmodels/useTieuDeTrang.ts'
 import { useTrangChu } from '../../viewmodels/useTrangChu.ts'
 import { DongBai } from '../components/DongBai.tsx'
 import { HinhLop } from '../components/HinhLop.tsx'
 import { LapLanh } from '../components/LapLanh.tsx'
+import { LoiVaoThiNghiem } from '../components/LoiVaoThiNghiem.tsx'
 import { LoTrinh } from '../components/LoTrinh.tsx'
 import { MonIcon } from '../components/MonIcon.tsx'
 
@@ -45,6 +47,7 @@ export function HomePage() {
         />
       </section>
 
+      {chonLop && <LoiVaoThiNghiem />}
       {chonLop && (
         <section className="chon-lop">
           <h2>Bạn muốn xem lớp mấy?</h2>
@@ -112,6 +115,8 @@ export function HomePage() {
           </div>
         </div>
       )}
+
+      {!chonLop && hienPhongThiNghiem({ mon, tuKhoa: tc.tuKhoa }) && <LoiVaoThiNghiem />}
 
       {!dangTim && mon === null && tc.vuaXem.length > 0 && (
         <section className="nhom-bai">
