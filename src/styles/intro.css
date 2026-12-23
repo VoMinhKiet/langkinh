@@ -1,462 +1,28 @@
 /*
- * Phần giới thiệu (intro) ~5 giây rồi dừng ở màn hình cuối, 4 cảnh (lớp s0..s3 trên .intro):
- * s0 đêm, học sinh nhìn trang sách khô khan; s1 lăng kính chen vào giữa người học và quyển sách;
- * s2 bình minh, nắng từ cửa sổ hắt vào lăng kính, tách thành cầu vồng; s3 các thí nghiệm hiện ra, hiện tên app.
- * "3D" bằng CSS (perspective, translateZ, xoay), không dùng thư viện.
- * Quy ước: trạng thái gốc của mọi phần tử là trạng thái CUỐI (đủ hình, không ẩn bằng animation), animation chỉ
- * nằm trong khối bật hiệu ứng. Nhờ vậy giao diện Cổ điển (tắt mọi animation), "Hiệu ứng: Tắt" và máy bật
- * "giảm chuyển động" vẫn thấy đủ hình, chỉ là chuyển cảnh tức thì (không có chuyển động).
+ * Phần giới thiệu: khoảng 13 giây phim rồi dừng ở màn hình cuối. Phim vẽ trên canvas (views/intro), màu ở phim.css;
+ * file này chỉ lo khung, nút Bỏ qua và dòng gợi ý. "Hiệu ứng: Tắt" và máy bật "giảm chuyển động" thì hiện luôn hình cuối.
  */
+@import './phim.css';
+
 .intro {
-  --in-skin: #f4c7a1;
-  --in-hair: #4a3326;
-  --in-wood: #b27a3d;
-  --in-wood-d: #6e4521;
-  --in-paper: #fffdf2;
-  --in-line: #c9c4ae;
-  --in-beam: #ffffff;
-  --in-night: #0a0f33;
-  --in-night-sky: linear-gradient(#0b1240, #1d2a6b);
-  --in-day-sky: linear-gradient(#7fc4ff, #ffe7b0);
-  --in-formula-night: #dfe4ff;
-  --in-formula-day: var(--text-muted); /* công thức trên giấy và trên tường buổi sáng */
   position: fixed;
   inset: 0;
   z-index: 1000;
   overflow: clip; /* clip: không cuộn được, kể cả khi focus vào nút ở góc */
-  background: var(--in-night);
+  background: var(--phim-cham1);
   color: var(--text);
 }
 
-html[data-theme='codien'] .intro {
-  --in-beam: #f1eedf;
-  --in-wood: #5e3b1a;
-  --in-wood-d: #3a2a1b;
-  --in-paper: #e9e4cd;
-  --in-line: #a8a48c;
-  --in-formula-day: #3a4a40; /* chữ của giao diện Cổ điển màu phấn, không đọc được trên giấy sáng */
-  --in-night-sky: linear-gradient(#050a1a, #10251c);
-  --in-day-sky: linear-gradient(#2d5646, #4d7a66);
-}
+.intro-xong { cursor: pointer; }
+.intro-ra { opacity: 0; }
 
 /* Đang chiếu intro thì khóa cuộn trang để không lòi thanh cuộn. */
 :root:has(.intro) { overflow: hidden; }
 
-.intro.s2, .intro.s3 { background: var(--sky); }
-.intro-ra { opacity: 0; }
+.intro-phim { display: block; width: 100%; height: 100%; }
+/* Che lúc vẽ nháp các cảnh (chưa tới nửa giây). */
+.intro-man { position: absolute; inset: 0; background: var(--phim-cham1); }
 
-/* Sân khấu 160em × 90em, co vừa cửa sổ (em = đơn vị). Điện thoại dọc thì hiện nhỏ, có dải nền hai bên. */
-/* Căn giữa bằng translate (không dùng grid: grid sẽ căn luôn cả nút Bỏ qua và lời dẫn ở các góc). */
-.intro-stage {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  translate: -50% -50%;
-  width: 160em;
-  height: 90em;
-  font-size: min(0.625vw, 1.111vh);
-  perspective: 90em;
-  overflow: clip;
-}
-
-.intro-world {
-  position: absolute;
-  inset: 0;
-  transform-style: preserve-3d;
-  transform: rotateY(-8deg);
-}
-
-.intro.s1 .intro-world { transform: rotateY(-2deg); }
-.intro.s2 .intro-world { transform: rotateY(2deg); }
-.intro.s3 .intro-world { transform: rotateY(3deg) scale(1.02); }
-
-.l { position: absolute; }
-
-/* ---------- Phòng học ---------- */
-.l-wall {
-  /* Rộng hơn khung hình nhiều để khi căn phòng xoay không bị lộ mép tường. */
-  inset: 0;
-  transform: translateZ(-30em) scale(1.8);
-  background: radial-gradient(circle at 70% 25%, var(--surface), var(--sky) 72%);
-}
-
-/* Đêm: tường xanh thẫm. Bình minh: tường ánh cam. Sáng hẳn: như gốc. */
-.l-wall::before, .l-wall::after { content: ''; position: absolute; inset: 0; opacity: 0; }
-.l-wall::before { background: radial-gradient(circle at 70% 25%, #4a5ba8, #1a2260 75%); }
-.l-wall::after { background: radial-gradient(circle at 70% 25%, #fff0d2, #ffc99a 75%); }
-.intro:is(.s0, .s1) .l-wall::before { opacity: 1; }
-.intro.s2 .l-wall::after { opacity: 1; }
-
-/* Cửa sổ phía sau: đêm có trăng và sao, bình minh có mặt trời mọc, sau đó trời sáng. */
-.l-cua-so {
-  left: 104em;
-  top: 4em;
-  width: 48em;
-  height: 36em;
-  transform: translateZ(-6em);
-  overflow: hidden;
-  border: 0.8em solid var(--ink);
-  border-radius: 0.6em;
-}
-
-.troi { position: absolute; inset: 0; background: var(--in-day-sky); }
-.troi::before { content: ''; position: absolute; inset: 0; background: var(--in-night-sky); opacity: 0; }
-.intro:is(.s0, .s1) .troi::before { opacity: 1; }
-
-.troi .vang-trang { position: absolute; inset: 0; width: 100%; height: 100%; }
-.trang-nua { fill: #fff6c8; }
-.trang-khuat { fill: #1d2a6b; } /* che một phần mặt trăng thành lưỡi liềm */
-.sao-dem { fill: #ffffff; }
-.troi .vang-trang { opacity: 0; }
-.intro:is(.s0, .s1) .troi .vang-trang { opacity: 1; }
-
-.troi .mat-troi {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: 11em;
-  height: 11em;
-  margin: -5.5em 0 0 -5.5em;
-  border-radius: 50%;
-  background: radial-gradient(circle at 40% 35%, #fff7c2, var(--c-yellow) 60%);
-  border: 0.4em solid var(--ink);
-  box-shadow: 0 0 5em 2em rgba(255, 214, 90, 0.75);
-}
-
-.troi .mat-troi { opacity: 0; }
-.intro:not(:is(.s0, .s1)) .troi .mat-troi { opacity: 1; }
-
-.l-desk {
-  /* Mặt bàn phẳng, cắt hình thang cho có cảm giác phối cảnh (không xoay 3D để khỏi cắt xuyên các vật khác). */
-  left: 0;
-  top: 62em;
-  width: 160em;
-  height: 40em;
-  transform: translateZ(-4em);
-  background: linear-gradient(var(--in-wood), var(--in-wood-d));
-  clip-path: polygon(8em 0, 152em 0, 100% 100%, 0 100%);
-}
-
-.l-desk::before {
-  content: '';
-  position: absolute;
-  inset: 0 8em auto;
-  height: 1em;
-  background: var(--in-wood-d);
-}
-
-.l-cong-thuc {
-  left: var(--x);
-  top: var(--y);
-  transform: translateZ(var(--z)) rotate(var(--r));
-  white-space: nowrap;
-}
-
-.l-cong-thuc em {
-  font: normal 700 3.4em/1.2 'Cambria', 'Times New Roman', serif;
-  color: var(--in-formula-day);
-}
-
-.intro:is(.s0, .s1) .l-cong-thuc em { color: var(--in-formula-night); }
-
-/* Đêm: tối các vật trong phòng bằng filter (không dùng lớp phủ, vì sách nghiêng 3D sẽ cắt xuyên lớp phủ). Sách vẫn sáng nhờ đèn bàn. */
-.intro:is(.s0, .s1) :is(.l-desk, .l-hs, .l-bong-thoai) { filter: brightness(0.5) saturate(0.7); }
-
-/* Đèn bàn: vệt sáng ấm trên quyển sách, tắt dần khi trời sáng. */
-.l-den {
-  left: 30em;
-  top: 50em;
-  width: 64em;
-  height: 36em;
-  transform: translateZ(1em);
-  background: radial-gradient(ellipse at 50% 55%, rgba(255, 214, 120, 0.65), transparent 65%);
-  pointer-events: none;
-}
-
-.intro:is(.s2, .s3) .l-den { opacity: 0; }
-
-/* ---------- Học sinh và quyển sách ---------- */
-.l-hs {
-  left: 44em;
-  top: 22em;
-  width: 32em;
-  height: 40em;
-  transform: translateZ(-2em);
-}
-
-.hs { width: 100%; height: 100%; overflow: visible; transform-origin: 50% 90%; }
-.hs path, .hs rect, .hs circle { stroke: var(--ink); stroke-width: 1.1; stroke-linejoin: round; stroke-linecap: round; }
-.hs-ao { fill: var(--c-blue); }
-.hs-co { fill: var(--surface); }
-.hs-da { fill: var(--in-skin); }
-.hs-toc { fill: var(--in-hair); }
-.hs-met path, .hs-vui path { fill: none; stroke-width: 1.4; }
-.hs-ngac circle { fill: var(--surface); }
-.hs-ngac circle:last-child { fill: var(--ink); }
-.hs-vui, .hs-ngac { display: none; }
-.intro.s2 .hs-met { display: none; }
-.intro.s2 .hs-ngac { display: inline; }
-.intro.s3 .hs-met { display: none; }
-.intro.s3 .hs-vui { display: inline; }
-
-.l-sach {
-  left: 38em;
-  top: 60em;
-  width: 44em;
-  height: 24em;
-  display: flex;
-  transform-origin: 50% 0;
-  transform: translateZ(2em) rotateX(52deg);
-  border: 0.5em solid var(--ink);
-  border-radius: 1em;
-  background: var(--in-paper);
-  box-shadow: 0 1.2em 0 var(--in-wood-d);
-}
-
-/* Vệt cầu vồng loang trên giấy: nằm trong quyển sách nên luôn đúng phối cảnh, và ở dưới chữ nên không làm mờ công thức. */
-.l-sach::before {
-  content: '';
-  position: absolute;
-  inset: 18% 4% 14%;
-  background: linear-gradient(90deg, var(--c-red), var(--c-yellow) 25%, var(--c-green) 50%, var(--c-blue) 75%, var(--c-purple));
-  border-radius: 50%;
-  filter: blur(1.6em);
-  opacity: 0;
-}
-
-.intro:is(.s2, .s3) .l-sach::before { opacity: 0.6; }
-
-.sach-trang {
-  position: relative; /* nằm trên vệt cầu vồng */
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-evenly;
-  padding: 1.6em 2em;
-}
-
-.sach-trang + .sach-trang { border-left: 0.3em solid var(--in-line); }
-.sach-trang i { display: block; height: 0.8em; border-radius: 0.4em; background: var(--in-line); }
-.sach-trang b { font: 700 3.4em/1 'Cambria', 'Times New Roman', serif; color: var(--in-formula-day); }
-
-.l-bong-thoai {
-  left: 68em;
-  top: 8em;
-  font-weight: 900;
-  color: var(--in-formula-night);
-  transform: translateZ(6em);
-}
-
-.l-bong-thoai .hoi { font-size: 9em; }
-.l-bong-thoai .ngu { font-size: 6em; margin-left: 0.3em; }
-.l-bong-thoai small { font-size: 0.7em; }
-.intro:not(.s0) .l-bong-thoai .ngu { display: none; }
-.intro:is(.s2, .s3) .l-bong-thoai { display: none; }
-
-/* ---------- Lăng kính chen vào giữa học sinh và quyển sách ---------- */
-.l-lang-kinh {
-  /* z 24em: cao hơn cả quyển sách nghiêng (cao nhất ~21em) nên không bị sách cắt xuyên. Phối cảnh phóng ~1,36 lần:
-     hộp 18em nhìn như 24,5em, tâm nhìn thấy ở (60; 52,5): đáy chạm mép trên quyển sách, không che chữ. */
-  left: 56.3em;
-  top: 41.5em;
-  width: 18em;
-  height: 18em;
-  /* Cảnh 0: chưa xuất hiện (ở phía trên, úp lưng lại). */
-  transform: translate(0, -40em) translateZ(24em) rotateY(200deg) scale(0.6);
-  opacity: 0;
-}
-
-.intro:not(.s0) .l-lang-kinh { transform: translateZ(24em); opacity: 1; }
-
-.lk { position: relative; width: 100%; height: 100%; }
-.lk-bong-do {
-  position: absolute;
-  left: 6%;
-  right: 6%;
-  bottom: 7%;
-  height: 7%;
-  border-radius: 50%;
-  background: radial-gradient(ellipse, rgba(20, 10, 60, 0.45), transparent 70%);
-}
-
-.lk-vien { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-.lk-than { fill: var(--sky); stroke: var(--ink); stroke-width: 4.5; stroke-linejoin: round; }
-.lk-bong { fill: var(--surface); opacity: 0.55; }
-.lk-mat circle { fill: var(--surface); stroke: var(--ink); stroke-width: 2; }
-.lk-mat .long { fill: var(--ink); stroke: none; }
-.lk-mat path { fill: none; stroke: var(--ink); stroke-width: 3; stroke-linecap: round; }
-.intro:is(.s2, .s3) .lk-vien { filter: drop-shadow(0 0 1.2em rgba(255, 214, 90, 0.9)); }
-
-/* ---------- Tia sáng: nắng -> lăng kính -> cầu vồng ---------- */
-.l-tia {
-  left: 0;
-  top: 0;
-  width: 160em;
-  height: 90em;
-  overflow: visible;
-  /* Cùng độ sâu với lăng kính rồi thu nhỏ đúng hệ số phối cảnh (90/(90-24) = 1,364): toạ độ SVG = toạ độ nhìn thấy. */
-  transform: translateZ(24em) scale(0.7333);
-  pointer-events: none;
-}
-
-.tia { stroke-width: 1.3; stroke-linecap: round; }
-.tia-vao { stroke: var(--in-beam); filter: drop-shadow(0 0 0.6em var(--c-yellow)); }
-.loe { fill: var(--in-beam); transform-box: fill-box; transform-origin: center; filter: drop-shadow(0 0 0.8em var(--c-yellow)); }
-.r1 { stroke: var(--c-red); filter: drop-shadow(0 0 0.4em var(--c-red)); }
-.r2 { stroke: var(--c-yellow); filter: drop-shadow(0 0 0.4em var(--c-yellow)); }
-.r3 { stroke: var(--c-green); filter: drop-shadow(0 0 0.4em var(--c-green)); }
-.r4 { stroke: var(--c-blue); filter: drop-shadow(0 0 0.4em var(--c-blue)); }
-.r5 { stroke: var(--c-purple); filter: drop-shadow(0 0 0.4em var(--c-purple)); }
-
-/* ---------- Màn hình mới (cảnh 4): bong bóng môn học ---------- */
-/* Nằm ngoài thế giới 3D, phủ kín sân khấu; hiện ra bằng vòng tròn loe từ lăng kính. */
-.man-moi {
-  position: absolute;
-  inset: 0;
-  background: var(--in-day-sky);
-  clip-path: circle(0 at 32.5% 82%);
-  pointer-events: none;
-}
-
-.intro.s3 .man-moi { clip-path: circle(150% at 32.5% 82%); }
-
-.cau-vong { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-.cau-vong circle { fill: none; stroke-width: 2.2; opacity: 0.9; }
-
-.tieu-de { position: absolute; left: 0; right: 0; top: 4em; text-align: center; }
-
-.tieu-de strong {
-  display: inline-block;
-  font: var(--font-weight-h, 800) 10em/1.1 var(--font-h, var(--font));
-  color: var(--accent);
-  text-shadow: 0.06em 0.06em 0 var(--ink);
-}
-
-html[data-theme='sinhdong'] .tieu-de strong {
-  background: var(--rainbow);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  filter: drop-shadow(0.06em 0.06em 0 var(--ink));
-  text-shadow: none;
-}
-
-.tieu-de .tieu-de-phu {
-  display: block;
-  width: max-content;
-  margin: 0.4em auto 0;
-  padding: 0.3em 1em;
-  font: 700 2.8em/1.2 var(--font-h, var(--font));
-  color: var(--text-h);
-  background: var(--surface);
-  border: 0.18em solid var(--border);
-  border-radius: 1em;
-}
-
-.mon-bong {
-  --mau: var(--mon-vatly);
-  position: absolute;
-  left: calc(var(--x) - 12em);
-  top: calc(var(--y) - 12em);
-  width: 24em;
-  text-align: center;
-}
-
-.m-vatly { --mau: var(--mon-vatly); }
-.m-hoahoc { --mau: var(--mon-hoahoc); }
-.m-sinhhoc { --mau: var(--mon-sinhhoc); }
-.m-toan { --mau: var(--mon-toan); }
-.m-tin { --mau: var(--mon-tin); }
-
-.mon-hinh {
-  position: relative;
-  width: 24em;
-  height: 24em;
-  overflow: hidden;
-  color: var(--mau);
-  background: radial-gradient(circle at 32% 28%, var(--surface) 0 18%, var(--sky) 100%);
-  border: 0.7em solid var(--mau);
-  border-radius: 50%;
-  box-shadow: 0 0 0 0.5em var(--surface), 0 1.4em 2.4em rgba(20, 10, 60, 0.28);
-}
-
-.mon-ten {
-  display: inline-block;
-  margin-top: 1.6em;
-  padding: 0.15em 0.9em;
-  font: 800 3.2em/1.25 var(--font-h, var(--font));
-  color: var(--on-accent);
-  background: var(--mau);
-  border: 0.14em solid var(--ink);
-  border-radius: 1em;
-}
-
-/* ---------- Thí nghiệm nhỏ trong từng bong bóng (SVG khung 100×100; chữ tính theo đơn vị khung) ---------- */
-.hinh-sim { position: absolute; inset: 0; width: 100%; height: 100%; }
-.hinh-sim text {
-  font: 700 7.2px var(--font-h, var(--font));
-  fill: var(--text-h);
-  text-anchor: middle;
-}
-
-/* Vật lý */
-.vl-dat { fill: var(--ground); }
-.vl-bong-do { fill: var(--ink); opacity: 0.25; }
-.vl-bong { fill: var(--c-red); stroke: var(--ink); stroke-width: 2; }
-.vl-v { stroke: var(--vector-v); stroke-width: 2.6; stroke-linecap: round; }
-.vl-v-dau { fill: var(--vector-v); }
-.vl-v { transform-box: fill-box; transform-origin: 50% 0; }
-.vl-bong-do { transform-box: fill-box; transform-origin: center; }
-
-/* Hóa học */
-.hh-h { fill: var(--c-blue); stroke: var(--ink); stroke-width: 1.2; }
-.hh-o { fill: var(--c-red); stroke: var(--ink); stroke-width: 1.2; }
-.hh-mui-ten line { stroke: var(--text-h); stroke-width: 2.4; stroke-linecap: round; }
-.hh-mui-ten path { fill: var(--text-h); }
-.hh-chat, .hh-sp { transform-box: fill-box; transform-origin: center; }
-
-/* Sinh học: bảng Punnett F₂, ô tô theo kiểu hình (có chữ AB / Ab / aB / ab nên không chỉ dựa vào màu) */
-.sh-o rect { stroke: var(--ink); stroke-width: 0.9; }
-.sh-o text { font-size: 4.6px; fill: var(--ink); }
-.sh-ab-hai-troi rect { fill: var(--c-green); }
-.sh-a-troi rect { fill: var(--c-yellow); }
-.sh-b-troi rect { fill: var(--c-blue); }
-.sh-lan rect { fill: var(--c-red); }
-.sh-o { transform-box: fill-box; transform-origin: center; }
-.sh-ti-le { font-size: 7px; }
-
-/* Toán */
-.t-truc { stroke: var(--text-muted); stroke-width: 1; }
-.t-do-thi { fill: none; stroke: var(--c-purple); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
-.t-nghiem { fill: var(--c-red); stroke: var(--ink); stroke-width: 1.2; transform-box: fill-box; transform-origin: center; }
-.t-kq { font-size: 6.6px; }
-
-/* Tin học: các cột sắp xếp nổi bọt (HTML để dùng em; cột trượt ngang bằng left) */
-.tin { position: absolute; inset: 0; }
-.tin-ten { position: absolute; left: 0; right: 0; top: 5em; text-align: center; }
-.tin-ten b { font: 700 2.5em/1 var(--font-h, var(--font)); color: var(--text-h); }
-
-.tin-cot {
-  position: absolute;
-  bottom: 6.4em;
-  left: calc(2.9em + var(--vt) * 3.7em);
-  width: 3.3em;
-  height: calc(1.4em + var(--v) * 1.35em); /* cột thấp nhất vẫn đủ chỗ cho chữ số */
-  text-align: center;
-  border: 0.22em solid var(--ink);
-  border-radius: 0.5em 0.5em 0 0;
-}
-
-.tin-cot b { display: block; padding-top: 0.15em; font: 800 1.8em/1 var(--font-h, var(--font)); color: var(--ink); }
-
-.tin-cot.c1 { background: var(--c-red); }
-.tin-cot.c2 { background: var(--c-yellow); }
-.tin-cot.c3 { background: var(--c-green); }
-.tin-cot.c4 { background: var(--c-blue); }
-.tin-cot.c5 { background: var(--c-purple); }
-.tin-cot.dang-doi { outline: 0.3em solid var(--accent); outline-offset: 0.15em; }
-
-/* ---------- Nút bỏ qua, mô tả cho trình đọc màn hình ---------- */
 /* Mô tả cảnh: ẩn khỏi mắt nhưng vẫn cho trình đọc màn hình đọc. */
 .intro-doc {
   position: absolute;
@@ -468,18 +34,24 @@ html[data-theme='sinhdong'] .tieu-de strong {
   white-space: nowrap;
 }
 
-/* .nut đặt position: relative ở index.css (nạp sau), nên cần độ ưu tiên cao hơn. Nút ở góc dưới bên phải. */
 .intro-goi-y {
   position: absolute;
   left: 0;
   right: 0;
-  bottom: 1.4rem;
+  bottom: 1.1rem;
   margin: 0;
   text-align: center;
-  font: 700 clamp(1rem, 1.8vw, 1.5rem) var(--font-h, var(--font));
+  font: 700 clamp(1rem, 1.5vw, 1.35rem) var(--font-h, var(--font));
   color: var(--text-h);
-  text-shadow: 0 0 0.5em var(--surface), 0 0 0.2em var(--surface);
   pointer-events: none;
+}
+
+.intro-goi-y span {
+  display: inline-block;
+  padding: 0.35em 1.1em;
+  background: var(--surface);
+  border: var(--border-w) solid var(--border);
+  border-radius: 2em;
 }
 
 .intro-goi-y kbd {
@@ -490,114 +62,18 @@ html[data-theme='sinhdong'] .tieu-de strong {
   font: inherit;
 }
 
+/* .nut đặt position: relative ở index.css (nạp sau), nên cần độ ưu tiên cao hơn. Nút ở góc dưới bên phải. */
 .nut.intro-bo-qua { position: absolute; right: 1rem; bottom: 1rem; z-index: 2; }
 
-/* Màn hình hẹp: đưa dòng gợi ý lên trên nút Bỏ qua để không bị nút che. */
+/* Màn hình hẹp: hết phim thì chỉ còn nút "Vào Lăng Kính" ở giữa, bỏ dòng gợi ý để không che Lăng. */
 @media (max-width: 60rem) {
-  .intro-goi-y { bottom: 6rem; padding: 0 1rem; }
+  .intro-goi-y { display: none; }
+  .intro-xong .nut.intro-bo-qua { right: auto; left: 50%; translate: -50% 0; }
 }
 
-/* ---------- Chuyển động (chỉ khi bật hiệu ứng và máy không bật "giảm chuyển động") ---------- */
 @media (prefers-reduced-motion: no-preference) {
-  :root:not(.no-fx) .intro { animation: intro-vao 0.35s ease-out both; transition: background-color 0.6s; }
-  :root:not(.no-fx) .intro-goi-y { animation: intro-vao 0.6s 2s ease-out both, intro-dap 1.1s 2.6s ease-in-out infinite alternate; }
+  :root:not(.no-fx) .intro-goi-y { animation: intro-vao 0.6s ease-out both; }
   :root:not(.no-fx) .intro-ra { transition: opacity 0.35s ease-in; }
-
-  :root:not(.no-fx) .intro-world { transition: transform 1.2s ease-out; }
-  :root:not(.no-fx) .l-lang-kinh { transition: transform 0.9s cubic-bezier(0.2, 0.9, 0.3, 1.15), opacity 0.4s; }
-  :root:not(.no-fx) :is(.l-desk, .l-hs, .l-bong-thoai) { transition: filter 0.7s; }
-  :root:not(.no-fx) .l-den { transition: opacity 0.6s; }
-  :root:not(.no-fx) .l-wall::before,
-  :root:not(.no-fx) .l-wall::after,
-  :root:not(.no-fx) .troi::before { transition: opacity 0.8s ease-out; }
-  :root:not(.no-fx) :is(.vang-trang, .mat-troi) { transition: opacity 0.6s; }
-  :root:not(.no-fx) .sao-dem { animation: intro-nhap-nhay 2.4s ease-in-out infinite alternate; }
-  :root:not(.no-fx) .sao-dem:nth-child(2n) { animation-delay: -1.1s; }
-  :root:not(.no-fx) .sao-dem:nth-child(3n) { animation-delay: -0.5s; animation-duration: 1.7s; }
-  :root:not(.no-fx) .man-moi { transition: clip-path 0.9s cubic-bezier(0.4, 0, 0.2, 1); }
-
-  :root:not(.no-fx) .l-cong-thuc { animation: intro-noi 4s ease-in-out infinite alternate; }
-  :root:not(.no-fx) .l-cong-thuc:nth-of-type(2n) { animation-delay: -1.6s; }
-  :root:not(.no-fx) .intro.s0 .hs { animation: intro-gat 2s ease-in-out infinite alternate; }
-  :root:not(.no-fx) .intro.s3 .hs { animation: intro-nhun 0.7s ease-in-out infinite alternate; }
-  :root:not(.no-fx) .l-bong-thoai { animation: intro-noi 1.6s ease-in-out infinite alternate; }
-
-  /* Bình minh: mặt trời nhô lên khỏi chân trời trong cửa sổ. */
-  :root:not(.no-fx) .intro.s2 .mat-troi { animation: intro-mat-troi-moc 0.6s ease-out both, intro-dap 2s ease-in-out 0.6s infinite alternate; }
-  :root:not(.no-fx) .intro.s3 .mat-troi { animation: intro-dap 2s ease-in-out infinite alternate; }
-  :root:not(.no-fx) .loe { animation: intro-loe 0.5s ease-out 0.65s both, intro-dap 0.9s ease-in-out 1.15s infinite alternate; }
-  :root:not(.no-fx) .l-lang-kinh .lk-vien { transition: filter 0.8s; }
-
-  /* Nắng hắt vào lăng kính (sau khi mặt trời mọc), rồi cầu vồng bung ra. */
-  :root:not(.no-fx) .tia { animation: intro-ve 0.35s ease-out both; }
-  :root:not(.no-fx) .tia-vao { animation-delay: 0.4s; }
-  :root:not(.no-fx) .tia-ra { animation-delay: 0.7s; }
-  :root:not(.no-fx) .tia-ra.r2 { animation-delay: 0.75s; }
-  :root:not(.no-fx) .tia-ra.r3 { animation-delay: 0.8s; }
-  :root:not(.no-fx) .tia-ra.r4 { animation-delay: 0.85s; }
-  :root:not(.no-fx) .tia-ra.r5 { animation-delay: 0.9s; }
-  :root:not(.no-fx) .l-sach::before { transition: opacity 0.5s ease-out 0.75s; }
-
-  /* Cảnh 4: các bong bóng môn học nảy ra lần lượt rồi trôi nhẹ; tiêu đề hiện trước. */
-  :root:not(.no-fx) .intro.s3 .tieu-de { animation: intro-pop 0.7s 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) both; }
-  :root:not(.no-fx) .intro.s3 .mon-bong {
-    animation:
-      intro-pop 0.5s calc(0.6s + var(--i) * 0.22s) cubic-bezier(0.34, 1.56, 0.64, 1) both,
-      intro-noi calc(2.6s + var(--i) * 0.3s) ease-in-out calc(1.4s + var(--i) * 0.35s) infinite alternate;
-  }
-  /* Thí nghiệm trong bong bóng: bắt đầu ngay khi bong bóng nảy ra (độ trễ theo --i). */
-  :root:not(.no-fx) .intro.s3 .vl-roi { animation: intro-vl-roi 1s calc(0.9s + var(--i) * 0.22s) infinite; }
-  :root:not(.no-fx) .intro.s3 .vl-v { animation: intro-vl-v 1s calc(0.9s + var(--i) * 0.22s) infinite; }
-  :root:not(.no-fx) .intro.s3 .vl-v-dau { animation: intro-vl-v-dau 1s calc(0.9s + var(--i) * 0.22s) infinite; }
-  :root:not(.no-fx) .intro.s3 .vl-bong-do { animation: intro-vl-bong-do 1s infinite; }
-  :root:not(.no-fx) .intro.s3 .hh-chat { animation: intro-hh-chat 3.2s 0.8s infinite; }
-  :root:not(.no-fx) .intro.s3 .hh-sp { animation: intro-hh-sp 3.2s 0.8s infinite; }
-  :root:not(.no-fx) .intro.s3 .hh-mui-ten { animation: intro-hh-mui-ten 3.2s 0.8s infinite; }
-  :root:not(.no-fx) .intro.s3 .sh-o { animation: intro-pop 0.35s calc(1.1s + var(--k) * 0.07s) both; }
-  :root:not(.no-fx) .intro.s3 .t-do-thi { animation: intro-ve 1.2s 1.1s ease-out both; }
-  :root:not(.no-fx) .intro.s3 .t-nghiem { animation: intro-pop 0.4s 2.2s cubic-bezier(0.34, 1.56, 0.64, 1) both; }
-  :root:not(.no-fx) .intro.s3 .t-nghiem.n2 { animation-delay: 2.45s; }
-  :root:not(.no-fx) .tin-cot { transition: left 0.2s ease-in-out; }
 }
 
 @keyframes intro-vao { from { opacity: 0; } }
-@keyframes intro-noi { to { translate: 0 -1.2em; } }
-@keyframes intro-gat { from { rotate: -3deg; } to { rotate: 4deg; } }
-@keyframes intro-nhap-nhay { from { opacity: 0.25; } }
-@keyframes intro-dap { from { scale: 0.94; } to { scale: 1.06; } }
-@keyframes intro-loe { from { opacity: 0; scale: 0.2; } }
-@keyframes intro-nhun { to { translate: 0 -0.9em; } }
-@keyframes intro-ve { from { stroke-dasharray: 0 1; } to { stroke-dasharray: 1 1; } }
-@keyframes intro-pop { from { opacity: 0; scale: 0.6; } }
-@keyframes intro-mat-troi-moc { from { translate: 0 22em; } }
-/* Quả bóng rơi: rơi nhanh dần (ease-in), nảy lên chậm dần (ease-out). Mũi tên v dài ra khi rơi. */
-@keyframes intro-vl-roi {
-  0% { transform: translateY(0); animation-timing-function: cubic-bezier(0.5, 0, 1, 0.6); }
-  50% { transform: translateY(44px); animation-timing-function: cubic-bezier(0, 0.4, 0.5, 1); }
-  100% { transform: translateY(0); }
-}
-@keyframes intro-vl-v {
-  0% { transform: scaleY(0.15); animation-timing-function: cubic-bezier(0.5, 0, 1, 0.6); }
-  50% { transform: scaleY(1); }
-  100% { transform: scaleY(0.15); }
-}
-@keyframes intro-vl-v-dau {
-  0% { transform: translateY(-11.9px); animation-timing-function: cubic-bezier(0.5, 0, 1, 0.6); }
-  50% { transform: translateY(0); }
-  100% { transform: translateY(-11.9px); }
-}
-@keyframes intro-vl-bong-do { 0%, 100% { scale: 0.5; opacity: 0.1; } 50% { scale: 1; opacity: 0.3; } }
-/* Phản ứng: phân tử chất tham gia rung rồi nhập lại, hai phân tử nước hiện ra, rồi lặp. */
-@keyframes intro-hh-chat {
-  0%, 15% { scale: 1; opacity: 1; }
-  25% { scale: 0.75; opacity: 1; }
-  35%, 85% { scale: 0.75; opacity: 0.18; }
-  100% { scale: 1; opacity: 1; }
-}
-@keyframes intro-hh-sp {
-  0%, 22% { scale: 0.1; opacity: 0; }
-  36% { scale: 1.15; opacity: 1; }
-  45%, 88% { scale: 1; opacity: 1; }
-  100% { scale: 0.6; opacity: 0; }
-}
-@keyframes intro-hh-mui-ten { 0%, 15% { opacity: 0.3; translate: -2px 0; } 30%, 88% { opacity: 1; translate: 2px 0; } 100% { opacity: 0.3; translate: -2px 0; } }

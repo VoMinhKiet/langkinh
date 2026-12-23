@@ -315,10 +315,10 @@ html.no-fx *::after {
   }
 }
 
-/* Giao diện Cổ điển đứng yên: không chuyển động, không gợn sóng. */
-html[data-theme='codien'] *,
-html[data-theme='codien'] *::before,
-html[data-theme='codien'] *::after {
+/* Giao diện Cổ điển đứng yên: không chuyển động, không gợn sóng. Trừ phần giới thiệu: thiếu chuyển động thì bốn cảnh nhảy phắt sang nhau, nhìn như bị giật. */
+html[data-theme='codien'] :not(.intro, .intro *),
+html[data-theme='codien'] :not(.intro, .intro *)::before,
+html[data-theme='codien'] :not(.intro, .intro *)::after {
   animation: none !important;
   transition: none !important;
 }
