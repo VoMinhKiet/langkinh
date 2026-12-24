@@ -7,6 +7,7 @@ import { usePressSound } from '../../viewmodels/usePressSound.ts'
 import { useRipple } from '../../viewmodels/useRipple.ts'
 import { BangPhimTat } from './BangPhimTat.tsx'
 import { BongBongCongCu } from './BongBongCongCu.tsx'
+import { CapSach } from './CapSach.tsx'
 import { Footer } from './Footer.tsx'
 import { Header } from './Header.tsx'
 import { Intro } from './Intro.tsx'
@@ -49,6 +50,7 @@ export function Layout() {
         </main>
         {dangXemBai && thongBao}
         <Footer />
+        {pathname === '/' && <CapSach />}
         {pathname === '/' && <BongBongCongCu />}
       </div>
     </>

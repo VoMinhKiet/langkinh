@@ -14,6 +14,7 @@ import { useSim, type SimLoad } from '../../viewmodels/useSim.ts'
 import { useTieuDeTrang } from '../../viewmodels/useTieuDeTrang.ts'
 import { useVuaXem } from '../../viewmodels/useVuaXem.ts'
 import { NutMayChieu } from '../components/NutMayChieu.tsx'
+import { SangBai } from '../components/SangBai.tsx'
 import { SettingsMenu } from '../components/SettingsMenu.tsx'
 import { NotFoundPage } from './NotFoundPage.tsx'
 
@@ -45,6 +46,7 @@ function NoiDungBai({ sim, autoPlay }: { sim: Exclude<SimLoad, { status: 'khong-
           </Link>
           <h1>{title}</h1>
           <span className="dau-bai-chu-de">{[`Lớp ${lop}`, nhanSgk(sim.entry.meta), chuDe].filter(Boolean).join(' · ')}</span>
+          <SangBai id={id} />
           {!nho && (
             <>
               <ThanhBut but={giang.but} />

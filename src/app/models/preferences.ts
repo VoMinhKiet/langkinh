@@ -2,6 +2,7 @@
 // Mỗi tùy chọn là một `Pref` (khóa lưu + cách mã hóa + hàm áp lên trang); cách lưu an toàn nằm ở storage.ts.
 
 import { CON_TRO, type ConTro } from '../../engine/models/giang.ts'
+import { boBaiCodec } from './boBai.ts'
 import { MAU_TIA, tuDoCodec, type MauTia, type MonDo } from './dienMao.ts'
 import { soKhamPhaCodec } from './mucPhanUng.ts'
 import { boolCodec, enumCodec, loadPref, type Pref } from './storage.ts'
@@ -104,6 +105,9 @@ export const PREF_VUA_XEM: Pref<string[]> = { key: 'langkinh.vuaXem', codec: vua
 
 /** Mã các bài đã mở trên máy này, để đánh dấu trên lộ trình ở trang chủ. */
 export const PREF_DA_XEM: Pref<string[]> = { key: 'langkinh.daXem', codec: daXemCodec }
+
+/** Bộ bài của tôi: mã các bài đã ghim, theo thứ tự sẽ dạy. */
+export const PREF_BO_BAI: Pref<string[]> = { key: 'langkinh.boBai', codec: boBaiCodec }
 
 /** Sổ khám phá: các phản ứng đã tự trộn ra ở trang Phản ứng hóa học. */
 export const PREF_SO_KHAM_PHA: Pref<string[]> = { key: 'langkinh.soKhamPha', codec: soKhamPhaCodec }

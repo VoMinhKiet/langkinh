@@ -116,6 +116,9 @@ const BO = {
   luuAnh: [net('M4 15.5V19a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3.5'), khoi('lam', 'M9.7 3h4.6v6.5h3.7L12 16 6 9.5h3.7z')],
   matCat: [net('M12 2.5l7.5 4v11L12 21.5l-7.5-4v-11z'), khoi('vang', 'M1.8 12L12 7.5 22.2 12 12 16.5z')],
   tuGo: [khoi('trang', hop(2, 5, 20, 14, 3)), net('M6 9.5l4 5.5M10 9.5L6 15M13.5 11h5M13.5 14h5')],
+  // Bộ bài
+  ghim: [khoi('do', 'M8.6 3h6.8l-.9 5.8 3.5 3.3v2.2H6v-2.2l3.5-3.3z'), net('M12 14.5v7', 2.4)],
+  keoXep: [net('M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01', 3.4)],
   hoi: [net('M8.2 8.6a3.8 3.8 0 1 1 5.9 3.2c-1.4.95-2.1 1.7-2.1 3.2', 2.6), cham(tron(12, 19, 1.7))],
   muiDai: [net('M2 12h20M16 6.5l6 5.5-6 5.5', 1.8)],
 } satisfies Record<string, readonly NetIcon[] | { lat: readonly NetIcon[] }>

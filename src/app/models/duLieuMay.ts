@@ -3,6 +3,7 @@
 import {
   applyPreferences,
   PREF_AUTOPLAY,
+  PREF_BO_BAI,
   PREF_CON_TRO,
   PREF_DA_XEM,
   PREF_EFFECTS,
@@ -42,6 +43,7 @@ export const KHOA_LUU: readonly KhoaLuu[] = [
   { khoa: PREF_LOP.key, noiDung: 'Lớp đang chọn ở trang chủ' },
   { khoa: PREF_VUA_XEM.key, noiDung: 'Ba bài mở gần đây nhất' },
   { khoa: PREF_DA_XEM.key, noiDung: 'Những bài đã mở, để đánh dấu ở trang chủ' },
+  { khoa: PREF_BO_BAI.key, noiDung: 'Các bài đã ghim vào Bộ bài của tôi' },
   { khoa: PREF_SO_KHAM_PHA.key, noiDung: 'Các phản ứng đã trộn ra, để ghi vào Sổ khám phá' },
   { khoa: PREF_NOTICE_SEEN.key, noiDung: 'Đã đóng thông báo về dữ liệu trên máy chưa' },
 ]

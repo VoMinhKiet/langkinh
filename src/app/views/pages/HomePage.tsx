@@ -2,6 +2,7 @@ import { Icon } from '../../../engine/views/Icon.tsx'
 import { hienDoThi } from '../../models/mucDoThi.ts'
 import { hienPhongThiNghiem } from '../../models/mucPhanUng.ts'
 import { loiTienDo, nhanThe, tenLop } from '../../models/trangChu.ts'
+import { useBoBai } from '../../viewmodels/useBoBai.ts'
 import { useTieuDeTrang } from '../../viewmodels/useTieuDeTrang.ts'
 import { useTrangChu } from '../../viewmodels/useTrangChu.ts'
 import { DongBai } from '../components/DongBai.tsx'
@@ -25,6 +26,7 @@ export function HomePage() {
   useTieuDeTrang()
   const tc = useTrangChu()
   const { lop, mon, nhom, dangTim } = tc
+  const { ids: boBai, ghim } = useBoBai()
   const chonLop = !dangTim && lop === null
   // Bình thường hai công cụ nằm trong bong bóng ở góc (BongBongCongCu); tìm đúng tên thì hiện luôn trong kết quả.
   const coThiNghiem = dangTim && hienPhongThiNghiem(tc.tuKhoa)
@@ -136,7 +138,7 @@ export function HomePage() {
           <ul className="luoi-bai">
             {tc.vuaXem.map((s) => (
               <li key={s.id}>
-                <DongBai meta={s} nhan={nhanThe(s, true)} ghiNhanNhap={tc.ghiNhanNhap} />
+                <DongBai meta={s} nhan={nhanThe(s, true)} ghiNhanNhap={tc.ghiNhanNhap} daGhim={boBai.includes(s.id)} ghim={ghim} />
               </li>
             ))}
           </ul>
@@ -165,12 +167,12 @@ export function HomePage() {
               )}
             </h2>
             {n.chang.length > 0 ? (
-              <LoTrinh nhom={n} daXem={tc.daXem} ghiNhanNhap={tc.ghiNhanNhap} />
+              <LoTrinh nhom={n} daXem={tc.daXem} ghiNhanNhap={tc.ghiNhanNhap} boBai={boBai} ghim={ghim} />
             ) : (
             <ul className="luoi-bai">
               {n.sims.map((s) => (
                 <li key={s.id}>
-                  <DongBai meta={s} nhan={nhanThe(s, dangTim || (lop === 'moi-lop' && mon === null))} ghiNhanNhap={tc.ghiNhanNhap} />
+                  <DongBai meta={s} nhan={nhanThe(s, dangTim || (lop === 'moi-lop' && mon === null))} ghiNhanNhap={tc.ghiNhanNhap} daGhim={boBai.includes(s.id)} ghim={ghim} />
                 </li>
               ))}
             </ul>

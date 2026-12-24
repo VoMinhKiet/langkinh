@@ -22,6 +22,8 @@ export const NHOM_PHIM: readonly { ten: string; cac: readonly PhimTat[] }[] = [
       { phim: ['Ctrl', 'Z'], viec: 'Hoàn tác nét vừa vẽ' },
       { phim: ['L'], viec: 'Đổi con trỏ: thường, laser, đèn pin' },
       { phim: ['P'], viec: 'Bật hoặc tắt chế độ máy chiếu' },
+      { phim: ['PageDown'], viec: 'Sang bài sau trong Bộ bài của tôi (bút trình chiếu cũng được)' },
+      { phim: ['PageUp'], viec: 'Về bài trước trong Bộ bài của tôi' },
     ],
   },
   {
