@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState, type FocusEvent, type RefObje
 import { useLocation } from 'react-router'
 
 /**
- * Trạng thái của bảng Cài đặt thả xuống: mở/đóng, đóng khi bấm ra ngoài, nhấn Esc (trả focus về nút),
+ * Trạng thái của bảng thả xuống ở đầu trang (Cài đặt, Góp ý): mở/đóng, đóng khi bấm ra ngoài, nhấn Esc (trả focus về nút),
  * khi focus bàn phím rời khỏi cả nút lẫn bảng, hoặc khi sang trang khác (kể cả bấm nút quay lại của trình duyệt).
  */
 export function useSettingsMenu(): {

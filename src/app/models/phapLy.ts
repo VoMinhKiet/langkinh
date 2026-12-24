@@ -1,5 +1,6 @@
 // NHAP-AI, CHƯA ĐƯỢC LUẬT SƯ DUYỆT: nội dung các trang chính sách. Thuần TS, không React.
 // Viết theo đúng app hiện tại: không tài khoản, không thanh toán, không máy chủ riêng, không email, không quảng cáo, không theo dõi.
+// Chỗ duy nhất gửi dữ liệu đi là form Góp ý (gopY.ts), và chỉ khi người dùng bấm gửi.
 // Thêm bất kỳ tính năng nào trong số đó thì phải sửa các trang này TRƯỚC khi mở tính năng.
 // Thông tin đơn vị và điều kiện chờ quyết định nằm ở thongTinDonVi.ts.
 import { KHOA_LUU } from './duLieuMay.ts'
@@ -42,14 +43,23 @@ const BAO_MAT: TrangPhapLy = {
   tieuDe: 'Chính sách bảo mật',
   tenNgan: 'Bảo mật',
   ngayApDung: NGAY_AP_DUNG,
-  tomTat: 'Lăng Kính không hỏi tên, email hay trường của bạn. App chỉ nhớ vài lựa chọn, lớp đã chọn và các bài đã mở ngay trên máy đang dùng, không gửi đi đâu.',
+  tomTat: 'Lăng Kính không hỏi tên, email hay trường của bạn. App nhớ vài lựa chọn, lớp đã chọn và các bài đã mở ngay trên máy đang dùng. Chỉ khi bạn bấm gửi ở form Góp ý thì câu trả lời mới được gửi đi.',
   muc: [
     {
       tieuDe: 'App có thu thập thông tin cá nhân không?',
       khoi: [
-        doan('Không. Bạn mở app là dùng được, không cần tài khoản và không phải điền biểu mẫu nào. App không có quảng cáo và không gắn công cụ theo dõi hay thống kê người dùng.'),
+        doan('App không hỏi thông tin cá nhân. Bạn mở app là dùng được, không cần tài khoản và không phải điền biểu mẫu nào. App không có quảng cáo và không gắn công cụ theo dõi hay thống kê người dùng.'),
         doan('Chữ gõ vào ô tìm bài và số nhập vào mô phỏng chỉ được xử lý trong trình duyệt. App không lưu lại và không gửi đi.'),
         doan('Trang chủ hỏi bạn muốn xem lớp mấy để chỉ hiện bài của lớp đó. Câu trả lời nằm trên máy của bạn, đổi hoặc xóa lúc nào cũng được.'),
+      ],
+    },
+    {
+      tieuDe: 'Form Góp ý gửi đi những gì?',
+      khoi: [
+        doan('Góp ý hay không là tùy bạn. Khi bạn bấm gửi, app gửi đúng những gì bạn thấy trong form: mức độ thích, các ý đã chọn và phần bạn tự viết. Trước khi bấm gửi thì chưa có gì rời khỏi máy.'),
+        doan('Form không hỏi tên, email, lớp hay trường. Vì người làm Lăng Kính đọc được phần tự viết, bạn đừng ghi tên, số điện thoại hay chuyện riêng vào đó.'),
+        doan('Câu trả lời được lưu trong Google Biểu mẫu và bảng tính của người làm Lăng Kính, kèm thời điểm gửi, và chỉ dùng để sửa app. Lúc gửi, trình duyệt kết nối tới Google nên Google nhận được địa chỉ IP của bạn. Địa chỉ đó không có trong bảng câu trả lời.'),
+        { kieu: 'lien-ket', chu: 'Chính sách quyền riêng tư của Google', url: 'https://policies.google.com/privacy?hl=vi' },
       ],
     },
     {
@@ -63,19 +73,20 @@ const BAO_MAT: TrangPhapLy = {
       khoi: [
         doan(`Trang web được đặt trên ${NOI_DAT_TRANG.ten}. Khi trình duyệt tải trang, ${NOI_DAT_TRANG.ghiNhan}. Việc này do nhà cung cấp thực hiện. Mã nguồn của app không đọc hay lưu địa chỉ đó.`),
         { kieu: 'lien-ket', chu: `Phần giải thích của ${NOI_DAT_TRANG.ten} (tiếng Anh)`, url: NOI_DAT_TRANG.lienKet },
-        doan('Ngoài nơi đặt trang, app không tải phông chữ, hình ảnh hay mã từ dịch vụ nào khác.'),
+        doan('Khi bạn gửi góp ý, Google là nơi nhận và lưu câu trả lời, như đã nói ở trên. Ngoài ra app không tải phông chữ, hình ảnh hay mã từ dịch vụ nào khác.'),
       ],
     },
     {
       tieuDe: 'Dành cho phụ huynh',
       khoi: [
-        doan('Vì app không thu thập dữ liệu cá nhân của trẻ, hiện chưa có bước hỏi tuổi hay xin phụ huynh đồng ý. Nếu sau này app có tài khoản hoặc cần dữ liệu của học sinh, bước xác minh tuổi và xin đồng ý phải làm xong trước khi mở tính năng, và trang này sẽ được viết lại.'),
+        doan('App không hỏi thông tin cá nhân của trẻ nên hiện chưa có bước hỏi tuổi hay xin phụ huynh đồng ý. Phụ huynh nên dặn con đừng viết tên, số điện thoại hay chuyện riêng vào form Góp ý. Nếu sau này app có tài khoản hoặc cần dữ liệu của học sinh, bước xác minh tuổi và xin đồng ý phải làm xong trước khi mở tính năng, và trang này sẽ được viết lại.'),
       ],
     },
     {
       tieuDe: 'Bạn có quyền gì?',
       khoi: [
-        doan('Bạn tự xóa được các lựa chọn đã lưu trên máy bất cứ lúc nào. App không giữ dữ liệu nào của bạn ở nơi khác để phải gửi yêu cầu xem, sửa hay xóa.'),
+        doan('Bạn tự xóa được các lựa chọn đã lưu trên máy bất cứ lúc nào.'),
+        doan('Góp ý đã gửi thì không gắn với tên ai. Muốn xem, sửa hay xóa một góp ý, bạn viết thư kèm nội dung và khoảng thời gian đã gửi để tìm đúng dòng đó.'),
         doan('Địa chỉ nhận câu hỏi về dữ liệu nằm ở trang "Đơn vị và giấy phép".'),
       ],
     },

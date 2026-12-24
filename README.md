@@ -108,6 +108,7 @@ Thầy cô đã dùng bài nào trong tiết dạy cũng rất nên kể lại, 
 - App không có tài khoản, không hỏi tên, email hay trường.
 - Không có quảng cáo, không có công cụ theo dõi người dùng, không đặt cookie.
 - App nhớ vài lựa chọn (lớp, giao diện, ba bài mở gần nhất) ngay trên trình duyệt và không gửi đi đâu. Xem và xóa được trong Cài đặt.
+- Form Góp ý ở đầu trang chỉ gửi khi người dùng bấm gửi, không hỏi tên. Câu trả lời lưu trong Google Biểu mẫu.
 - Trang web đặt ở GitHub Pages, nơi GitHub ghi lại địa chỉ IP của người truy cập vì lý do an ninh.
 
 Chi tiết ở trang [Bảo mật](https://vominhkiet.github.io/langkinh/#/chinh-sach/bao-mat) trong app.

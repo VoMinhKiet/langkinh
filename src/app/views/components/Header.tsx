@@ -1,6 +1,7 @@
 import { Link } from 'react-router'
 import { useProjectorMode } from '../../viewmodels/useProjectorMode.ts'
 import { ChuLogo } from './ChuLogo.tsx'
+import { GopY } from './GopY.tsx'
 import { LapLanh } from './LapLanh.tsx'
 import { NutMayChieu } from './NutMayChieu.tsx'
 import { SettingsMenu } from './SettingsMenu.tsx'
@@ -23,6 +24,7 @@ export function Header() {
         </Link>
       </nav>
       <div className="cong-cu">
+        <GopY />
         <NutMayChieu bat={projector} doi={toggleProjector} />
         <SettingsMenu />
       </div>
