@@ -23,8 +23,8 @@ export const DON_VI: readonly TruongThongTin[] = [
   { nhan: 'Mã số doanh nghiệp hoặc mã số thuế', giaTri: SAP_CO },
   { nhan: 'Địa chỉ', giaTri: SAP_CO },
   { nhan: 'Số điện thoại', giaTri: SAP_CO },
-  { nhan: 'Email liên hệ', giaTri: SAP_CO },
-  { nhan: 'Nơi nhận yêu cầu về dữ liệu cá nhân và khiếu nại', giaTri: SAP_CO },
+  { nhan: 'Email liên hệ', giaTri: 'vominhkiet5018@gmail.com' },
+  { nhan: 'Nơi nhận yêu cầu về dữ liệu cá nhân và khiếu nại', giaTri: 'vominhkiet5018@gmail.com' },
 ]
 
 /** Điều kiện hoàn tiền: chưa quyết định mục nào. Phải điền hết trước khi bán. */
