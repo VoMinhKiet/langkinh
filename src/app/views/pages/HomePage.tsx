@@ -1,5 +1,4 @@
 import { Icon } from '../../../engine/views/Icon.tsx'
-import { Mascot } from '../../../engine/views/Mascot.tsx'
 import { hienDoThi } from '../../models/mucDoThi.ts'
 import { hienPhongThiNghiem } from '../../models/mucPhanUng.ts'
 import { loiTienDo, nhanThe, tenLop } from '../../models/trangChu.ts'
@@ -7,6 +6,7 @@ import { useTieuDeTrang } from '../../viewmodels/useTieuDeTrang.ts'
 import { useTrangChu } from '../../viewmodels/useTrangChu.ts'
 import { DongBai } from '../components/DongBai.tsx'
 import { HinhLop } from '../components/HinhLop.tsx'
+import { LangCham } from '../components/LangCham.tsx'
 import { LapLanh } from '../components/LapLanh.tsx'
 import { LoiVaoDoThi } from '../components/LoiVaoDoThi.tsx'
 import { LoiVaoThiNghiem } from '../components/LoiVaoThiNghiem.tsx'
@@ -40,9 +40,7 @@ export function HomePage() {
     <>
       <section className="hero hien-len">
         <LapLanh sao={SAO_HERO} />
-        <span className="mascot-troi">
-          <Mascot size={72} />
-        </span>
+        <LangCham />
         <div className="hero-noi">
           <h1>Chào bạn! Cùng khám phá khoa học nhé</h1>
           <p className="chi-tiet-phu">{tc.tongSoBai} mô phỏng theo chương trình GDPT 2018</p>

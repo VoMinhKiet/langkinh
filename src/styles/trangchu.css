@@ -14,7 +14,7 @@
   border-radius: var(--radius);
   box-shadow: var(--shadow);
 }
-.hero > :not(.lap-lanh) { position: relative; } /* chữ và ô tìm nằm trên các ngôi sao trang trí */
+.hero > :not(.lap-lanh, .roi-dip, .cau-vong) { position: relative; } /* chữ và ô tìm nằm trên các ngôi sao trang trí */
 .hero h1 { margin: 0 0 0.1rem; font-size: 1.4rem; }
 .hero p { margin: 0; }
 

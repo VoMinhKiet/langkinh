@@ -70,13 +70,13 @@ html[data-do-lang~='khan'] .mascot-khan { display: inline; }
 }
 
 /* Quạt ánh sáng: tia trắng qua lăng kính, tỏa xuống bảy viên màu. */
-.bang-cai-dat [data-mau='do'] { --vien: #ff5a5f; }
-.bang-cai-dat [data-mau='cam'] { --vien: #ff9a3d; }
-.bang-cai-dat [data-mau='vang'] { --vien: #ffd23d; }
-.bang-cai-dat [data-mau='luc'] { --vien: #35c987; }
-.bang-cai-dat [data-mau='lam'] { --vien: #4aa3ff; }
-.bang-cai-dat [data-mau='cham'] { --vien: #7f86ff; }
-.bang-cai-dat [data-mau='tim'] { --vien: #c07bff; }
+:is(.bang-cai-dat, .cau-vong) [data-mau='do'] { --vien: #ff5a5f; }
+:is(.bang-cai-dat, .cau-vong) [data-mau='cam'] { --vien: #ff9a3d; }
+:is(.bang-cai-dat, .cau-vong) [data-mau='vang'] { --vien: #ffd23d; }
+:is(.bang-cai-dat, .cau-vong) [data-mau='luc'] { --vien: #35c987; }
+:is(.bang-cai-dat, .cau-vong) [data-mau='lam'] { --vien: #4aa3ff; }
+:is(.bang-cai-dat, .cau-vong) [data-mau='cham'] { --vien: #7f86ff; }
+:is(.bang-cai-dat, .cau-vong) [data-mau='tim'] { --vien: #c07bff; }
 .quat-tia { position: relative; height: 6.2rem; }
 .tia-sang { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .tia { fill: var(--vien); opacity: 0.42; }

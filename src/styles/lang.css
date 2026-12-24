@@ -1,0 +1,78 @@
+/* Lăng ở lời chào: chạm vào thì phản ứng, ngày lễ thì thay đồ. */
+:root { --hong: #ff9ab8; }
+
+.hero { isolation: isolate; }
+.hero .mascot-troi { z-index: 3; }
+.hero-noi, .boc-tim { z-index: 1; }
+.lang-cham { display: block; padding: 0; background: none; border: 0; border-radius: 1rem; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.lang-cham:focus-visible { outline: 3px solid var(--accent); outline-offset: 4px; }
+.lang-dien { position: relative; isolation: isolate; display: block; }
+.lang-dien .mascot { display: block; transform-origin: 50% 88%; }
+.mat-xoay { transform-box: fill-box; transform-origin: center; }
+.vach-giat { position: absolute; inset: -30% -20% auto; height: 60%; pointer-events: none; }
+.vach-giat path { stroke: var(--c-red); stroke-width: 5; stroke-linecap: round; }
+.sao-bung { position: absolute; left: 50%; top: 40%; z-index: -1; width: 1.1rem; height: 1.1rem; margin: -0.55rem; opacity: 0; pointer-events: none; }
+.sao-bung path { fill: var(--c-yellow); stroke: var(--border); stroke-width: 1.8; stroke-linejoin: round; }
+
+/* Lời của Lăng: bên trái trên máy tính, dưới tay phải trên điện thoại. */
+.loi-lang {
+  position: absolute;
+  right: calc(100% + 1.3rem);
+  top: 12%;
+  width: max-content;
+  padding: 0.4rem 0.85rem;
+  font-weight: 700;
+  color: var(--text-h);
+  background: var(--surface);
+  border: 2.5px solid var(--border);
+  border-radius: 1.1rem;
+  pointer-events: none;
+}
+.loi-lang:not([data-hien]) { visibility: hidden; }
+.loi-lang::after { content: ''; position: absolute; right: -0.52rem; top: 50%; width: 0.8rem; height: 0.8rem; margin-top: -0.4rem; background: inherit; border: solid var(--border); border-width: 2.5px 2.5px 0 0; transform: rotate(45deg); }
+
+/* Cầu vồng: nằm dưới chữ. */
+.cau-vong { position: absolute; inset: 0; z-index: 0; width: 100%; height: 100%; pointer-events: none; }
+.chum-trang { fill: var(--sang); stroke: var(--c-yellow); stroke-width: 2; }
+.chum-mau { opacity: 0.62; }
+.chum-mau path { fill: var(--vien); }
+
+/* Hình rơi theo dịp. Mặc định đứng yên (Cổ điển, tắt hiệu ứng), bật hiệu ứng mới rơi. */
+.roi-dip { position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
+.roi-dip svg { position: absolute; left: var(--x); top: var(--y); width: var(--s); height: var(--s); overflow: visible; }
+.roi-dip.bay-len svg { height: calc(var(--s) * 1.8); }
+html.projector .roi-dip { display: none; }
+
+@media (max-width: 47.99rem) {
+  .loi-lang { right: auto; left: calc(100% + 0.9rem); top: 58%; font-size: 0.95rem; }
+  .loi-lang::after { right: auto; left: -0.52rem; border-width: 0 0 2.5px 2.5px; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root:not(.no-fx):not([data-theme='codien']) {
+    .roi-dip svg { top: -2rem; animation: roi-dip var(--t) var(--d) linear infinite; }
+    .roi-dip.bay-len svg { top: auto; bottom: -4.5rem; animation-name: bay-len; }
+    .loi-lang[data-hien] { transform-origin: 100% 60%; animation: loi-bat 0.22s cubic-bezier(0.3, 1.6, 0.5, 1); }
+    .lang-dien[data-lam='cuoi'] .mascot { animation: lang-cuoi 0.32s ease-in-out 4; }
+    .lang-dien[data-lam='giat'] .mascot { animation: lang-giat 1s cubic-bezier(0.3, 1.4, 0.5, 1); }
+    .lang-dien[data-lam='cauVong'] .mascot { animation: lang-gom 1.9s ease-in-out; }
+    .lang-dien[data-lam='chong'] .mascot { animation: lang-chong 2.4s ease-in-out; }
+    .vach-giat { animation: vach-bung 0.8s 0.15s ease-out both; }
+    .sao-bung { animation: sao-bung 1s var(--d) ease-out; }
+    .mat-xoay { animation: mat-xoay 0.9s linear infinite; }
+    .chum-trang { animation: chum-quet 0.35s ease-in both, chum-tan 0.45s 1.5s ease-out forwards; }
+    .chum-mau { animation: chum-quet 0.55s 0.42s cubic-bezier(0.2, 0.7, 0.3, 1) both, chum-tan 0.45s 1.5s ease-out forwards; }
+  }
+}
+@keyframes roi-dip { 50% { transform: translate(1.2rem, 7rem) rotate(150deg); } 100% { transform: translate(-0.4rem, 15rem) rotate(320deg); } }
+@keyframes bay-len { 0% { transform: rotate(-4deg); } 50% { transform: translate(0.8rem, -8rem) rotate(5deg); } 100% { transform: translate(-0.3rem, -17rem) rotate(-4deg); } }
+@keyframes loi-bat { from { opacity: 0; transform: scale(0.4); } }
+@keyframes lang-cuoi { 0%, 100% { transform: scale(1.18); } 50% { transform: scale(1.28, 1.06) translateY(3%); } }
+@keyframes lang-giat { 12% { transform: scale(1.2, 0.8); } 34% { transform: translateY(-20%) scale(1.02, 1.28); } 52% { transform: scale(1.25, 0.9); } 66%, 86% { transform: scale(1.15); } }
+@keyframes lang-gom { 18% { transform: scale(1.12, 0.88) rotate(-3deg); } 24% { transform: scale(1.12, 0.88) rotate(3deg); } 32%, 80% { transform: scale(1.28); } }
+@keyframes lang-chong { 0% { transform: rotate(0); } 38% { transform: rotate(720deg) scale(1.15); } 50% { transform: rotate(708deg) scale(1.15); } 62% { transform: rotate(731deg) scale(1.15); } 74% { transform: rotate(712deg) scale(1.15); } 86% { transform: rotate(725deg) scale(1.1); } 100% { transform: rotate(720deg); } }
+@keyframes vach-bung { 0% { opacity: 0; transform: scale(0.5); } 30%, 70% { opacity: 1; transform: none; } 100% { opacity: 0; transform: scale(1.15); } }
+@keyframes sao-bung { 0% { opacity: 0; transform: scale(0.3); } 40% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--x), var(--y)) scale(1.1) rotate(90deg); } }
+@keyframes mat-xoay { to { transform: rotate(360deg); } }
+@keyframes chum-quet { from { clip-path: inset(-20% 100% -20% 0); } to { clip-path: inset(-20% 0 -20% 0); } }
+@keyframes chum-tan { to { opacity: 0; } }

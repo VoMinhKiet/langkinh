@@ -1,13 +1,17 @@
 import { DoLang } from './DoLang.tsx'
+import { MatLang } from './MatLang.tsx'
 
-export type Mood = 'vui' | 'nghi' | 'ngac'
+export type Mood = 'vui' | 'nghi' | 'ngac' | 'cuoi' | 'giat' | 'chong'
 
 /**
  * Nhân vật "Lăng": một lăng kính biết nói. Chỉ để trang trí, nên ẩn với trình đọc màn hình.
  * Màu lấy từ biến CSS nên đổi theo giao diện. Mắt chớp và tia sáng nhấp nháy bằng CSS (xem fx.css).
+ * `children` là hình vẽ thêm lên người Lăng trong cùng khung 100 × 100, ví dụ đồ theo dịp.
  * Đồ mặc vẽ sẵn cả tủ, món nào hiện ra thì tùy thuộc tính data-do-lang trên <html> (xem dienmao.css).
  */
-export function Mascot({ mood = 'vui', size = 96 }: { mood?: Mood; size?: number }) {
+export function Mascot({ mood = 'vui', size = 96, children }: { mood?: Mood; size?: number; children?: React.ReactNode }) {
+  /** Ba nét mặt này đổi cả mắt lẫn miệng (xem MatLang.tsx). */
+  const matRieng = mood === 'cuoi' || mood === 'giat' || mood === 'chong'
   const mouth =
     mood === 'ngac'
       ? 'M44 68 a6 7 0 1 0 12 0 a6 7 0 1 0 -12 0'
@@ -38,12 +42,12 @@ export function Mascot({ mood = 'vui', size = 96 }: { mood?: Mood; size?: number
       {/* Khăn quàng nằm dưới miệng, vẽ trước mặt để không che */}
       <DoLang mon="khan" />
       {/* Mắt (chớp) */}
-      <g className="mascot-mat">
+      {matRieng ? <MatLang mood={mood} /> : <g className="mascot-mat">
         <circle cx="40" cy="52" r="6" fill="var(--surface)" stroke="var(--ink)" strokeWidth="2" />
         <circle cx="60" cy="52" r="6" fill="var(--surface)" stroke="var(--ink)" strokeWidth="2" />
         <circle cx={mood === 'nghi' ? 42 : 40} cy={mood === 'nghi' ? 50 : 52} r="2.6" fill="var(--ink)" />
         <circle cx={mood === 'nghi' ? 62 : 60} cy={mood === 'nghi' ? 50 : 52} r="2.6" fill="var(--ink)" />
-      </g>
+      </g>}
       <DoLang mon="kinh" />
       <DoLang mon="nonLa" />
       <DoLang mon="cuNhan" />
@@ -54,7 +58,8 @@ export function Mascot({ mood = 'vui', size = 96 }: { mood?: Mood; size?: number
         <rect x="-1" y="44" width="7" height="17" rx="2" transform="rotate(-16 2 52)" fill="var(--c-yellow)" stroke="var(--ink)" strokeWidth="2" />
       </g>
       {/* Miệng */}
-      <path d={mouth} fill={mood === 'ngac' ? 'var(--ink)' : 'none'} stroke="var(--ink)" strokeWidth="3" strokeLinecap="round" />
+      {!matRieng && <path d={mouth} fill={mood === 'ngac' ? 'var(--ink)' : 'none'} stroke="var(--ink)" strokeWidth="3" strokeLinecap="round" />}
+      {children}
     </svg>
   )
 }
