@@ -43,12 +43,12 @@ function net(cd: Canh): San {
     noi: [['m', 'n1'], ['n1', 'the'], ['the', 'n2'], ['n2', 'd']].map(([a, b]) => ({ a, b, dam: true, mau: 'blue' as const })),
     chu: [
       { chu: TEN.nha, x: x[0] + 0.02, y: 0.93, w: 0.23, co: 0.9, dam: true },
-      { chu: TEN.ncc1, x: x[1], y: 0.7, w: 0.19, co: 0.9, dam: true },
+      { chu: TEN.ncc1, x: x[1], y: 0.7, w: 0.2, co: 0.9, dam: true },
       { chu: TEN.the, x: x[2], y: 0.68, w: 0.2, co: 1.05, dam: true, mau: 'blue' },
-      { chu: TEN.ncc2, x: x[3], y: 0.7, w: 0.19, co: 0.9, dam: true },
+      { chu: TEN.ncc2, x: x[3], y: 0.7, w: 0.2, co: 0.9, dam: true },
       { chu: TEN.ban, x: x[4] - 0.02, y: 0.93, w: 0.23, co: 0.9, dam: true },
     ],
-    thoai: cd.muc === 0 ? [{ k: 'm', chu: TEN.loi, x: 0.36, y: 0.12, w: 0.22 }] : cd.muc === 4 ? [{ k: 'd', chu: TEN.dap, x: 0.64, y: 0.12, w: 0.22 }] : [],
+    thoai: cd.muc === 0 ? [{ k: 'thu', chu: TEN.loi, x: 0.26, y: 0.13, w: 0.2 }] : cd.muc === 4 ? [{ k: 'thu', chu: TEN.dap, x: 0.74, y: 0.13, w: 0.2 }] : [],
   }
 }
 function dac(cd: Canh): San {

@@ -178,8 +178,13 @@ function veCong(ctx: Ctx, p: Params, view: View): void {
       ctx.lineWidth = 3 * c.line
       ctx.stroke()
     }
-    const yN = y + (neo || y < h * 0.16 ? r + co * 0.9 : -r - co * 0.85)
-    giua(ctx, CHU.diem[i], Math.min(w - co, Math.max(co, x)), yN, co * 3, co * 1.1, c)
+    // Tên điểm đứng phía bên kia tay kéo; phía đó hết chỗ thì đứng ngang.
+    const [xK, yK] = D[[1, 0, 3, 2][i]]
+    const dai = Math.hypot(x - xK, y - yK) || 1
+    const [ux, uy] = [(x - xK) / dai, (y - yK) / dai]
+    const xa = r + co * 1.15
+    const [xN, yN] = [[ux, uy], [-uy, ux], [uy, -ux], [-ux, -uy]].map(([a, b]) => [x + a * xa, y + b * xa]).find(([a, b]) => a > co && a < w - co && b > co && b < h - co) ?? [x, y - xa]
+    giua(ctx, CHU.diem[i], xN, yN, co * 3, co * 1.1, c)
   })
 }
 export const keo: KeoDef<KeVaChoi<Canh>> = {

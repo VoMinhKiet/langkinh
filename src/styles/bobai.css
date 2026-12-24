@@ -11,6 +11,7 @@
   width: 2.1rem;
   height: 2.1rem;
   padding: 0;
+  font-size: 0.85rem; /* hình lớn theo cỡ chữ của trang, chiếu lên vẫn thấy rõ */
   color: var(--text-h);
   background: none;
   border: 0;
@@ -79,9 +80,9 @@ html[data-theme='codien'] .cap-sach { left: 1.2rem; bottom: 1.2rem; } /* chừa 
 .cap-bang li a { display: flex; flex: 1; align-items: center; gap: 0.55rem; min-width: 0; color: var(--text-h); text-decoration: none; }
 .cap-bang li strong { display: -webkit-box; overflow: hidden; font-size: 0.92rem; line-height: 1.25; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
 .cap-bang .the-bai-hinh { box-sizing: border-box; width: 3.9rem; height: 2.7rem; border: 2px solid var(--border); }
-.nut-tron { display: grid; flex: none; place-items: center; width: 2.4rem; height: 2.4rem; padding: 0; color: var(--text-h); background: none; border: 0; border-radius: 50%; cursor: pointer; }
-.nut-tron:hover { background: color-mix(in srgb, var(--accent) 14%, transparent); }
-.nut-tron .ic { width: 1.15rem; height: 1.15rem; }
+.nut-cap { display: grid; flex: none; place-items: center; width: 2.4rem; height: 2.4rem; padding: 0; color: var(--text-h); background: none; border: 0; border-radius: 50%; cursor: pointer; }
+.nut-cap:hover { background: color-mix(in srgb, var(--accent) 14%, transparent); }
+.nut-cap .ic { width: 1.15rem; height: 1.15rem; }
 .tay-nam { cursor: grab; touch-action: none; }
 .dang-xep, .dang-xep * { cursor: grabbing !important; user-select: none; }
 .cap-bang li.dang-keo { z-index: 1; box-shadow: 0 0.4rem 1rem rgba(20, 16, 60, 0.35); }

@@ -1,5 +1,5 @@
 import type { DiemVe, Palette, Params, View } from '../../../../engine/models/types.ts'
-import { drawArrow, drawLabel, phaMau } from '../../../../engine/views/drawing.ts'
+import { drawArrow, drawLabel, mauChu, phaMau, rongChu } from '../../../../engine/views/drawing.ts'
 import { veMat } from '../../../../engine/views/nhanVat.ts'
 import { BAN_KINH, bomDangLam, KHUNG, KIEU, NUA_KENH, nhanTrenHinh, type MangState } from './model.ts'
 
@@ -159,7 +159,18 @@ function veBom(ctx: CanvasRenderingContext2D, xT: number, xP: number, y: number,
     ctx.font = `bold ${fs * 0.9}px ${c.font}`
     ctx.textAlign = 'center'
     ctx.textBaseline = 'middle'
-    drawLabel(ctx, '−1 ATP', x, y - nua * 1.05 - fs * 0.35, c, c.red)
+    // Thẻ nhỏ gài ở mép trên máy bơm, có nền riêng nên không lẫn vào các hạt của màng.
+    const [chu, yT] = ['−1 ATP', y - nua * 1.05]
+    const rong = rongChu(ctx, chu) + fs * 0.9
+    ctx.fillStyle = c.surface
+    ctx.strokeStyle = c.red
+    ctx.lineWidth = 2 * c.line
+    ctx.beginPath()
+    ctx.roundRect(x - rong / 2, yT - fs * 0.75, rong, fs * 1.4, fs * 0.5)
+    ctx.fill()
+    ctx.stroke()
+    ctx.fillStyle = mauChu(ctx, c.red, c)
+    ctx.fillText(chu, x, yT)
   }
 }
 

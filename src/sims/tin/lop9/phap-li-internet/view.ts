@@ -44,8 +44,12 @@ export function san(cd: Canh): San {
     vat: [
       { k: 'minh', hinh: 'ban0', x: 0.18, y: 0.66, r: 0.22, net: cd.xong ? (cd.dat ? 'cuoi' : 'ngac') : 'vui' },
       { k: 'bai', hinh: t.hinh, x: 0.56, y: 0.31, r: 0.16, nhan: t.viec },
-      ...t.tra.slice(0, so).map((x, i): Vat => ({ k: `d${i}`, hinh: x.dat ? 'dung' : 'sai', x: 0.4 + i * 0.16, y: 0.76, r: 0.065 })),
-      ...(cd.xong && !cd.dat ? [{ k: 'cam', hinh: 'sai', x: 0.86, y: 0.36, r: 0.1 } as Vat] : cd.xong ? [{ k: 'ok', hinh: 'dung', x: 0.86, y: 0.36, r: 0.1 } as Vat] : []),
+      // Ba câu tự hỏi đánh số như ở bảng bên; trả lời xong câu nào thì ô đó thành dấu đúng, sai.
+      ...[0, 1, 2].map((i): Vat => {
+        const o = { k: `d${i}`, x: 0.56, dx: (i - 1) * 0.2, y: 0.69, r: 0.07 }
+        return i < so ? { ...o, hinh: t.tra[i].dat ? 'dung' : 'sai' } : { ...o, hinh: 'tron', chu: String(i + 1), mo: cd.xong ? 0.35 : 0.8 }
+      }),
+      ...(cd.xong ? [{ k: 'kq', hinh: cd.dat ? 'dung' : 'sai', x: 0.56, y: 0.31, dx: 0.17, dy: -0.12, r: 0.085 } as Vat] : []),
     ],
   }
 }

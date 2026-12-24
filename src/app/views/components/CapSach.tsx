@@ -60,7 +60,7 @@ export function CapSach() {
                 className={dangKeo === i ? 'dang-keo' : undefined}
                 style={{ '--mau-mon': `var(--mon-${m.mon})`, transform: doi(i) ? `translateY(${doi(i)}px)` : undefined } as CSSProperties}
               >
-                <button type="button" className="nut-tron tay-nam" aria-label={`Kéo hoặc dùng phím mũi tên lên, xuống để đổi thứ tự: ${m.title}`} title="Kéo để đổi thứ tự" {...nam(i)}>
+                <button type="button" className="nut-cap tay-nam" aria-label={`Kéo hoặc dùng phím mũi tên lên, xuống để đổi thứ tự: ${m.title}`} title="Kéo để đổi thứ tự" {...nam(i)}>
                   <Icon ten="keoXep" />
                 </button>
                 <span className="cap-thu">{thu(i)}</span>
@@ -68,7 +68,7 @@ export function CapSach() {
                   <HinhBai meta={m} />
                   <strong>{m.title}</strong>
                 </Link>
-                <button type="button" className="nut-tron" aria-label={`Bỏ khỏi bộ bài: ${m.title}`} title="Bỏ khỏi bộ bài" onClick={() => ghim(m.id)}>
+                <button type="button" className="nut-cap" aria-label={`Bỏ khỏi bộ bài: ${m.title}`} title="Bỏ khỏi bộ bài" onClick={() => ghim(m.id)}>
                   <Icon ten="dong" />
                 </button>
               </li>

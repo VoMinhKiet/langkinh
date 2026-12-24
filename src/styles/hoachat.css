@@ -516,7 +516,7 @@ html.no-fx .phong-tn *, html.no-fx .so-kham-pha * { animation: none; transition:
   .goi-y-chat { top: 3.9rem; width: 100%; max-width: none; text-align: left; }
   .goi-y-chat ul { max-height: 15rem; }
   .vi-du-tn ul { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .phong-tn .loi-bi-an { max-width: 11rem; font-size: 0.9rem; }
+  .phong-tn .loi-bi-an { inset: auto 0.6rem 0.5rem; max-width: none; padding: 0.3rem 0.6rem; font-size: 0.88rem; text-align: center; border-radius: 0.9rem; } /* nằm trên mặt bàn, không che chất đang treo */
   .phong-tn .ke-dau h2, .ke-dau > p { padding-bottom: 0.4rem; }
   .ke-dau > p { width: 100%; }
   .tu { grid-template-columns: minmax(0, 1fr); padding: 1.5rem 0.5rem 0.5rem; }

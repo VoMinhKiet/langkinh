@@ -36,7 +36,7 @@ function veNhanh(ctx: Ctx, s: TrangThai, view: View): void {
 
 export function draw(ctx: Ctx, s: TrangThai, p: Params, view: View): void {
   const { width: w, height: h, palette: c } = view
-  nenPhang(ctx, view)
+  nenPhang(ctx, view, true)
   const cd = s.canh[s.i]
   if (cd.con) return veNhanh(ctx, s, view)
   const n = s.ds.length

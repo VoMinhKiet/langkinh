@@ -166,10 +166,10 @@ function veNhanBan(ctx: Ctx, p: Params, w: number, h: number, co: number, c: Pal
     const g = Math.atan2(yC - mauO[1], xC - mauO[0])
     const kc = Math.hypot(xC - mauO[0], yC - mauO[1])
     if (kc > r * 2.4) drawArrow(ctx, mauO[0] + Math.cos(g) * r * 1.1, mauO[1] + Math.sin(g) * r * 1.1, xC - Math.cos(g) * r * 1.15, yC - Math.sin(g) * r * 1.15, c.accent, 4 * c.line)
-    viet(ctx, CHU.mau, mauO[0], mauO[1] + r + co * 0.8, r * 4, co * 1.1, c)
+    viet(ctx, CHU.mau, mauO[0], mauO[1] + r + co * 1.2, r * 4, co * 1.1, c)
   }
   veVong(ctx, xC, yC, r, c, c.red)
-  if (!mauO) viet(ctx, CHU.chim, xC, yC + r + co * 0.8, r * 6, co * 1.1, c)
+  if (!mauO) viet(ctx, CHU.chim, xC, yC + r + co * 1.2, r * 6, co * 1.1, c)
 }
 const veVong = (ctx: Ctx, x: number, y: number, r: number, c: Palette, mau: string) => {
   ctx.strokeStyle = mau

@@ -137,7 +137,9 @@ export function drawSan(ctx: CanvasRenderingContext2D, s: ParabolState, p: Param
     const [x, y] = [sc.px(s.xI), sc.py(s.yI)]
     vongKeo(ctx, x, y, r * 2.4, c)
     cham(ctx, x, y, r * 1.2, c.green, c.ink, 'vuong', c.line)
-    drawLabel(ctx, chu.dinh, x, y + fs * 2, c, c.green)
+    // Tên đỉnh nằm phía trên, bóng bay ngang dưới không che chữ; đỉnh sát mép trên thì mới đưa xuống dưới.
+    const yTen = y - Math.max(r * 2.4, rb) - fs * 0.9
+    drawLabel(ctx, chu.dinh, x, yTen < DAI_TREN * 0.5 ? y + fs * 2 : yTen, c, c.green)
   }
 }
 

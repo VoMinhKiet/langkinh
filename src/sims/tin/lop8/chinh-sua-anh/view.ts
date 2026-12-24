@@ -101,6 +101,8 @@ function veCat(ctx: Ctx, p: Params, view: View): void {
   const kq = xoayAnh(catAnh(ANH, p.trai, p.phai), p.xoay)
   const o = Math.min((w * 0.92) / 38, (h - co * 5) / 16)
   const yT = h / 2 - co * 0.2
+  /** Hai chú thích cùng một hàng, ngay dưới ảnh cao hơn. */
+  const yNhan = Math.min(h - co, yT + (Math.max(12, cao(kq)) / 2) * o + co * 1.3)
   const nhan = (chu: string, x: number, y: number) => {
     ctx.fillStyle = c.text
     ctx.textAlign = 'center'
@@ -131,10 +133,10 @@ function veCat(ctx: Ctx, p: Params, view: View): void {
     ctx.stroke()
     ctx.restore()
   }
-  nhan(`${CHU.nguyen}: ${rong(ANH)} × ${cao(ANH)}`, w * 0.27, h - co * 1.1)
+  nhan(`${CHU.nguyen}: ${rong(ANH)} × ${cao(ANH)}`, w * 0.27, yNhan)
   const [xB, yB] = [w * 0.75 - (rong(kq) * o) / 2, yT - (cao(kq) * o) / 2]
   veAnh(ctx, kq, xB, yB, o, c)
-  nhan(`${CHU.sau}: ${rong(kq)} × ${cao(kq)}`, w * 0.75, h - co * 1.1)
+  nhan(`${CHU.sau}: ${rong(kq)} × ${cao(kq)}`, w * 0.75, yNhan)
   drawArrow(ctx, w * 0.27 + 8.6 * o, yT, w * 0.75 - 8.6 * o, yT, c.accent, 3.4 * c.line)
 }
 function veSang(ctx: Ctx, p: Params, view: View): void {

@@ -11,7 +11,7 @@ const mauMuc = (c: View['palette']) => [c.blue, c.red, c.green, c.yellow, c.part
 /** Vùng vẽ các cột (không tính tên trục). Chỉ dựa vào kích thước khung để kéo chuột tính lại được. */
 function vungCot(width: number, height: number): Khung {
   const tren = Math.max(56, height * 0.24)
-  const x = Math.max(width * 0.13, 58) // chừa gáy lò xo của trang vở, tên trục đứng và các số trên trục
+  const x = Math.max(width * 0.13, 66) // chừa gáy lò xo của trang vở, tên trục đứng và các số trên trục
   return { x, y: tren, w: width * 0.96 - x, h: height - tren - Math.max(38, height * 0.17) }
 }
 
@@ -100,13 +100,10 @@ export function draw(ctx: Ctx, s: TrangThai, p: Params, view: View): void {
   ctx.stroke()
   // Tên trục.
   ctx.fillStyle = c.muted
-  ctx.save()
-  ctx.translate(k.x - co * 2.6, k.y + k.h / 2)
-  ctx.rotate(-Math.PI / 2)
-  ctx.textAlign = 'center'
+  // Tên trục đứng viết ngang ở đầu trục: đọc không phải nghiêng đầu, cũng không đè gáy sổ.
   phongChu(ctx, c, co, true)
-  ctx.fillText(d.cot2, 0, 0)
-  ctx.restore()
+  ctx.textAlign = 'left'
+  ctx.fillText(d.cot2, k.x - co * 1.6, k.y - co * 1.35)
   ctx.textAlign = 'center'
   const o = k.w / 5
   ctx.fillText(d.cot1, k.x + k.w / 2, Math.min(h - co * 0.7, k.y + k.h + co * 2.3))

@@ -56,7 +56,7 @@ function veDiem(ctx: Ctx, cd: Canh, view: View): void {
   nenPhang(ctx, view)
   const { width: w, height: h, palette: c } = view
   const co = coTo(view)
-  const y0 = chuaNut(view)
+  const y0 = chuaNut(view) + co * 0.6
   const thi = cd.thi!
   const nhat = thi.find((t) => t.thang)!
   const cao = Math.min((h - y0 - co * 2.5) / 5, co * 2.5)

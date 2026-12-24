@@ -125,7 +125,7 @@ export function OChonChat({ id, so, ten, goiY, chat, chon, onEnter }: Props) {
               <path d="M14 22v3c0 2-5 3-5 8v39a6 6 0 0 0 6 6h34a6 6 0 0 0 6-6V33c0-5-5-6-5-8v-3ZM11.5 10h41v12h-41Z" /><text x="32" y="60">?</text>
             </svg>
           </span>
-          <p className="the-chat-chu the-chat-moi">Gõ vào ô trên hoặc bấm một lọ trong tủ.</p>
+          <p className="the-chat-chu the-chat-moi">Gõ tên hoặc công thức, hay bấm một lọ trong tủ.</p>
         </>
       )}
     </div>

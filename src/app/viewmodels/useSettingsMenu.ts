@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useRef, useState, type FocusEvent, type RefObject } from 'react'
+import { useLocation } from 'react-router'
 
 /**
  * Trạng thái của bảng Cài đặt thả xuống: mở/đóng, đóng khi bấm ra ngoài, nhấn Esc (trả focus về nút),
- * hoặc khi focus bàn phím rời khỏi cả nút lẫn bảng.
+ * khi focus bàn phím rời khỏi cả nút lẫn bảng, hoặc khi sang trang khác (kể cả bấm nút quay lại của trình duyệt).
  */
 export function useSettingsMenu(): {
   open: boolean
@@ -11,7 +12,13 @@ export function useSettingsMenu(): {
   triggerRef: RefObject<HTMLButtonElement | null>
   onBlur: (e: FocusEvent<HTMLElement>) => void
 } {
+  const { pathname } = useLocation()
   const [open, setOpen] = useState(false)
+  const [trangMo, setTrangMo] = useState(pathname)
+  if (trangMo !== pathname) {
+    setTrangMo(pathname)
+    setOpen(false)
+  }
   const wrapRef = useRef<HTMLDivElement | null>(null)
   const triggerRef = useRef<HTMLButtonElement | null>(null)
 

@@ -33,6 +33,7 @@ function bonViec(cd: Canh): San {
   const x = [0.14, 0.38, 0.62, 0.86]
   const v = cd.viec
   return {
+    vang: true,
     vat: [
       ...hinh.map((h, i): Vat => ({ k: `v${i}`, hinh: h, x: x[i], y: 0.5, r: 0.13, noi: i === v, mo: v >= 0 && v < 4 && i > v ? 0.45 : 1, nhan: (may ? CHU.may : CHU.nguoi)[i] })),
       ...(may && v >= 0 && v < 4 ? [{ k: 'so', hinh: 'o', x: x[v], y: 0.2, r: 0.075, rong: v === 2 ? 2.6 : 1.8, chu: CHU.phep[v], mau: 'yellow', ma: true } satisfies Vat] : []),

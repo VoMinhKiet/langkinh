@@ -81,10 +81,11 @@ const mauMon = () => [M.lam8, M.luc8, M.cam16, M.tim8, M.hong4]
 
 /** Điểm trên dải cầu vồng thứ i, u: 0 (chân phải) → 1 (chân trái). Điện thoại dọc: hai chân kéo thẳng xuống. */
 export function diemCauVong(B: BoCuc, i: number, u: number): Diem {
-  const { cx, cy, r, chan, day } = B.vong, R = r + (2 - i) * day, dai = Math.PI * R + 2 * chan, s = u * dai
+  // đo theo dải giữa để năm dải luôn dài ngắn bằng nhau khi cầu vồng đang mọc
+  const { cx, cy, r, chan, day } = B.vong, R = r + (2 - i) * day, dai = Math.PI * r + 2 * chan, s = u * dai
   if (s < chan) return [cx + R, cy + chan - s]
   if (s > dai - chan) return [cx - R, cy + s - (dai - chan)]
-  const a = (s - chan) / R
+  const a = (s - chan) / r
   return [cx + Math.cos(a) * R, cy - Math.sin(a) * R]
 }
 

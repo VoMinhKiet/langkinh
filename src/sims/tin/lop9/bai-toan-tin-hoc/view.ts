@@ -1,6 +1,7 @@
 import { formatDecimal } from '../../../../engine/models/decimal.ts'
 import type { KeVaChoi } from '../../../../engine/models/keVaChoi.ts'
 import type { Params, View } from '../../../../engine/models/types.ts'
+import { veBieuTuong } from '../../../../engine/views/bieuTuong.ts'
 import { phaMau } from '../../../../engine/views/drawing.ts'
 import { keoKe, veKe, vePhuKe } from '../../../../engine/views/veKeVaChoi.ts'
 import type { San, Vat } from '../../../../engine/views/veSan.ts'
@@ -37,7 +38,9 @@ export function san(cd: Canh): San {
         ctx.fillStyle = c.text
         ctx.textAlign = 'center'
         ctx.textBaseline = 'middle'
-        if (cd.o?.x !== RA[0]) chuVua(ctx, CHU.ra, X(RA[0]), Y(RA[1]), e * 0.95, co, c.font, true)
+        if (cd.o?.x !== RA[0]) veBieuTuong(ctx, 'co', X(RA[0]), Y(RA[1]), e * 0.4, c)
+        ctx.textAlign = 'right'
+        chuVua(ctx, CHU.ra, X(RA[0]) + e * 0.36, Y(RA[1] + 1) + e * 0.02, e * 4, Math.min(co, e * 0.62), c.font, true)
       },
       vat: [{ k: 'robot', hinh: 'robot', x: 0.5, y: 0.5, ...cho(cd.o.x, cd.o.y), r: o * 0.42, net: cd.o.x === RA[0] ? 'cuoi' : 'vui' }],
     }

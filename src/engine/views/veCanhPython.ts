@@ -93,7 +93,7 @@ export function veNgaRe(ctx: Ctx, k: Khung, p: NgaRe, c: Palette, co: number): v
   if (p.chon >= 0) {
     const [x, y] = diem(p.chon, 0.3 + 0.36 * (p.u ?? 1))
     veRobot(ctx, x, y - r * 0.4, r, 'cuoi', c)
-  } else veRobot(ctx, xG, y1 + hO / 2 + r * 1.35, r, 'vui', c)
+  } else veRobot(ctx, xG, y1 + hO / 2 + r * 1.5, r, 'vui', c)
 }
 
 export interface DaiSo {

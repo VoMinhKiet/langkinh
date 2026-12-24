@@ -11,7 +11,7 @@ type Ctx = CanvasRenderingContext2D
 const mauRgb = ([r, g, b]: readonly [number, number, number]) => `rgb(${r} ${g} ${b})`
 
 export function draw(ctx: Ctx, _s: KeVaChoi<Canh>, p: Params, view: View): void {
-  nenPhang(ctx, view)
+  nenPhang(ctx, view, true)
   ;[pha, mach, sao][p.buoc](ctx, p, view)
 }
 function giua(ctx: Ctx, chu: string, x: number, y: number, rong: number, co: number, c: Palette): void {
@@ -135,10 +135,10 @@ function sao(ctx: Ctx, p: Params, view: View): void {
   const dong: [string, string][] = [[`AB = ${CHU.so(AB * CM)} cm`, c.red], [`BC = ${CHU.so(BC * CM)} cm`, c.blue], [`AB : BC = ${CHU.so(AB / BC, 3)}`, c.yellow]]
   const wO = w * 0.31
   dong.forEach(([t, m], i) => {
-    const y = h * (0.17 + i * 0.19)
+    const y = h * (0.15 + i * 0.175)
     veKhung(ctx, xB - wO / 2, y - h * 0.075, wO, h * 0.15, 8, phaMau(ctx, c.surface, m, 0.35), c.ink, 2 * c.line)
     giua(ctx, t, xB, y, wO * 0.92, co * 1.15, c)
   })
-  giua(ctx, CHU.tong(tongGoc), xB, h * 0.76, wO, co, c)
-  giua(ctx, goc.map((g) => `${CHU.so(g, 0)}°`).join(' + '), xB, h * 0.76 + co * 1.5, wO, co, c)
+  giua(ctx, CHU.tong(tongGoc), xB, h * 0.665, wO, co, c)
+  giua(ctx, goc.map((g) => `${CHU.so(g, 0)}°`).join(' + '), xB, h * 0.665 + co * 1.5, wO, co, c)
 }

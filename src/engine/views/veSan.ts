@@ -1,7 +1,7 @@
 // Sân khấu nhỏ: mỗi cảnh là một danh sách vật có tên, vị trí theo tỉ lệ khung. Hai cảnh liền nhau thì vật cùng tên tự trượt từ chỗ cũ tới chỗ mới.
 // Chỉ có hình học và màu; chữ do model của từng bài đưa vào.
 import type { DiemVe, Palette, View } from '../models/types.ts'
-import { BIEU_TUONG, veBieuTuong, type TenBieuTuong } from './bieuTuong.ts'
+import { BIEU_TUONG, dayBieuTuong, veBieuTuong, type TenBieuTuong } from './bieuTuong.ts'
 import { drawArrow, mauChu, phaMau, rongChu } from './drawing.ts'
 import type { NetMat } from './nhanVat.ts'
 import { mauToi } from './khoi3d.ts'
@@ -31,6 +31,8 @@ export interface Vat {
   nhan?: string
   /** Đặt nhãn phía trên vật, khi phía dưới có trục số hoặc chữ khác. */
   nhanTren?: boolean
+  /** Đặt nhãn bên phải vật, căn giữa theo chiều dọc: tên tệp trong cây thư mục, dòng chú thích. */
+  nhanBen?: boolean
   net?: NetMat | null
   /** Độ đậm, 0–1. */
   mo?: number
@@ -56,6 +58,8 @@ export interface NoiVat {
   dam?: boolean
   mau?: MauVat
   chu?: string
+  /** Đi xuống rồi rẽ ngang như nhánh cây thư mục, không đi chéo. */
+  gap?: boolean
 }
 export interface ChuSan {
   chu: string
@@ -91,6 +95,8 @@ export interface San {
   rieng?(ctx: Ctx, p: (x: number, y: number) => readonly [number, number], s: number, c: Palette, co: number): void
   /** Chừa hàng nút ở trên cả khi chỉ mở một hình (cảnh có vật nằm sát góc trên bên phải). */
   chua?: boolean
+  /** Phông nền bỏ đồ trang trí, cho cảnh kín vật hoặc có tấm bảng to. */
+  vang?: boolean
   /** Mặt đất bắt đầu từ tỉ lệ này của chiều cao. */
   dat?: number
 }
@@ -101,6 +107,18 @@ let trenVe = 0
 const khungSan = (w: number, h: number, tren: number) => ({ s: Math.min(w * 0.62, h - tren), tren, w, h: h - tren })
 const rongThe = (v: Vat, g: { s: number; w: number }) => Math.max(v.rong ?? 2, v.rk ? (v.rk * g.w) / (2 * v.r * g.s) : 0)
 const lerp = (a: number, b: number, u: number) => a + (b - a) * u
+
+/** Mép dưới của từng đồ vật so với tâm, theo nửa cỡ r. Biểu tượng nhỏ thì đo từ nét vẽ. */
+const DAY_VAT: Partial<Record<HinhVat, number>> = { mayTinh: 1.04, laptop: 0.64, router: 0.53, switch: 0.38, robot: 0.8, thuMuc: 0.7, thu: 0.66, o: 1.1, dau0: 0.9, dau1: 0.9, dau2: 0.9 }
+const dayVat = (v: Vat): number => Math.max(v.noi ? 1.28 : 0, DAY_VAT[v.hinh] ?? (v.hinh in BIEU_TUONG ? dayBieuTuong(v.hinh as TenBieuTuong) : 1.02))
+/** Khoảng từ tâm vật xuống mép trên của nhãn. Các vật đứng cùng hàng thì nhãn cùng thẳng một hàng, dù vật cao thấp khác nhau. */
+function choNhan(san: San, g: { s: number; h: number }, co: number): Map<string, number> {
+  const ds = san.vat.filter((v) => v.nhan && !v.nhanTren && !v.nhanBen).map((v) => {
+    const y = v.y * g.h + (v.dy ?? 0) * g.s
+    return { k: v.k, y, day: y + dayVat(v) * v.r * g.s }
+  })
+  return new Map(ds.map((v) => [v.k, Math.max(...ds.filter((t) => Math.abs(t.y - v.y) < g.h * 0.03 && t.day - v.day < co * 2).map((t) => t.day)) - v.y]))
+}
 
 /** Chữ trong thẻ: một dòng mà phải thu nhỏ nhiều thì xuống hai dòng cho chữ to hơn. */
 function xepChuThe(ctx: Ctx, v: Vat, w: number, r: number, co: number, c: Palette): string[] {
@@ -180,7 +198,7 @@ function veVat(ctx: Ctx, v: Vat, x: number, y: number, r: number, co: number, c:
 /** Vẽ cảnh `b` khi các vật mới đi được `u` phần đường từ cảnh trước `a`. Chữ, dây nối và bảng là của cảnh `b` ngay từ đầu, cho khớp lời kể. */
 export function veSan(ctx: Ctx, view: View, a: San, b: San = a, u = 1): void {
   const { width: w, height: h, palette: c } = view
-  nenPhang(ctx, view)
+  nenPhang(ctx, view, b.vang)
   const tren = view.haiHinh ? chuaNut(view) * 0.8 : a.chua ? chuaNut(view) : 0
   if (!view.nhap) trenVe = tren
   const g = khungSan(w, h, tren)
@@ -210,13 +228,34 @@ export function veSan(ctx: Ctx, view: View, a: San, b: San = a, u = 1): void {
   /** Thẻ có `rk` thì nới bề ngang theo khung. */
   const noi_ = (v: Vat): Vat => (v.rk ? { ...v, rong: rongThe(v, g) } : v)
   const cho = new Map<string, { v: Vat; x: number; y: number; r: number; mo: number }>()
+  const [nhanA, nhanB] = [choNhan(a, g, co), a === b ? null : choNhan(b, g, co)]
+  /** Các dòng nhãn của một vật và chỗ đặt: giữa dòng đầu ở (x, y), rộng `w`, cách nhau `cao`. */
+  const nhanCua = ({ v, x, y, r }: { v: Vat; x: number; y: number; r: number }) => {
+    if (!v.nhan) return null
+    phongChu(ctx, c, co, true)
+    const dong = v.nhan.split('\n')
+    const rong = Math.max(...dong.map((d) => rongChu(ctx, d)))
+    const [ka, kb] = [nhanA.get(v.k), (nhanB ?? nhanA).get(v.k)]
+    const cach = lerp(ka ?? kb ?? r, kb ?? ka ?? r, u) + co * 0.9
+    // Nhãn ở sát đáy hay sát mép khung thì lùi vào cho khỏi bị cắt.
+    if (v.nhanBen) return { dong, cao: co * 1.2, w: rong, y: y - ((dong.length - 1) * co * 1.2) / 2 + co * 0.04, x: x + r * 1.3 + co * 0.35 + rong / 2 }
+    const yN = v.nhanTren ? y - r - co * 0.95 : Math.min(y + cach, h - co * (0.7 + (dong.length - 1) * 1.2))
+    return { dong, cao: co * 1.2, w: rong, y: yN, x: rong + 10 > w ? w / 2 : Math.max(rong / 2 + 5, Math.min(w - rong / 2 - 5, x)) }
+  }
+  /** Dây đi từ tâm vật xuyên qua nhãn của chính vật đó: quãng phải bỏ để dây bắt đầu từ mép dưới của nhãn. */
+  const quaNhan = (p: { v: Vat; x: number; y: number; r: number }, ux: number, uy: number): number => {
+    const n = uy > 0.2 && !p.v.nhanTren && !p.v.nhanBen ? nhanCua(p) : null
+    if (!n) return 0
+    const t = (n.y + (n.dong.length - 1) * n.cao + co * 0.75 - p.y) / uy
+    return Math.abs(p.x + ux * t - n.x) < n.w / 2 + 6 ? t : 0
+  }
   const px = (v: Vat) => ({ x: v.x + ((v.dx ?? 0) * g.s) / g.w, y: v.y + ((v.dy ?? 0) * g.s) / g.h, r: v.r })
   const dat = (v: Vat, p: { x: number; y: number; r: number }, mo: number) => {
     const t = noi_(v)
     const r = p.r * g.s
     let x = p.x * g.w
-    // Thẻ rộng ở sát mép khung hẹp thì lùi vào cho khỏi bị cắt.
-    const nua = v.hinh === 'o' ? r * (t.rong ?? 2) + 5 : 0
+    // Vật ở sát mép khung hẹp thì lùi vào, để cả thẻ rộng lẫn quầng nổi quanh vật không bị cắt.
+    const nua = v.hinh === 'o' ? r * (t.rong ?? 2) + 5 : r * 1.28 + 4
     if (nua && nua * 2 < w && p.x > 0 && p.x < 1) x = Math.max(nua, Math.min(w - nua, x))
     cho.set(v.k, { v: t, x, y: g.tren + p.y * g.h, r, mo })
   }
@@ -243,12 +282,21 @@ export function veSan(ctx: Ctx, view: View, a: San, b: San = a, u = 1): void {
     if (dai < 4) continue
     const [ux, uy] = [(q.x - p.x) / dai, (q.y - p.y) / dai]
     const rongCua = (v: { v: Vat; r: number }) => (v.v.hinh === 'o' ? Math.min(v.r / Math.max(0.01, Math.abs(uy)), (v.r * (v.v.rong ?? 2)) / Math.max(0.01, Math.abs(ux))) : v.r * (v.v.noi ? 1.36 : 1.08))
-    const [k1, k2] = [d.mui ? rongCua(p) + 4 : 0, d.mui ? rongCua(q) + 5 : 0]
+    const [k1, k2] = [Math.max(d.mui ? rongCua(p) + 4 : 0, quaNhan(p, ux, uy)), Math.max(d.mui ? rongCua(q) + 5 : 0, quaNhan(q, -ux, -uy))]
     if (k1 + k2 > dai - 6) continue
     ctx.globalAlpha = Math.min(p.mo, q.mo)
     const [x1, y1, x2, y2] = [p.x + ux * k1, p.y + uy * k1, q.x - ux * k2, q.y - uy * k2]
     const mau = d.mau ? c[d.mau] : c.ink
-    if (d.mui && !d.dut) drawArrow(ctx, x1, y1, x2, y2, mau, (d.dam ? 5 : 3) * c.line)
+    if (d.gap) {
+      ctx.strokeStyle = mau
+      ctx.lineWidth = 2 * c.line
+      ctx.lineJoin = 'round'
+      ctx.beginPath()
+      ctx.moveTo(p.x, p.y)
+      ctx.lineTo(p.x, q.y)
+      ctx.lineTo(q.x, q.y)
+      ctx.stroke()
+    } else if (d.mui && !d.dut) drawArrow(ctx, x1, y1, x2, y2, mau, (d.dam ? 5 : 3) * c.line)
     else {
       ctx.strokeStyle = mau
       ctx.lineWidth = (d.dam ? 5 : 2.6) * c.line
@@ -270,7 +318,8 @@ export function veSan(ctx: Ctx, view: View, a: San, b: San = a, u = 1): void {
       ctx.fillText(d.chu, mx, my + co * 0.04)
     }
   }
-  for (const { v, x, y, r, mo } of cho.values()) {
+  for (const vat of cho.values()) {
+    const { v, x, y, r, mo } = vat
     if (mo <= 0.02 || r < 1) continue
     ctx.globalAlpha = mo
     if (v.noi) {
@@ -279,23 +328,17 @@ export function veSan(ctx: Ctx, view: View, a: San, b: San = a, u = 1): void {
       veKhung(ctx, x - wn, y - hn, wn * 2, hn * 2, Math.min(18, hn * 0.4), c.ink === mauToi(ctx, c) ? phaMau(ctx, c.surface, c.yellow, 0.45) : phaMau(ctx, c.surface, c.ink, 0.22), c.accent, 2.6 * c.line)
     }
     veVat(ctx, v, x, y, r, co, c)
-    if (v.nhan) {
+    const nhan = nhanCua(vat)
+    if (nhan) {
       ctx.textAlign = 'center'
       ctx.textBaseline = 'middle'
       ctx.lineJoin = 'round'
-      phongChu(ctx, c, co, true)
-      const dong = v.nhan.split('\n')
-      // Nhãn ở sát đáy khung thì lùi lên, thà chạm vào vật còn hơn bị cắt.
-      const yN = v.nhanTren ? y - r - co * 0.95 : Math.min(y + r + (v.noi ? r * 0.28 : 0) + co * 0.95, h - co * (0.7 + (dong.length - 1) * 1.2))
-      dong.forEach((d, i) => {
-        // Nhãn ở sát mép thì lùi vào cho khỏi bị cắt.
-        const nua = rongChu(ctx, d) / 2 + 5
-        const xN = nua * 2 > w ? w / 2 : Math.max(nua, Math.min(w - nua, x))
-        ctx.strokeStyle = c.surface
-        ctx.lineWidth = 4 * c.line
-        ctx.strokeText(d, xN, yN + i * co * 1.2)
-        ctx.fillStyle = c.text
-        ctx.fillText(d, xN, yN + i * co * 1.2)
+      ctx.strokeStyle = c.surface
+      ctx.lineWidth = 4 * c.line
+      ctx.fillStyle = c.text
+      nhan.dong.forEach((d, i) => {
+        ctx.strokeText(d, nhan.x, nhan.y + i * nhan.cao)
+        ctx.fillText(d, nhan.x, nhan.y + i * nhan.cao)
       })
     }
   }

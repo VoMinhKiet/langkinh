@@ -34,7 +34,7 @@ export function draw(ctx: CanvasRenderingContext2D, s: KeVaChoi<Canh>, _p: Param
     nenPhang(ctx, view)
     const le = 8
     // Khung ngang thì trang bên trái, cây bên phải; khung đứng thì trang ở trên, cây ở dưới.
-    const dung = w < h * 1.12
+    const dung = w < h * 1.6
     const [wT, hT] = dung ? [0, chuaNut(view) + (h - chuaNut(view)) * 0.42] : [w * 0.5, 0]
     ctx.save()
     ctx.translate(wT, hT)

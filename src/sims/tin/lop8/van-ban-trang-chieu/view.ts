@@ -8,7 +8,7 @@ import { veGiay, veVanBan } from '../../../../engine/views/veTrang.ts'
 
 type Ctx = CanvasRenderingContext2D
 export function draw(ctx: Ctx, _s: KeVaChoi<Canh>, p: Params, view: View): void {
-  nenPhang(ctx, view)
+  nenPhang(ctx, view, p.buoc < 2)
   const { width: w, height: h, palette: c } = view
   const co = coTo(view)
   const le = Math.max(8, h * 0.05)

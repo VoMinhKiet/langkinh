@@ -220,13 +220,13 @@ function veDayDen(ctx: Ctx, s: TrangThai, p: Params, view: View, b: ReturnType<t
     if (s.i === 0) chuVua(ctx, CHU.keo, w / 2 + Math.min(cao * 0.62, w * 0.085) + co * 0.5, y, w * 0.3, co * 1.1, c.font)
     return
   }
-  hu(w * 0.14, String(d.n), c.accent, 'vui')
-  dau(w * 0.27, '=')
-  hu(w * 0.4, String(d.thuong), c.blue, 'cuoi')
-  dau(w * 0.525, '+')
-  hu(w * 0.65, String(d.thuong), c.blue, 'cuoi')
-  dau(w * 0.77, '+')
-  const [xk, r] = [w * 0.88, Math.min(cao * 0.32, w * 0.05)]
+  hu(w * 0.115, String(d.n), c.accent, 'vui')
+  dau(w * 0.24, '=')
+  hu(w * 0.365, String(d.thuong), c.blue, 'cuoi')
+  dau(w * 0.49, '+')
+  hu(w * 0.615, String(d.thuong), c.blue, 'cuoi')
+  dau(w * 0.74, '+')
+  const [xk, r] = [w * 0.88, Math.min(cao * 0.32, w * 0.046)]
   if (d.du) {
     ctx.fillStyle = c.red
     ctx.strokeStyle = c.ink

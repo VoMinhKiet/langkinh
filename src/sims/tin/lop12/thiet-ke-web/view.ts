@@ -11,13 +11,13 @@ import { phaMau } from '../../../../engine/views/drawing.ts'
 
 /** Chỗ các ý trả lời của lần vẽ gần nhất, để biết bấm vào ý nào. */
 const choY = new WeakMap<object, { x: number; y: number; w: number; h: number }[]>()
-const X_CAY = [0.5, 0.13, 0.4, 0.79, 0.3, 0.5, 0.695, 0.89]
+const X_CAY = [0.5, 0.135, 0.41, 0.795, 0.31, 0.51, 0.7, 0.895]
 const san = (cd: Canh): San => {
   const y = (k: number) => (k === 0 ? 0.2 : k < 4 ? 0.52 : 0.84)
   return {
     chua: true,
     vat: [
-      ...CHA.map((_, k): Vat => ({ k: `t${k}`, hinh: 'o', x: X_CAY[k], y: y(k), r: k ? 0.075 : 0.085, rk: k === 0 ? 0.3 : k < 4 ? 0.24 : 0.175, rong: 2, chu: tenMuc(cd.de, k), mau: cd.qua?.includes(k) ? 'yellow' : k === cd.dich ? 'green' : 'surface', noi: k === cd.o })),
+      ...CHA.map((_, k): Vat => ({ k: `t${k}`, hinh: 'o', x: X_CAY[k], y: y(k), r: k ? 0.075 : 0.085, rk: k === 0 ? 0.3 : k < 4 ? 0.235 : 0.17, rong: k < 4 ? 2 : 1.6, chu: tenMuc(cd.de, k), mau: cd.qua?.includes(k) ? 'yellow' : k === cd.dich ? 'green' : 'surface', noi: k === cd.o })),
       { k: 'nguoi', hinh: 'dau0', x: X_CAY[cd.o ?? 0], y: y(cd.o ?? 0), dy: -0.12, r: 0.045, net: cd.o === cd.dich ? 'cuoi' : 'vui' },
     ],
     noi: CHA.flatMap((cha, k) => (cha < 0 ? [] : [{ a: `t${cha}`, b: `t${k}`, dam: cd.qua?.includes(k), mau: cd.qua?.includes(k) ? 'accent' as const : 'muted' as const }])),

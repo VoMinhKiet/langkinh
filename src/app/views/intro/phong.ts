@@ -1,7 +1,7 @@
 // View: căn phòng trong phim giới thiệu. Chỉ vẽ, vị trí lấy từ bố cục (phim.ts).
-import { TAU } from '../../models/nhipPhim.ts'
+import { TAU, type Diem } from '../../models/nhipPhim.ts'
 import { M, MAU5 } from './bangMau.ts'
-import type { BoCuc, Khung } from './boCuc.ts'
+import { CHAO_DEN, gocTiepTuyen, hinhDen, VUNG_SANG, type BoCuc, type Khung } from './boCuc.ts'
 import { mo, pha, type But } from './but.ts'
 
 /** Quyển sách mở trên bàn: bốn góc theo phối cảnh, trang hơi cong. */
@@ -33,7 +33,9 @@ export function veSach(v: But, x: number, y: number, bung: number, cauVong: numb
   })
 }
 
-export function veDen(v: But, x: number, y: number, sang: number): void {
+/** Đèn bàn: đế, tay gập và chao đèn cúi về phía quyển sách. */
+export function veDen(v: But, B: BoCuc, sang: number): void {
+  const [x, y] = B.den, { xoay } = hinhDen(B)
   v.trong((ctx) => {
     ctx.translate(x, y); ctx.lineCap = ctx.lineJoin = 'round'
     const vienTay = v.phan ? M.vang19 : M.cham8
@@ -41,11 +43,30 @@ export function veDen(v: But, x: number, y: number, sang: number): void {
     v.h('M-72 6 C-72 26 72 26 72 6 C60 24 -60 24 -72 6 Z', M.do6, 4)
     for (const [d, c] of [[17, vienTay] as const, [8, v.to(M.vang6)]] as [number, string][]) { ctx.lineWidth = d; ctx.strokeStyle = c; ctx.stroke(new Path2D('M0 0 L-46 -150 L70 -262')) }
     v.h(v.e(-46, -150, 13), M.vang6, 4)
-    ctx.translate(76, -266); ctx.rotate(-0.62)
-    if (sang > 0) { ctx.fillStyle = v.phan ? v.net(M.vang10) : pha(M.tim12, M.vang25, sang); ctx.fill(v.e(0, 60, 48, 17)) }
+    ctx.translate(76, -266); ctx.rotate(xoay)
     v.h('M-20 -26 C-20 -44 20 -44 20 -26 L66 52 C40 74 -40 74 -66 52 Z', v.dai(-60, 0, 60, 0, M.do19, M.do12, M.do6), 5.5, M.do12)
-    v.h('M-66 52 C-40 74 40 74 66 52 C40 40 -40 40 -66 52 Z', sang > 0.05 ? pha(M.tim9, M.vang21, sang) : M.tim9, 4)
+    const long = new Path2D('M-66 52 C-40 74 40 74 66 52 C40 40 -40 40 -66 52 Z')
+    v.h(long, sang > 0.05 ? pha(M.tim9, M.vang21, sang) : M.tim9, 4)
+    v.trong(() => { ctx.clip(long); v.t(v.e(0, 50, 21, 15), v.phan ? { san: pha(M.luc3, v.net(M.vang25), 0.35 + 0.65 * sang) } : pha(M.xam10, M.vang32, sang)) }) // bóng đèn ló ra trong lòng chao
   })
+}
+
+/** Ánh sáng của đèn bàn: luồng sáng đi từ đúng hai mép chao, phủ vừa vũng sáng trên quyển sách. Vẽ sau lớp tối. */
+export function veAnhDen(v: But, B: BoCuc, sang: number): void {
+  if (sang <= 0.01) return
+  const { ctx } = v, { mieng, mepTrai, mepPhai } = hinhDen(B), { x, y, rx, ry } = VUNG_SANG
+  const thu = (p: Diem, k: number): Diem => [mieng[0] + (p[0] - mieng[0]) * k, mieng[1] + (p[1] - mieng[1]) * k]
+  v.trong(() => {
+    if (!v.phan) ctx.globalCompositeOperation = 'soft-light' // sáng lên theo màu của vật, không phủ một lớp đục
+    for (let j = 0; j < 7; j++) { // nhiều lớp mỏng lồng nhau cho mép luồng sáng mềm
+      const k = 1 - j * 0.075, a = 0.13, t = thu(mepTrai, k), p = thu(mepPhai, k), g = ctx.createLinearGradient(mieng[0], mieng[1], x, y), m = v.net(M.vang24), d = (v.phan ? 0.42 : 1.5) * a * sang
+      g.addColorStop(0, mo(m, d)); g.addColorStop(0.7, mo(m, d * 0.62)); g.addColorStop(1, mo(m, d * 0.5))
+      ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(...t); ctx.lineTo(...p)
+      ctx.ellipse(x, y, rx * k, ry * k, 0, gocTiepTuyen(p, 1, k), gocTiepTuyen(t, -1, k) + TAU); ctx.closePath(); ctx.fill()
+    }
+  })
+  v.trong(() => { ctx.translate(x, y); ctx.scale(1, ry / rx); v.quang(0, 0, rx * 1.12, M.vang24, (v.phan ? 0.16 : 0.34) * sang) }) // vũng sáng
+  v.quang(mieng[0], mieng[1], CHAO_DEN.nua * 1.9, M.vang24, (v.phan ? 0.5 : 0.78) * sang) // quầng quanh bóng đèn
 }
 
 /** Đồ trên tường: kệ sách, giấy nhớ công thức, đồng hồ, dây đèn. `gio`: giờ dạng số thực. */

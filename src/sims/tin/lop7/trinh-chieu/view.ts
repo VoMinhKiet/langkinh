@@ -62,12 +62,12 @@ function hieuUng(cd: Canh): San {
   const hien = (k: number) => (n >= k ? 1 : 0)
   return {
     vat: [
-      { k: 'trang', hinh: 'o', x: cu(0.5), y: 0.5, r: 0.45, rong: 1.5, rk: 0.84, mau: 'sky' },
+      { k: 'trang', hinh: 'o', x: cu(0.5), y: 0.5, r: 0.45, rong: 1.4, rk: 0.77, mau: 'sky' },
       { k: 'tieu', hinh: 'o', x: cu(0.5), y: 0.18, r: 0.08, rong: 4.6, chu: TIEU_DE, mau: 'accent' },
       ...[0, 1].map((i): Vat => ({ k: `y${i}`, hinh: 'o', x: cu(0.33), y: 0.44 + i * 0.22, r: 0.065, rong: 3.2, chu: Y_NGAN[i === 0 ? 0 : 3], mau: 'green', mo: hien(i + 1), noi: n === i + 1 })),
       { k: 'anh', hinh: 'cayXanh', x: cu(0.7), y: 0.56, r: 0.17, mo: hien(3), noi: n === 3 },
-      { k: 'trang2', hinh: 'o', x: ket ? 0.5 : 1.6, y: 0.5, r: 0.45, rong: 1.5, rk: 0.84, chu: CHU.ket, mau: 'yellow' },
-      { k: 'chuot', hinh: 'chuot', x: 0.93, y: 0.86, r: 0.07, noi: n > 0 },
+      { k: 'trang2', hinh: 'o', x: ket ? 0.5 : 1.6, y: 0.5, r: 0.45, rong: 1.4, rk: 0.77, chu: CHU.ket, mau: 'yellow' },
+      { k: 'chuot', hinh: 'chuot', x: 0.945, y: 0.86, r: 0.06, noi: n > 0 },
     ],
   }
 }

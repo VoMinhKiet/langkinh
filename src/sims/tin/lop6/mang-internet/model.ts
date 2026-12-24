@@ -7,7 +7,7 @@ import type { BoThe } from '../../../../engine/models/phanLoai.ts'
 import type { LoiKe, Params } from '../../../../engine/models/types.ts'
 
 export const MAY = ['An', 'Bình', 'Chi']
-export const TEN = { mayIn: 'Máy in', boChia: 'Bộ chuyển mạch', nha: 'An, Việt Nam', ncc1: 'Nhà cung cấp dịch vụ', the: 'Internet', ncc2: 'Nhà cung cấp dịch vụ', ban: 'Mai, nước ngoài', loi: 'Chào Mai!', dap: 'Chào An!' }
+export const TEN = { mayIn: 'Máy in', boChia: 'Bộ chuyển mạch', nha: 'An, Việt Nam', ncc1: 'Nhà cung cấp\ndịch vụ', the: 'Internet', ncc2: 'Nhà cung cấp\ndịch vụ', ban: 'Mai, nước ngoài', loi: 'Chào Mai!', dap: 'Chào An!' }
 export interface Canh extends LoiKe {
   loai: 'lan' | 'net' | 'dac'
   /** Mức của cảnh: ý nghĩa tùy loại. */

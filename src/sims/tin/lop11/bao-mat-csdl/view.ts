@@ -12,7 +12,7 @@ export const san = (p: Params) => (cd: Canh): San => {
         { k: 'ng', hinh: p.vai === 3 ? 'robot' : (`ban${p.vai}` as 'ban0'), x: 0.15, y: 0.46, r: 0.22, net: ok ? 'cuoi' : 'ngac', nhan: VAI[p.vai] },
         { k: 'khoa', hinh: ok ? 'moKhoa' : 'khoa', x: 0.5, y: 0.45, r: 0.15 },
         { k: 'db', hinh: 'mayChu', x: 0.85, y: 0.45, r: 0.2, net: 'vui', nhan: CHU.csdl },
-        { k: 'kq', hinh: ok ? 'dung' : 'sai', x: 0.5, y: 0.78, r: 0.08 },
+        { k: 'kq', hinh: ok ? 'dung' : 'sai', x: 0.5, y: 0.45, dx: 0.13, dy: 0.13, r: 0.07 },
       ],
       noi: [{ a: 'ng', b: 'khoa', mui: true, dam: true, mau: ok ? 'green' : 'red' }, ...(ok ? [{ a: 'khoa', b: 'db', mui: true, dam: true, mau: 'green' as const }] : [])],
       chu: [{ chu: VIEC[p.viec], x: 0.32, y: 0.2, w: 0.3, dam: true, nen: 'yellow', co: 1.2 }],
@@ -32,7 +32,7 @@ export const san = (p: Params) => (cd: Canh): San => {
   const X = (n: number) => 0.09 + ((n - 1) % 7) * 0.137
   const Y = (n: number) => 0.2 + Math.floor((n - 1) / 7) * 0.36
   return {
-    vat: [{ k: 'cg', hinh: 'oCung', x: 0.36, y: 0.92, r: 0.05 } as Vat, ...Array.from({ length: SO_NGAY }, (_, i) => i + 1).flatMap((n): Vat[] => {
+    vat: [{ k: 'cg', hinh: 'oCung', x: 0.43, y: 0.92, r: 0.045, nhan: CHU.sao, nhanBen: true } as Vat, ...Array.from({ length: SO_NGAY }, (_, i) => i + 1).flatMap((n): Vat[] => {
       const sau = cd.i >= 1 && n > p.d
       const bi = cd.i === 2 && mat.includes(n)
       const saoLuu = n % p.k === 0
@@ -42,7 +42,6 @@ export const san = (p: Params) => (cd: Canh): San => {
         ...(cd.i >= 1 && n === p.d ? [{ k: 'cb', hinh: 'canhBao', x: X(n), y: Y(n) + 0.155, r: 0.065 } as Vat] : []),
       ]
     })],
-    chu: [{ chu: CHU.sao, x: 0.55, y: 0.92, w: 0.4 }],
     noi: [],
   }
 }

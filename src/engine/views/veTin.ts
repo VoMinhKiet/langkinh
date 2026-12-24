@@ -349,10 +349,10 @@ export function veDayO(
   y: number,
   canh: number,
   c: Palette,
-  them: { cao?: number; to?: ReadonlyMap<number, string>; conTro?: readonly ConTro[]; vien?: ReadonlySet<number>; anChiSo?: boolean } = {},
+  them: { cao?: number; to?: ReadonlyMap<number, string>; conTro?: readonly ConTro[]; vien?: ReadonlySet<number>; anChiSo?: boolean; co?: number } = {},
 ): void {
   const h = them.cao ?? canh
-  const co = Math.min(canh, h) * 0.46
+  const co = them.co ?? Math.min(canh, h) * 0.46
   ctx.save()
   ctx.textAlign = 'center'
   ctx.textBaseline = 'middle'
@@ -569,8 +569,8 @@ export function veBoNho(
   ctx.restore()
 }
 
-/** Nền của cả khung hình: phông mà bài đã chọn. */
-export const nenPhang = (ctx: CanvasRenderingContext2D, view: View): void => vePhongNen(ctx, view)
+/** Nền của cả khung hình: phông mà bài đã chọn. `vang`: bỏ đồ trang trí, cho cảnh có tấm bảng to che gần hết phông. */
+export const nenPhang = (ctx: CanvasRenderingContext2D, view: View, vang = false): void => vePhongNen(ctx, view, vang)
 
 /** Một hàng thẻ biến gọn `ten = giaTri`, căn giữa trong khung, tự thu nhỏ cho vừa. Dùng khi hình chính là một cảnh khác, bộ nhớ chỉ là phần phụ. */
 export function veDayBien(ctx: CanvasRenderingContext2D, k: Khung, bien: readonly { ten: string; giaTri: string; noi?: boolean }[], c: Palette, coLonNhat: number): void {

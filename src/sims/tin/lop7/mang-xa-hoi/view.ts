@@ -46,7 +46,7 @@ function ngay(cd: Canh): San {
         // Tên từng phần: xen kẽ trên và dưới thanh cho khỏi đè nhau.
         const tren = thu++ % 2 === 0
         phongChu(ctx, c, co, true)
-        const nua = rongChu(ctx, d.ten) / 2 + 4
+        const nua = rongChu(ctx, d.ten) / 2 + co * 0.7
         const xC = Math.max(nua, Math.min(p(1, 0)[0] - nua, (x1 + x2) / 2))
         const them = xC - nua < mep[tren ? 0 : 1] ? co * 1.15 : 0
         if (!them) mep[tren ? 0 : 1] = xC + nua

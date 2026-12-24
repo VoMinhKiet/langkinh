@@ -29,11 +29,12 @@ function veNha(ctx: Ctx, x: number, dat: number, w: number, h: number, i: number
   ctx.textBaseline = 'middle'
   ctx.fillStyle = c.surface
   ctx.beginPath()
-  ctx.arc(x, dat - h * 0.77, h * 0.08, 0, Math.PI * 2)
+  const rB = Math.max(h * 0.08, Math.min(w * 0.24, 10)) // nhà thu nhỏ thì biển số vẫn đủ to để đọc
+  ctx.arc(x, dat - h * 0.77, rB, 0, Math.PI * 2)
   ctx.fill()
   ctx.stroke()
   ctx.fillStyle = c.text
-  phongChu(ctx, c, h * 0.1, true)
+  phongChu(ctx, c, rB * 1.25, true)
   ctx.fillText(String(i + 1), x, dat - h * 0.765)
   // Cửa: đóng thì có tay nắm, mở thì thấy chủ nhà.
   const cw = w * 0.5

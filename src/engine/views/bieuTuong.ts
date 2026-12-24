@@ -111,6 +111,32 @@ const duong = (d: string): Path2D => {
   return p
 }
 
+/** Mép dưới thật của hình so với tâm (tính theo nửa cạnh r): bàn phím dẹt thì nhỏ, điện thoại cao thì gần bằng 1. Đo một lần cho mỗi hình. */
+const nhoDay = new Map<TenBieuTuong, number>()
+export function dayBieuTuong(ten: TenBieuTuong): number {
+  let kq = nhoDay.get(ten)
+  if (kq === undefined) nhoDay.set(ten, (kq = doDay(ten)))
+  return kq
+}
+function doDay(ten: TenBieuTuong): number {
+  if (typeof document === 'undefined') return 1
+  const canh = 48
+  const anh = document.createElement('canvas')
+  anh.width = anh.height = canh
+  const g = anh.getContext('2d', { willReadFrequently: true })
+  if (!g) return 1
+  g.scale(canh / 24, canh / 24)
+  g.lineWidth = 1.4
+  for (const [mau, d] of BIEU_TUONG[ten] as readonly NetVe[]) {
+    if (mau) g.fill(duong(d))
+    g.stroke(duong(d))
+  }
+  const { data } = g.getImageData(0, 0, canh, canh)
+  let i = data.length - 1
+  while (i > 0 && data[i] < 40) i -= 4
+  return (Math.floor(i / 4 / canh) + 1) / (canh / 2) - 1
+}
+
 /** Vẽ biểu tượng quanh tâm (x, y), nửa cạnh là r. */
 export function veBieuTuong(ctx: CanvasRenderingContext2D, ten: TenBieuTuong, x: number, y: number, r: number, c: Palette): void {
   const k = r / 12

@@ -42,6 +42,13 @@
 .roi-dip svg { position: absolute; left: var(--x); top: var(--y); width: var(--s); height: var(--s); overflow: visible; }
 .roi-dip.bay-len svg { height: calc(var(--s) * 1.8); }
 html.projector .roi-dip { display: none; }
+/* Khung hẹp thì chữ gần chạm hai mép: bỏ các hình và ngôi sao ở phía trong để không lẫn vào chữ. */
+@media (max-width: 68rem) {
+  .roi-dip svg:nth-child(n + 4):nth-child(-n + 7), .hero .sao:is(:nth-child(2), :nth-child(3)) { display: none; }
+}
+@media (max-width: 47.99rem) {
+  .roi-dip svg:nth-child(n + 3):nth-child(-n + 9) { display: none; }
+}
 
 @media (max-width: 47.99rem) {
   .loi-lang { right: auto; left: calc(100% + 0.9rem); top: 58%; font-size: 0.95rem; }

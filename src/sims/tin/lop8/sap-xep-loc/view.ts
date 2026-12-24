@@ -21,7 +21,7 @@ function cho(cd: Canh): number[] {
 
 export function draw(ctx: CanvasRenderingContext2D, s: TrangThai, _p: Params, view: View): void {
   const { width: w, height: h, palette: c } = view
-  nenPhang(ctx, view)
+  nenPhang(ctx, view, true)
   const cd = s.canh[s.i]
   const cu = s.canh[buocCu(s)]
   const u = vaoBuoc(s)

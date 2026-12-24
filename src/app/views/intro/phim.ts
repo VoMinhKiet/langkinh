@@ -3,12 +3,12 @@
 import { MOC, TIENG_CACH } from '../../models/intro.ts'
 import { TAU, bezier, doan, muot, giua, kep, nay, ngau, ra, rung, vao, vaoRa, type Diem } from '../../models/nhipPhim.ts'
 import { M, MAU5 } from './bangMau.ts'
-import { boCuc, type BoCuc } from './boCuc.ts'
+import { boCuc, VUNG_SANG, type BoCuc } from './boCuc.ts'
 import { But, mo, pha, tach } from './but.ts'
 import { diemCauVong, veBongBong, veGo, veTen, veTroi, viTriMatTroi } from './ngoaiTroi.ts'
 import { veHocSinh, veLang, veMeo, veTayHS } from './nhanVat.ts'
 import { veLoiLang, veSuyNghi } from './loiThoai.ts'
-import { veBan, veCuaSo, veDayDen, veDen, veSach, veTuong } from './phong.ts'
+import { veAnhDen, veBan, veCuaSo, veDayDen, veDen, veSach, veTuong } from './phong.ts'
 
 interface TrangThaiLang { p: Diem; co: number; xoay: number; bay?: number; duong?: Diem[]; q?: number; cao?: number; nhay?: boolean }
 
@@ -85,18 +85,19 @@ export function veKhung(ctx: CanvasRenderingContext2D, w: number, h: number, t: 
     const mat = giua(giua(0.7, 0.92, nghi), 1, tinh) * ([1.5, 3.3, 6.5, 8.62, 9.92].some((g) => Math.abs(t - g) < 0.07) ? 0.1 : 1)
     const hs = B.doc ? [600, 522] : [612, 516], cs = 1.08
     trongLop(0.12, () => veHocSinh(v, hs[0], hs[1], cs, { mo: mat, nga, cao, ngac: ngacH, vui, nhin: nhinLang, nghi: 1 - tinh, tho: Math.sin(t * 2.1) }))
+    const sangDen = 1 - muot(doan(t, 8.7, 9.2))
     trongLop(0.3, () => {
-      veBan(v, B, t); veDen(v, B.den[0], B.den[1], 1 - muot(doan(t, 8.7, 9.2)))
+      veBan(v, B, t); veDen(v, B, sangDen)
       veSach(v, 700, 760, rung(t - MOC.dap, 1.4, 4.5) > 0 ? rung(t - MOC.dap, 1.4, 4.5) : 0, muot(doan(t, MOC.xoe, MOC.xoe + 0.5)))
       // tay trái (bên trái hình) chống má, tay phải gãi đầu; Lăng đáp xuống thì đặt cả hai xuống bàn
       const [hx, hy] = hs, l = (a: Diem, b: Diem): Diem => [giua(a[0], b[0], tinh), giua(a[1], b[1], tinh)]
-      veTayHS(v, [hx - 148, hy + 104 - cao], l([hx - 168, hy + 248], [hx - 196, hy + 224]), l([hx - 88, hy - 34 - cao * 0.8], [hx - 122, hy + 238]))
+      veTayHS(v, [hx - 148, hy + 104 - cao], l([hx - 168, hy + 248], [hx - 196, hy + 224]), l([hx - 88, hy - 34 - cao * 0.8], [hx - 122, hy + 238]), -1)
       const r = (a: Diem, b: Diem): Diem => [giua(a[0], b[0], gai), giua(a[1], b[1], gai)], cao2 = Math.sin(t * 15) * 5 * kep(Math.sin(t * 2.2) * 3)
-      veTayHS(v, [hx + 148, hy + 104 - cao], r([hx + 194, hy + 226], [hx + 236, hy - 8]), r([hx + 122, hy + 236], [hx + 88 + cao2, hy - 156 - cao2]))
+      veTayHS(v, [hx + 148, hy + 104 - cao], r([hx + 194, hy + 226], [hx + 236, hy - 8]), r([hx + 122, hy + 236], [hx + 88 + cao2, hy - 156 - cao2]), 1)
     })
 
     // ---- Lớp ánh sáng: đêm xanh thẫm quanh vùng đèn, bình minh cam, ngày trong ----
-    const den = manHinh(0.3, B.den[0] + 300, B.den[1] - 30), R = 760 * lop(0.3)[0], sangDen = 1 - muot(doan(t, 8.7, 9.2)), am = kep(1 - Math.abs(bm - 1)) * (phan ? 0.3 : 0.75)
+    const den = manHinh(0.3, VUNG_SANG.x - 60, VUNG_SANG.y - 90), R = 760 * lop(0.3)[0], am = kep(1 - Math.abs(bm - 1)) * (phan ? 0.3 : 0.75)
     if (dem > 0.01 || am > 0.01) {
       ctx.globalCompositeOperation = 'multiply'
       const g = ctx.createRadialGradient(den[0], den[1], 0, den[0], den[1], R), k = (d: string) => pha(pha(M.xam13, d, dem), M.cam27, am)
@@ -105,12 +106,7 @@ export function veKhung(ctx: CanvasRenderingContext2D, w: number, h: number, t: 
       else { g.addColorStop(0, k(M.vang27)); g.addColorStop(0.28 + nap, k(M.cam25)); g.addColorStop(0.55 + nap, k(M.tim4)); g.addColorStop(0.82, k(M.cham17)); g.addColorStop(1, k(M.cham14)) }
       ctx.fillStyle = g; ctx.fillRect(0, 0, VW, VH); ctx.globalCompositeOperation = 'source-over'
     }
-    if (sangDen > 0.01) trongLop(0.3, () => {
-      const x = B.den[0] + 112, y = B.den[1] - 218, g = ctx.createLinearGradient(x, y, x + 300, y + 330)
-      g.addColorStop(0, mo(v.net(M.vang20), 0.5 * sangDen)); g.addColorStop(1, mo(v.net(M.vang11), 0))
-      ctx.fillStyle = g; ctx.fill(new Path2D(`M${x - 34} ${y - 26} L${x + 46} ${y + 26} L${x + 270} ${y + 330} L${x + 40} ${y + 356} L${x - 60} ${y + 330} Z`))
-      v.quang(x, y, 130, M.vang24, 0.8 * sangDen)
-    })
+    trongLop(0.3, () => veAnhDen(v, B, sangDen))
     trongLop(0, () => veDayDen(v, B, t, kep(dem * 1.2)))
 
     // ---- Trời trong khung cửa, rồi khung cửa và mèo ở trước ----
@@ -126,9 +122,10 @@ export function veKhung(ctx: CanvasRenderingContext2D, w: number, h: number, t: 
     const nang = muot(doan(t, 8.4, 9.4)) * (1 - muot(doan(t, MOC.bay, 10.8)))
     if (nang > 0.01) {
       const [a, b] = manHinh(0, cua.x, cua.y), [c, d] = manHinh(0.3, 250, 960)
-      ctx.save(); const ngoaiCua = new Path2D(); ngoaiCua.rect(0, 0, VW, VH); ngoaiCua.rect(ux, uy, uw, uh); ctx.clip(ngoaiCua, 'evenodd')
+      ctx.save(); if (!phan) ctx.globalCompositeOperation = 'soft-light' // tia nắng làm sáng vật, không phủ bạc lên mặt và tóc
+      const ngoaiCua = new Path2D(); ngoaiCua.rect(0, 0, VW, VH); ngoaiCua.rect(ux, uy, uw, uh); ctx.clip(ngoaiCua, 'evenodd')
       for (let i = 0; i < 3; i++) {
-        const u0 = 0.05 + i * 0.33, u1 = u0 + 0.22, g = ctx.createLinearGradient(a + uw / 2, b + uh / 2, c, d), al = (0.3 + 0.05 * Math.sin(t * 1.3 + i)) * nang
+        const u0 = 0.05 + i * 0.33, u1 = u0 + 0.22, g = ctx.createLinearGradient(a + uw / 2, b + uh / 2, c, d), al = ((phan ? 0.3 : B.doc ? 0.4 : 0.66) + 0.05 * Math.sin(t * 1.3 + i)) * nang
         g.addColorStop(0, mo(v.net(M.vang27), al)); g.addColorStop(1, mo(v.net(M.vang22), 0)); ctx.fillStyle = g
         ctx.beginPath(); ctx.moveTo(a + uw * u0, b + uh * 0.1); ctx.lineTo(a + uw * u1, b + uh * 0.96); ctx.lineTo(c + (u1 * 900 + 60) * z0, d); ctx.lineTo(c + (u0 * 900 - 160) * z0, d); ctx.fill()
       }
@@ -149,7 +146,9 @@ export function veKhung(ctx: CanvasRenderingContext2D, w: number, h: number, t: 
   // ================= NGOÀI TRỜI =================
   const kGo = ra(doan(t, 10.95, 11.6))
   // Tia: nắng -> Lăng -> năm màu -> uốn thành cầu vồng
-  const xoe = ra(doan(t, MOC.xoe, MOC.xoe + 0.45)), uon = doan(t, MOC.bay + 0.12, 11.5)
+  const xoe = ra(doan(t, MOC.xoe, MOC.xoe + 0.45)), uon = B.doc ? 0 : doan(t, MOC.bay + 0.12, 11.5)
+  // Khung dọc: chân cầu vồng thẳng đứng nên kéo tia uốn vào sẽ bị xoắn. Tia tắt dần, cầu vồng mọc từ chân phải sang chân trái, nhìn qua khung cửa.
+  const tat = B.doc ? muot(doan(t, MOC.bay + 0.3, 10.75)) : 0, moc = B.doc ? muot(doan(t, 10.5, 11.42)) : 0
   const L: Diem = lang ? [lang.p[0], lang.p[1] - lang.co * 0.45] : [0, 0]
   if (t > MOC.tia && t < 10.75) {
     const S = troi(...viTriMatTroi(B, t)), k = vao(doan(t, MOC.tia, MOC.xoe)), a = 1 - doan(t, 10.1, 10.6), E = [giua(S[0], L[0], k), giua(S[1], L[1], k)]
@@ -157,23 +156,34 @@ export function veKhung(ctx: CanvasRenderingContext2D, w: number, h: number, t: 
     for (const [w1, al] of [[46, 0.16], [26, 0.3], [11, 0.95]]) { ctx.globalAlpha = a * al; v.n(`M${S} L${E}`, al > 0.9 ? M.vang33 : M.vang15, w1 * z0 * (al > 0.9 ? 1 : 1 + 0.08 * Math.sin(t * 14))) }
     ctx.globalAlpha = 1
   }
-  if (xoe > 0) {
+  if (xoe > 0 && tat < 1) {
     const N = 44, /* đỏ lệch ít nhất so với tia nắng tới, tím lệch nhiều nhất */ dich5 = B.doc ? [[40, 74], [-34, 58], [-100, 36], [-162, 8], [-216, -28]] : [[-226, -34], [-172, 4], [-112, 34], [-48, 56], [20, 74]]
     for (let i = 0; i < 5; i++) {
       const [ex, ey] = manHinh(0.3, 700 + dich5[i][0], 760 + dich5[i][1]), p = new Path2D()
       for (let j = 0; j <= N; j++) {
-        const u = j / N, a: Diem = [giua(L[0], ex, u * xoe), giua(L[1], ey, u * xoe)], q = diemCauVong(B, i, B.doc ? 1 - u : u), k = vaoRa(kep((uon - (1 - u) * 0.16) / 0.84))
+        const u = j / N, a: Diem = [giua(L[0], ex, u * xoe), giua(L[1], ey, u * xoe)], q = diemCauVong(B, i, u), k = vaoRa(kep((uon - (1 - u) * 0.16) / 0.84))
         // ở giữa đường, dải màu vồng lên như dải lụa
         const x = giua(a[0], q[0], k), y = giua(a[1], q[1], k) - Math.sin(k * Math.PI) * 120 * Math.sin(u * Math.PI)
         if (j) p.lineTo(x, y)
         else p.moveTo(x, y)
       }
       const d = giua(13 * z0, B.vong.day * 1.04, muot(uon)); ctx.lineCap = 'round'
-      if (uon < 1) { ctx.globalAlpha = 0.24 * (1 - uon); v.n(p, MAU5[i], d * 2.6) }
-      ctx.globalAlpha = giua(0.95, phan ? 0.85 : 0.8, uon); v.n(p, MAU5[i], d); ctx.globalAlpha = 1
-      if (uon < 1 && !phan) { ctx.globalAlpha = 0.6 * (1 - uon); v.n(p, M.xam13, d * 0.28); ctx.globalAlpha = 1 }
+      if (uon < 1) { ctx.globalAlpha = 0.24 * (1 - uon) * (1 - tat); v.n(p, MAU5[i], d * 2.6) }
+      ctx.globalAlpha = giua(0.95, phan ? 0.85 : 0.8, uon) * (1 - tat); v.n(p, MAU5[i], d); ctx.globalAlpha = 1
+      if (uon < 1 && !phan) { ctx.globalAlpha = 0.6 * (1 - uon) * (1 - tat); v.n(p, M.xam13, d * 0.28); ctx.globalAlpha = 1 }
     }
   }
+  if (moc > 0) v.trong(() => {
+    if (conPhong) { ctx.beginPath(); ctx.rect(ux, uy, uw, uh); ctx.clip() }
+    ctx.translate(ox, oy); ctx.scale(sk, sk); ctx.lineCap = 'butt'; ctx.globalAlpha = phan ? 0.85 : 0.8
+    for (let i = 0; i < 5; i++) {
+      const p = new Path2D(), N = Math.max(2, Math.ceil(200 * moc))
+      for (let j = 0; j <= N; j++) p.lineTo(...diemCauVong(B, i, (j / N) * moc))
+      v.n(p, MAU5[i], B.vong.day * 1.04)
+    }
+    ctx.globalAlpha = 1
+    if (moc < 1) { const [x, y] = diemCauVong(B, 2, moc); v.quang(x, y, 130, M.vang33, 0.9 * Math.sin(moc * Math.PI)) }
+  })
   // kiến thức bay ra khỏi trang sách, theo Lăng ra ngoài
   const chu = ['F = m·a', 'v = v₀ + at', 'H₂O', 'π', 'x²', 'ADN', '01']
   chu.forEach((s, i) => {

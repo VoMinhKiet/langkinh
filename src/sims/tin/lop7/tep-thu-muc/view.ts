@@ -21,27 +21,17 @@ function cay(cd: Canh): San {
   const ds = duyetCay(cd.cay)
   const cao = Math.min(0.15, 0.94 / ds.length)
   const y0 = 0.5 - (ds.length * cao) / 2
+  /** Cùng một mục thì giữ một tên qua mọi cảnh, để đổi tên hay dời chỗ thì icon, chữ và nhánh cây cùng trượt với nhau. */
+  const ten = (d: string) => (tenCuoi(d) === 'Anh' ? 'D:\\New Folder' : d.endsWith('tho.docx') ? 'tho' : d)
+  const cha = (i: number) => {
+    let j = i - 1
+    while (capCua(ds[j]) >= capCua(ds[i])) j--
+    return ds[j]
+  }
   return {
-    vat: ds.map((d, i): Vat => ({ k: tenCuoi(d) === 'Anh' ? 'D:\\New Folder' : d.endsWith('tho.docx') ? 'tho' : d, hinh: d === 'D:' ? 'oCung' : cd.cay[d] === 'tm' ? 'thuMuc' : 'tep', x: 0.24 + capCua(d) * 0.12, y: y0 + (i + 0.5) * cao, r: cao * 0.4, noi: d === cd.noi, tu: d.endsWith('Anh\\meo.jpg') ? 'D:\\meo.jpg' : undefined })),
-    chu: ds.map((d, i) => ({ chu: tenCuoi(d), x: 0.24 + capCua(d) * 0.12 + 0.075, y: y0 + (i + 0.5) * cao, trai: true, co: 1.15, dam: d === cd.noi, w: 0.5 })),
-    rieng(ctx, p, _s, c) {
-      // Nét nối mục con với thư mục cha.
-      ctx.strokeStyle = c.muted
-      ctx.lineWidth = 2 * c.line
-      ds.forEach((d, i) => {
-        if (d === 'D:') return
-        const cap = capCua(d)
-        let j = i - 1
-        while (capCua(ds[j]) >= cap) j--
-        const [x1, y1] = p(0.24 + (cap - 1) * 0.12, y0 + (j + 0.5) * cao)
-        const [x2, y2] = p(0.24 + cap * 0.12, y0 + (i + 0.5) * cao)
-        ctx.beginPath()
-        ctx.moveTo(x1, y1)
-        ctx.lineTo(x1, y2)
-        ctx.lineTo(x2, y2)
-        ctx.stroke()
-      })
-    },
+    vang: true,
+    vat: ds.map((d, i): Vat => ({ k: ten(d), hinh: d === 'D:' ? 'oCung' : cd.cay[d] === 'tm' ? 'thuMuc' : 'tep', x: 0.24 + capCua(d) * 0.12, y: y0 + (i + 0.5) * cao, r: cao * 0.4, noi: d === cd.noi, nhan: tenCuoi(d), nhanBen: true, tu: d.endsWith('Anh\\meo.jpg') ? 'D:\\meo.jpg' : undefined })),
+    noi: ds.flatMap((d, i) => (d === 'D:' ? [] : [{ a: ten(cha(i)), b: ten(d), gap: true, mau: 'muted' as const }])),
   }
 }
 function matKhau(cd: Canh): San {

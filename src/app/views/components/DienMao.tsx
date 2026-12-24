@@ -64,7 +64,7 @@ export function DienMao() {
           <path d="M0 10L336 27V39L0 27Z" fill="var(--c-yellow)" opacity="0.55" />
           <path d="M0 14L336 30V36L0 23Z" fill="color-mix(in srgb, var(--c-yellow) 30%, var(--sang))" />
           {BAY_MAU.map((m, i) => (
-            <path key={m.id} className={m.id === mauTia ? 'tia dang-chon' : 'tia'} data-mau={m.id} d={`M${330 + i * 6} 48L${i * 100 + 26} 90H${i * 100 + 74}L${336 + i * 6} 48Z`} />
+            <path key={m.id} className={m.id === mauTia ? 'vach-sang dang-chon' : 'vach-sang'} data-mau={m.id} d={`M${330 + i * 6} 48L${i * 100 + 26} 90H${i * 100 + 74}L${336 + i * 6} 48Z`} />
           ))}
         </svg>
         <button type="button" className="khoi-goc" aria-label={MAU_TIA[0].ten} title={MAU_TIA[0].ten} aria-pressed={mauTia === 'goc'} onClick={() => setMauTia('goc')}>

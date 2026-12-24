@@ -26,6 +26,8 @@ export interface TrangVe {
   anh?: Record<string, TenBieuTuong>
   nhap?: Record<string, string>
 }
+/** Lề hai bên trang chừa cho khung đỏ, để nét khung không đè lên chữ đầu dòng. */
+const LE_VIEN = 6
 interface Hat { w: number; h: number; ve: (x: number, y: number) => void; n: NutHtml; dong?: boolean; trang?: boolean }
 
 const phongCua = (k: Kieu, c: Palette, s: number) => `${k.nghieng ? 'italic ' : ''}${k.dam ? 'bold ' : ''}${k.co * s}px ${k.phong ? `${k.phong}, ` : ''}${c.font}`
@@ -53,7 +55,7 @@ function dan(ctx: Ctx, p: TrangVe, x0: number, y0: number, w0: number, s: number
   if (mauTrang)
     ve.push(() => {
       ctx.fillStyle = mauTrang
-      ctx.fillRect(x0 - 1, y0 - 1, w0 + 2, 1e5)
+      ctx.fillRect(x0 - LE_VIEN, y0 - 1, w0 + LE_VIEN * 2, 1e5)
     })
   const nenVien = (o: O, k: Kieu) => {
     if (k.nen) {
@@ -438,7 +440,7 @@ export function veHtml(ctx: Ctx, k: Khung, p: TrangVe, c: Palette): Map<NutHtml,
   const s = tiLe(ctx, k, p, c)
   ctx.save()
   ctx.beginPath()
-  ctx.rect(k.x - 1, k.y - 1, k.w + 2, k.h + 2)
+  ctx.rect(k.x - LE_VIEN - 1, k.y - 1, k.w + LE_VIEN * 2 + 2, k.h + 2)
   ctx.clip()
   let t = dan(ctx, p, k.x, k.y, k.w, s, c)
   const thua = t.cao - k.h
@@ -450,9 +452,12 @@ export function veHtml(ctx: Ctx, k: Khung, p: TrangVe, c: Palette): Map<NutHtml,
   }
   t.ve.forEach((f) => f())
   ctx.setLineDash([])
+  const cuaDong = (n: NutHtml | undefined | null) => Boolean(p.dang && n && n.the[0] !== '#' && n.dong === p.dang && t.vien.has(n))
   for (const [n, o] of t.vien) {
-    if (n.the[0] === '#' || !((p.dang && n.dong === p.dang) || p.noi?.(n))) continue
-    const [x, phai] = [Math.max(k.x + 1, o.x - 3), Math.min(k.x + k.w - 1, o.x + o.w + 3)]
+    // Thẻ lồng trong thẻ cùng dòng thì chỉ khoanh thẻ ngoài, khỏi hai khung chồng nhau.
+    if (n.the[0] === '#' || !((cuaDong(n) && !cuaDong(n.cha)) || p.noi?.(n))) continue
+    const [x, phai] = [Math.max(k.x - LE_VIEN + 1, o.x - 5), Math.min(k.x + k.w + LE_VIEN - 1, o.x + o.w + 5)]
+    if (o.h < 1) continue // thẻ còn trống, chưa có gì trên trang để khoanh
     const [y, day] = [Math.max(k.y + 1, o.y - 2), Math.min(k.y + k.h - 1, o.y + o.h + 2)]
     if (day > y) veKhung(ctx, x, y, phai - x, day - y, 4, null, c.red, 2.6 * c.line)
   }
@@ -482,5 +487,5 @@ export function veTrinhDuyet(ctx: Ctx, k: Khung, p: { ten: string; diaChi?: stri
   }
   const y = yT + cD
   veKhung(ctx, k.x + 1.5, y, k.w - 3, k.y + k.h - y - 1.5, 8, c.surface, null)
-  return { x: k.x + co * 0.4, y: y + co * 0.1, w: k.w - co * 0.8, h: k.y + k.h - y - co * 0.4 }
+  return { x: k.x + co * 0.45 + LE_VIEN * 0.6, y: y + co * 0.1, w: k.w - co * 0.9 - LE_VIEN * 1.2, h: k.y + k.h - y - co * 0.4 }
 }

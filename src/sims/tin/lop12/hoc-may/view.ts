@@ -57,7 +57,7 @@ const san = (s: object) => (cd: Canh): San => {
     const y = (n: number) => O.y + O.h - toa(n, KHUNG.nang) * O.h
     const vat: Vat[] = CON.map(([t, n, l], i) => ({ k: `c${i}`, hinh: l ? 'tho' : 'meo', x: x(t), y: y(n), r: 0.062, noi: cd.gan?.includes(i) }))
     if (cd.moi) vat.push(cd.moi.kq === undefined ? { k: 'moi', hinh: 'tron', x: x(cd.moi.tai), y: y(cd.moi.nang), r: 0.06, chu: '?', mau: 'accent' } : { k: 'moi', hinh: cd.moi.kq ? 'tho' : 'meo', x: x(cd.moi.tai), y: y(cd.moi.nang), r: 0.085, nhan: `${LOAI[cd.moi.kq]}?` })
-    return { vat, noi: (cd.gan ?? []).map((i) => ({ a: 'moi', b: `c${i}`, dam: true, mau: 'red' as const })), rieng: truc(CHU.taiTruc, CHU.nangTruc, vach(VACH.tai, KHUNG.tai), vach(VACH.nang, KHUNG.nang), s) }
+    return { vang: true, vat, noi: (cd.gan ?? []).map((i) => ({ a: 'moi', b: `c${i}`, dam: true, mau: 'red' as const })), rieng: truc(CHU.taiTruc, CHU.nangTruc, vach(VACH.tai, KHUNG.tai), vach(VACH.nang, KHUNG.nang), s) }
   }
   if (cd.loai === 'nhom') {
     const x = (v: number) => O.x + (v / TOI_DA[0]) * O.w
@@ -67,7 +67,7 @@ const san = (s: object) => (cd: Canh): San => {
       return { k: `k${i}`, hinh: 'tron', x: x(a), y: y(b), r: 0.042, chu: n < 0 ? '' : TEN_NHOM[n], mau: n < 0 ? 'grid' : CHO_TAM[n] }
     })
     cd.tam?.forEach(([a, b], i) => vat.push({ k: `t${i}`, hinh: 'sao', x: x(a), y: y(b), r: 0.07, nhan: cd.nhom ? undefined : `tâm ${TEN_NHOM[i]}`, nhanTren: b < TOI_DA[1] / 2 }))
-    return { vat, noi: cd.tam ? KHACH.flatMap((_, i) => (cd.nhom && cd.nhom[i] >= 0 ? [{ a: `t${cd.nhom[i]}`, b: `k${i}`, mau: CHO_TAM[cd.nhom[i]] }] : [])) : [], rieng: truc(CHU.muaTruc, CHU.tienTruc, vach(VACH.mua, [0, TOI_DA[0]]), vach(VACH.tien, [0, TOI_DA[1]])) }
+    return { vang: true, vat, noi: cd.tam ? KHACH.flatMap((_, i) => (cd.nhom && cd.nhom[i] >= 0 ? [{ a: `t${cd.nhom[i]}`, b: `k${i}`, mau: CHO_TAM[cd.nhom[i]] }] : [])) : [], rieng: truc(CHU.muaTruc, CHU.tienTruc, vach(VACH.mua, [0, TOI_DA[0]]), vach(VACH.tien, [0, TOI_DA[1]])) }
   }
   // Lọc thư: thư đã học nằm ở hai giỏ, thư đang đọc ở giữa.
   const n = cd.hoc ?? 0

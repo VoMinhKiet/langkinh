@@ -88,7 +88,6 @@ export function SettingsMenu() {
             <h2 className="bang-cai-dat-tieu-de">Diện mạo</h2>
             <DienMao />
             <ThemeToggle theme={theme} onChange={setTheme} />
-            <BatTat id="nhan-hieu-ung" ten="Hiệu ứng chuyển động" bat={effects} doi={toggleEffects} />
           </section>
           <section>
             <h2 className="bang-cai-dat-tieu-de">Chạy bài và giảng bài</h2>
@@ -107,6 +106,7 @@ export function SettingsMenu() {
                 toggleSound()
               }}
             />
+            <BatTat id="nhan-hieu-ung" ten="Hiệu ứng chuyển động" bat={effects} doi={toggleEffects} />
             <div className="dong-cai-dat dong-nut">
               <button type="button" className="nut nut-nho nut-bang-phim" onClick={moBangPhim}>
                 <Icon ten="phimTat" /> Phím tắt

@@ -13,6 +13,8 @@ interface N {
   /** Cạnh chuẩn: 1% của khung. */
   k: number
   c: Palette
+  /** Phông vắng: chỉ còn tường và sàn, cho cảnh có tấm bảng to (đồ vật mà lộ ra từng mẩu sau bảng thì rối mắt). */
+  vang: boolean
   /** Pha màu của giao diện. */
   m: (a: string, b: string, t: number) => string
 }
@@ -82,13 +84,20 @@ const VE: Record<TenPhong, (n: N) => void> = {
   /** Phòng học: cửa sổ nắng, kệ sách, sàn gỗ. */
   lop(n) {
     const { w, h, k, c, m } = n
-    const san = h * 0.8
+    const san = h * (n.vang ? 0.9 : 0.8)
+    const tuong = m(c.surface, c.yellow, 0.16)
     phu(n, doc(n, 0, san, m(c.surface, c.yellow, 0.2), m(c.surface, c.yellow, 0.09)))
+    const chan = () => {
+      chuNhat(n, 0, san - k * 2.4, w, k * 2.4, c.surface)
+      sanGo(n, san, goAm(n), m(goAm(n), c.ink, 0.1))
+    }
+    if (n.vang) return chan()
+    // Cửa sổ và kệ sách pha thêm màu tường cho lùi ra xa, nhường chỗ cho vật của bài.
     const [wx, wy, ww, wh] = [w * 0.035, h * 0.13, Math.min(w * 0.19, k * 34), h * 0.42]
-    chuNhat(n, wx - k, wy - k, ww + 2 * k, wh + 2 * k, m(c.surface, c.ink, 0.12), k)
-    chuNhat(n, wx, wy, ww, wh, m(c.surface, c.sky, 0.95))
+    chuNhat(n, wx - k, wy - k, ww + 2 * k, wh + 2 * k, m(c.surface, c.ink, 0.09), k)
+    chuNhat(n, wx, wy, ww, wh, m(c.sky, tuong, 0.42))
     may(n, wx + ww * 0.55, wy + wh * 0.3, k * 3.2, c.surface)
-    chuNhat(n, wx, wy + wh * 0.76, ww, wh * 0.24, m(c.surface, c.ground, 0.55))
+    chuNhat(n, wx, wy + wh * 0.76, ww, wh * 0.24, m(c.ground, tuong, 0.68))
     chuNhat(n, wx + ww / 2 - k * 0.5, wy, k, wh, c.surface)
     chuNhat(n, wx, wy + wh / 2 - k * 0.5, ww, k, c.surface)
     n.ctx.globalAlpha = 0.35
@@ -102,12 +111,11 @@ const VE: Record<TenPhong, (n: N) => void> = {
     let x = kx + k
     for (let i = 0; x < kx + kw - 4 * k; i++) {
       const [rs, cs] = [k * (1.6 + lac(i) * 1.6), k * (8 + lac(i + 40) * 5)]
-      chuNhat(n, x, ky - cs, rs, cs, m(c.surface, [c.blue, c.red, c.green, c.yellow, c.particle2][i % 5], 0.42), 1.5)
+      chuNhat(n, x, ky - cs, rs, cs, m(tuong, [c.blue, c.red, c.green, c.yellow, c.particle2][i % 5], 0.24), 1.5)
       x += rs + k * 0.4
     }
-    chuNhat(n, kx, ky, kw, k * 1.5, m(goAm(n), c.ink, 0.12), 2)
-    chuNhat(n, 0, san - k * 2.4, w, k * 2.4, c.surface)
-    sanGo(n, san, goAm(n), m(goAm(n), c.ink, 0.13))
+    chuNhat(n, kx, ky, kw, k * 1.5, m(goAm(n), tuong, 0.35), 2)
+    chan()
   },
   /** Mặt bàn học: tường có bảng ghim, bàn gỗ, ống bút và chậu cây. */
   banHoc(n) {
@@ -118,11 +126,11 @@ const VE: Record<TenPhong, (n: N) => void> = {
     for (let y = k * 5; y < ban - k * 3; y += k * 7) for (let x = k * 4; x < w; x += k * 7) n.ctx.fillRect(x, y, 2, 2)
     // Chậu cây trái, ống bút phải.
     const cx = w * 0.055
-    for (let i = -2; i <= 2; i++) duong(n, [[cx, ban - k * 7], [cx + i * k * 2.6, ban - k * (19 - Math.abs(i) * 3)]], m(c.surface, c.green, 0.62), k * 2)
-    chuNhat(n, cx - k * 4, ban - k * 8, k * 8, k * 9, m(c.surface, c.red, 0.5), k * 1.2)
+    if (!n.vang) for (let i = -2; i <= 2; i++) duong(n, [[cx, ban - k * 7], [cx + i * k * 2.6, ban - k * (19 - Math.abs(i) * 3)]], m(c.surface, c.green, 0.62), k * 2)
+    if (!n.vang) chuNhat(n, cx - k * 4, ban - k * 8, k * 8, k * 9, m(c.surface, c.red, 0.42), k * 1.2)
     const px = w * 0.945
-    ;[c.red, c.blue, c.yellow].forEach((mau, i) => duong(n, [[px + (i - 1) * k * 1.6, ban - k * 5], [px + (i - 1) * k * 3.4, ban - k * (17 - i * 1.5)]], m(c.surface, mau, 0.6), k * 1.5))
-    chuNhat(n, px - k * 3.6, ban - k * 8, k * 7.2, k * 9, m(c.surface, c.blue, 0.45), k)
+    if (!n.vang) [c.red, c.blue, c.yellow].forEach((mau, i) => duong(n, [[px + (i - 1) * k * 1.6, ban - k * 5], [px + (i - 1) * k * 3.4, ban - k * (17 - i * 1.5)]], m(c.surface, mau, 0.6), k * 1.5))
+    if (!n.vang) chuNhat(n, px - k * 3.6, ban - k * 8, k * 7.2, k * 9, m(c.surface, c.blue, 0.45), k)
     phu(n, doc(n, ban, h, m(goAm(n), c.surface, 0.18), goAm(n)), ban)
     chuNhat(n, 0, ban, w, k * 1.1, m(goAm(n), c.surface, 0.5))
     for (let i = 0; i < 5; i++) {
@@ -172,7 +180,7 @@ const VE: Record<TenPhong, (n: N) => void> = {
     for (let i = 0, x = -k * 3; x < w; i++) {
       const [rn, cn] = [k * (8 + lac(i + 5) * 9), k * (9 + 25 * lac(i * 7 + 2) ** 1.4)]
       chuNhat(n, x, dat - cn, rn, cn, m(c.surface, c.blue, 0.1 + 0.1 * lac(i)), 2)
-      for (let a = 0; a < 3; a++) for (let b = 0; b < cn / k / 4 - 1; b++) if (lac(i * 11 + a * 5 + b) > 0.55) chuNhat(n, x + rn * (0.16 + a * 0.27), dat - cn + k * (2 + b * 4), rn * 0.14, k * 1.3, m(c.surface, a % 2 ? c.yellow : c.blue, 0.55))
+      for (let a = 0; a < 3; a++) for (let b = 0; b < cn / k / 4 - 1; b++) if (lac(i * 11 + a * 5 + b) > 0.55) chuNhat(n, x + rn * (0.16 + a * 0.27), dat - cn + k * (2 + b * 4), rn * 0.14, k * 1.3, m(c.surface, a % 2 ? c.yellow : c.blue, 0.36))
       x += rn + k * 0.8
     }
     phu(n, doc(n, dat, h, m(c.surface, c.particle2, 0.3), c.surface), dat)
@@ -189,7 +197,7 @@ const VE: Record<TenPhong, (n: N) => void> = {
     const { w, h, k, c, m } = n
     const nen = m(c.surface, c.green, 0.2)
     phu(n, doc(n, 0, h, m(nen, c.green, 0.1), nen))
-    const day = m(nen, c.green, 0.3)
+    const day = m(nen, c.green, 0.22)
     const o = k * 6
     for (let i = 0; i < (w * h) / (o * o) / 9; i++) {
       let [x, y] = [Math.round((lac(i) * w) / o) * o, Math.round((lac(i + 50) * h) / o) * o]
@@ -203,7 +211,7 @@ const VE: Record<TenPhong, (n: N) => void> = {
       }
       duong(n, diem, day, k * 0.5)
       for (const p of [diem[0], diem[3]]) {
-        tron(n, p[0], p[1], k * 1.1, m(nen, c.yellow, 0.42))
+        tron(n, p[0], p[1], k * 1.1, m(nen, c.green, 0.36))
         tron(n, p[0], p[1], k * 0.45, nen)
       }
     }
@@ -337,7 +345,7 @@ const VE: Record<TenPhong, (n: N) => void> = {
   chat(n) {
     const { w, h, k, c, m, ctx } = n
     phu(n, doc(n, 0, h, m(c.surface, c.green, 0.13), m(c.surface, c.sky, 0.45)))
-    const mau = m(c.surface, c.green, 0.27)
+    const mau = m(c.surface, c.green, 0.2)
     for (let i = 0, y = k * 5; y < h; y += k * 12, i++) {
       for (let j = 0, x = (i % 2) * k * 7 + k * 4; x < w; x += k * 14, j++) {
         ctx.strokeStyle = mau
@@ -405,17 +413,17 @@ const VE: Record<TenPhong, (n: N) => void> = {
   /** Kho lưu trữ: các dãy kệ cao. */
   kho(n) {
     const { w, h, k, c, m } = n
-    const dat = h * 0.82
+    const dat = h * (n.vang ? 0.92 : 0.82)
     phu(n, doc(n, 0, dat, m(c.surface, c.blue, 0.2), m(c.surface, c.blue, 0.1)))
-    const ke = m(c.surface, c.blue, 0.27)
-    for (let i = 0; i * k * 30 < w; i++) {
+    const ke = m(c.surface, c.blue, 0.21)
+    for (let i = 0; !n.vang && i * k * 30 < w; i++) {
       const x = i * k * 30 + k * 3
       for (let t = 0; t < 4; t++) {
         const y = h * 0.16 + t * (dat - h * 0.16) * 0.25
         for (let j = 0; j < 4; j++) {
           if (lac(i * 13 + t * 5 + j) < 0.28) continue
           const [rn, cn] = [k * (4 + lac(i + j) * 1.6), k * (5 + lac(t * 3 + j + i) * 4)]
-          chuNhat(n, x + k * (1 + j * 6.2), y + (dat - h * 0.16) * 0.25 - cn, rn, cn, m(c.surface, [c.yellow, c.red, c.green, c.particle2][(i + j + t) % 4], 0.2), 2)
+          chuNhat(n, x + k * (1 + j * 6.2), y + (dat - h * 0.16) * 0.25 - cn, rn, cn, m(c.surface, [c.yellow, c.red, c.green, c.particle2][(i + j + t) % 4], 0.15), 2)
         }
         chuNhat(n, x, y + (dat - h * 0.16) * 0.25, k * 26, k * 1.1, ke)
       }
@@ -450,17 +458,17 @@ const nho = new Map<string, HTMLCanvasElement>()
 const NHO_TOI_DA = 8
 
 /** Vẽ phông nền của khung hình (mặc định là nền trơn). */
-export function vePhongNen(ctx: Ctx, view: View): void {
+export function vePhongNen(ctx: Ctx, view: View, vang = false): void {
   const { width: w, height: h, dpr, palette: c } = view
   const ten = view.nen ?? 'tron'
   const ve = (g: Ctx) => {
-    const n: N = { ctx: g, w, h, k: Math.min(w * 0.62, h) / 100, c, m: (a, b, t) => phaMau(g, a, b, t) }
+    const n: N = { ctx: g, w, h, k: Math.min(w * 0.62, h) / 100, c, vang, m: (a, b, t) => phaMau(g, a, b, t) }
     g.save()
     VE[ten](n)
     g.restore()
   }
   if (typeof document === 'undefined') return ve(ctx)
-  const khoa = [ten, w, h, dpr, c.surface, c.sky, c.accent].join('|')
+  const khoa = [ten, vang, w, h, dpr, c.surface, c.sky, c.accent].join('|')
   let anh = nho.get(khoa)
   if (!anh) {
     anh = document.createElement('canvas')

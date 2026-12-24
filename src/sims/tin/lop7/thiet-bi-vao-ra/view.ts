@@ -18,6 +18,7 @@ function chay(cd: Canh): San {
   const chu = [v.gui, v.so, v.so, v.so, v.nhan][cd.o]
   const bit = cd.o > 0 && cd.o < 4
   return {
+    vang: true,
     vat: [
       { k: 'ban', hinh: 'ban1', x: cho.ban[0], y: cho.ban[1], r: 0.18, net: cd.o === 4 ? 'cuoi' : 'vui', noi: cd.o % 4 === 0, nhan: CHU.ban },
       { k: 'vao', hinh: hv, x: cho.vao[0], y: motMay ? 0.5 : cho.vao[1], r: motMay ? 0.17 : 0.12, noi: cd.o === 1 || (motMay && cd.o === 3), nhan: motMay ? undefined : v.vao },
@@ -56,6 +57,7 @@ function cam(cd: Canh): San {
   const xd = cd.cong ? X_CONG[cd.cong - 1] : 0.5
   const yd = cd.cong ? (dung ? 0.45 : 0.62) : 0.72
   return {
+    vang: true,
     rieng(ctx, p, s, c) {
       const [x1, y1] = p(0.05, 0.025)
       const [x2, y2] = p(0.95, 0.52)

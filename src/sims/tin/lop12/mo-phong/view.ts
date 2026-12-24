@@ -15,7 +15,7 @@ const san = (p: Params) => (cd: Canh): San => {
     cd.mua?.forEach((id, q) => vat.push({ k: `n${id}`, hinh: `dau${id % 3 as 0 | 1 | 2}`, x: 0.755, y: (q + 0.5) / p.quay, r: 0.085, net: 'cuoi' }))
     cd.cho?.slice(0, NHIEU).forEach((id, i) => vat.push({ k: `n${id}`, hinh: `dau${id % 3 as 0 | 1 | 2}`, x: 0.63 - (i % 6) * 0.112, y: 0.13 + Math.floor(i / 6) * 0.225, r: 0.078, net: i < 6 ? 'vui' : 'ngac' }))
     const du = (cd.cho?.length ?? 0) - NHIEU
-    return { chua: true, vat, chu: du > 0 ? [{ chu: `+ ${du} ${CHU.nua}`, x: 0.35, y: 0.95, w: 0.5, dam: true, nen: 'red' }] : [] }
+    return { chua: true, vang: true, vat, chu: du > 0 ? [{ chu: `+ ${du} ${CHU.nua}`, x: 0.35, y: 0.95, w: 0.5, dam: true, nen: 'red' }] : [] }
   }
   if (cd.loai === 'benh') {
     const vat: Vat[] = []
@@ -25,7 +25,7 @@ const san = (p: Params) => (cd: Canh): San => {
       vat.push({ k: `b${i}`, hinh: `dau${i % 3 as 0 | 1 | 2}`, ...o, r: 0.076, net: v === 1 || v === 3 ? 'ngac' : v === 2 ? 'cuoi' : 'vui', mo: v === 3 ? 0.35 : 1 })
       if (v) vat.push({ k: `${v === 2 ? 'k' : 'v'}${i}`, hinh: v === 2 ? 'khien' : 'virus', x: o.x, y: o.y, dx: 0.085, dy: -0.035, r: 0.048, mo: v === 3 ? 0.5 : 1 })
     })
-    return { chua: true, vat }
+    return { chua: true, vang: true, vat }
   }
   const tong = cd.dem!.reduce((a, b) => a + b, 0)
   const ti = cd.dem!.map((d) => (tong ? d / tong : 0))

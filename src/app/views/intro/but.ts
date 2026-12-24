@@ -85,7 +85,7 @@ export class But {
     }
   }
   /** Chỉ nét. */
-  n(d: Duong, mau: string, day: number): void { this.ctx.lineWidth = day; this.ctx.strokeStyle = this.net(mau); this.ctx.stroke(duong(d)) }
+  n(d: Duong, mau: string, day: number): void { this.ctx.lineWidth = day; this.ctx.strokeStyle = this.phan ? this.net(mau) : this.to(mau); this.ctx.stroke(duong(d)) }
   /** Chỉ tô, không viền. */
   t(d: Duong, mau: Nen): void { this.ctx.fillStyle = typeof mau === 'string' ? this.to(mau) : 'san' in mau ? mau.san : mau; this.ctx.fill(duong(d)) }
   e(x: number, y: number, rx: number, ry = rx, xoay = 0): Path2D { const p = new Path2D(); p.ellipse(x, y, Math.max(0, rx), Math.max(0, ry), xoay, 0, TAU); return p }

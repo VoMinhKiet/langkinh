@@ -18,14 +18,14 @@ function vePhongBi(ctx: Ctx, x: number, y: number, r: number, so: number, c: Pal
   ctx.strokeStyle = c.ink
   ctx.lineWidth = 1.6 * c.line
   ctx.beginPath()
-  ctx.arc(x, y + r * 0.12, r * 0.48, 0, Math.PI * 2)
+  ctx.arc(x, y + r * 0.1, r * 0.62, 0, Math.PI * 2)
   ctx.fill()
   ctx.stroke()
   ctx.fillStyle = c.text
   ctx.textAlign = 'center'
   ctx.textBaseline = 'middle'
-  phongChu(ctx, c, r * 0.72, true)
-  ctx.fillText(String(so), x, y + r * 0.15)
+  phongChu(ctx, c, r * 0.96, true)
+  ctx.fillText(String(so), x, y + r * 0.14)
   ctx.restore()
 }
 const mauGoi = (so: number, c: Palette): string => [c.blue, c.yellow, c.green, c.red, c.accent, c.particle2][(so - 1) % 6]
@@ -174,7 +174,7 @@ export function draw(ctx: Ctx, s: TrangThai, p: Params, view: View): void {
     chuVua(ctx, `${CHU.tram} ${n.slice(1)}`, x, y + (n === 'R1' || n === 'R2' ? -r * 1.05 : r * 0.8), w * 0.14, co * 0.95, c.font, true)
   }
   // Gói còn chờ ở máy gửi, gói đã tới ở máy nhận.
-  const rp = r * 0.42
+  const rp = r * 0.46
   const cho = s.goi.map((_, i) => i + 1).filter((k) => !cd.daGui.includes(k))
   cho.forEach((k, i) => vePhongBi(ctx, o('A')[0] + ((i % 3) - 1) * rp * 2.2, o('A')[1] - r * 1.35 - Math.floor(i / 3) * rp * 1.6, rp, k, c, mauGoi(k, c)))
   cd.daNhan.forEach((k, i) => vePhongBi(ctx, o('B')[0] + ((i % 3) - 1) * rp * 2.2, o('B')[1] - r * 1.45 - Math.floor(i / 3) * rp * 1.6, rp, k, c, mauGoi(k, c)))

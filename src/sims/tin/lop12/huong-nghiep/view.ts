@@ -29,7 +29,7 @@ function sanNoi(cd: Canh): San {
     dat: 0.88,
     chua: true,
     vat: [
-      { k: 'l', hinh: L.hinh, x: 0.68, y: 0.68, r: 0.14, nhan: L.ten },
+      { k: 'l', hinh: L.hinh, x: 0.75, y: 0.7, r: 0.14, nhan: L.ten },
       { k: 't', hinh: 'ban0', x: 0.35, y: 0.7, r: 0.17, net: v < 0 ? 'vui' : 'cuoi', nhan: CHU.nguoi },
       ...L.viec.map((w, i): Vat => ({ k: `v${i}`, hinh: w.hinh, x: cho[i][0], y: cho[i][1], r: i === v ? 0.12 : 0.09, nhan: w.ngan, noi: i === v, mo: v >= 0 && i !== v ? 0.5 : 1 })),
     ],

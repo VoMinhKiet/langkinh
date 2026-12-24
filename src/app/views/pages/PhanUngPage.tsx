@@ -35,7 +35,7 @@ export default function PhanUngPage() {
   const soTrang = ban.so.reduce((s, t) => s + t.ds.length, 0)
   const the = (o: 'a' | 'b', so: 1 | 2, ten: string) => (
     <div className="khung-chat" data-ngan={ban[o] ? nganCua(ban[o].id) : undefined}>
-      <OChonChat id={`chat-${o}`} so={so} ten={ten} goiY="Gõ tên, công thức" chat={ban[o]} chon={(id) => ban.chonChat(o, id)} onEnter={tron} />
+      <OChonChat id={`chat-${o}`} so={so} ten={ten} goiY="Tìm chất" chat={ban[o]} chon={(id) => ban.chonChat(o, id)} onEnter={tron} />
     </div>
   )
   return (

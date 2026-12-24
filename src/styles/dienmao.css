@@ -79,8 +79,8 @@ html[data-do-lang~='khan'] .mascot-khan { display: inline; }
 :is(.bang-cai-dat, .cau-vong) [data-mau='tim'] { --vien: #c07bff; }
 .quat-tia { position: relative; height: 6.2rem; }
 .tia-sang { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-.tia { fill: var(--vien); opacity: 0.42; }
-.tia.dang-chon, .du-mau .tia { opacity: 0.95; }
+.vach-sang { fill: var(--vien); opacity: 0.42; }
+.vach-sang.dang-chon, .du-mau .vach-sang { opacity: 0.95; }
 .quat-tia .hat-mau {
   position: absolute;
   left: calc((var(--i) + 0.5) * 100% / 7);
@@ -130,7 +130,7 @@ html[data-theme='codien'] .khoi-goc .dau-chon { color: var(--text-h); }
   :root:not(.no-fx) .gat { transition: background 0.2s; }
   :root:not(.no-fx) .gat::after { transition: transform 0.22s cubic-bezier(0.3, 1.5, 0.5, 1); }
   :root:not(.no-fx) :is(.hat-mau, .chon-gd button, .do-tren-ke) { transition: transform 0.2s cubic-bezier(0.3, 1.7, 0.5, 1), box-shadow 0.2s; }
-  :root:not(.no-fx) .tia { transition: opacity 0.2s; }
+  :root:not(.no-fx) .vach-sang { transition: opacity 0.2s; }
   :root:not(.no-fx) .mon-do:hover .do-tren-ke { transform: translateY(-3px) rotate(-4deg); }
   :root:not(.no-fx) :is(.hat-mau[aria-pressed='false'], .chon-gd button):hover { transform: translateY(-3px); }
   :root:not(.no-fx) .guong-lang .mascot-do { transform-box: fill-box; transform-origin: center; animation: mac-do 0.45s cubic-bezier(0.3, 1.6, 0.5, 1); }

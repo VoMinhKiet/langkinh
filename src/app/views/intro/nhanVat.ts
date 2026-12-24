@@ -56,19 +56,23 @@ function veBanTay(v: But): void {
   v.n('M23 -5 H38 M24 2 H39 M22 9 H36', M.cam15, 2.4)
 }
 
-/** Cánh tay áo: vai, khuỷu, cổ tay. Gập ở khuỷu như tay thật. */
-export function veTayHS(v: But, vai: Diem, khuyu: Diem, tay: Diem): void {
+/** Cánh tay áo: vai, khuỷu, cổ tay. Gập ở khuỷu như tay thật. `ben`: -1 tay bên trái hình, 1 bên phải; mỗi bên lấy đúng màu của thân áo tại vai nên không lộ chỗ ghép. */
+export function veTayHS(v: But, vai: Diem, khuyu: Diem, tay: Diem, ben: -1 | 1): void {
   const { ctx } = v, dx = tay[0] - khuyu[0], dy = tay[1] - khuyu[1], g = Math.atan2(dy, dx)
   v.trong(() => { ctx.translate(...tay); ctx.rotate(g); ctx.lineCap = ctx.lineJoin = 'round'; veBanTay(v) })
   ctx.lineCap = ctx.lineJoin = 'round'
   const p = new Path2D(), m = 0.24 // bo nhẹ ở khuỷu
+  const mau = v.phan ? M.lam5 : ben < 0 ? pha(M.lam7, M.lam5, 0.42) : pha(M.lam5, M.lam3, 0.62)
   p.moveTo(...vai); p.lineTo(giua(khuyu[0], vai[0], m), giua(khuyu[1], vai[1], m)); p.quadraticCurveTo(...khuyu, giua(khuyu[0], tay[0], m), giua(khuyu[1], tay[1], m)); p.lineTo(...tay)
   ctx.lineWidth = 55; ctx.strokeStyle = v.phan ? pha(M.luc3, M.vang29, 0.9) : M.lam2; ctx.stroke(p)
-  ctx.lineWidth = 48; ctx.strokeStyle = v.to(M.lam5); ctx.stroke(p)
-  if (!v.phan) { ctx.save(); ctx.translate(5, 7); ctx.lineWidth = 26; ctx.strokeStyle = mo(M.cham7, 0.2); ctx.stroke(p); ctx.restore() }
+  ctx.lineWidth = 48; ctx.strokeStyle = v.to(mau); ctx.stroke(p)
   // xóa viền tròn ở đầu vai để tay liền với thân áo
   const d = Math.sign(vai[0] - khuyu[0]) || 1
-  v.t(v.e(vai[0] + d * 13, vai[1] - 3, 27, 26), M.lam5); v.t(v.e(vai[0] + d * 4, vai[1] + 6, 23, 22), M.lam5)
+  v.t(v.e(vai[0] + d * 13, vai[1] - 3, 27, 26), mau); v.t(v.e(vai[0] + d * 4, vai[1] + 6, 23, 22), mau)
+  if (!v.phan) { // mặt khuất của ống tay, nhạt dần về phía vai
+    const g = ctx.createLinearGradient(...vai, ...khuyu); g.addColorStop(0.08, mo(M.cham7, 0)); g.addColorStop(0.5, mo(M.cham7, 0.2))
+    ctx.save(); ctx.translate(5, 7); ctx.lineWidth = 26; ctx.strokeStyle = g; ctx.stroke(p); ctx.restore()
+  }
   v.trong(() => { // nếp áo ở khuỷu và bo cổ tay
     ctx.translate(...tay); ctx.rotate(g)
     v.h(v.r(-15, -25, 17, 50, 7), M.lam3, 3.4, M.lam3); v.n('M-10 -17 V17 M-4 -17 V17', M.lam9, 1.8)
