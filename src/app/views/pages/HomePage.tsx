@@ -16,7 +16,7 @@ import { MonIcon } from '../components/MonIcon.tsx'
 const SAO_HERO = [
   { x: '6%', y: '14%', s: '1.1rem', d: '0s' },
   { x: '24%', y: '70%', s: '0.8rem', d: '0.9s' },
-  { x: '70%', y: '18%', s: '0.9rem', d: '1.6s' },
+  { x: '84%', y: '20%', s: '0.9rem', d: '1.6s' },
   { x: '93%', y: '62%', s: '1.2rem', d: '0.5s' },
 ]
 
