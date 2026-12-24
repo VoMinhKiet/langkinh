@@ -1,5 +1,6 @@
 import { Icon } from '../../../engine/views/Icon.tsx'
 import { Mascot } from '../../../engine/views/Mascot.tsx'
+import { hienDoThi } from '../../models/mucDoThi.ts'
 import { hienPhongThiNghiem } from '../../models/mucPhanUng.ts'
 import { loiTienDo, nhanThe, tenLop } from '../../models/trangChu.ts'
 import { useTieuDeTrang } from '../../viewmodels/useTieuDeTrang.ts'
@@ -7,6 +8,7 @@ import { useTrangChu } from '../../viewmodels/useTrangChu.ts'
 import { DongBai } from '../components/DongBai.tsx'
 import { HinhLop } from '../components/HinhLop.tsx'
 import { LapLanh } from '../components/LapLanh.tsx'
+import { LoiVaoDoThi } from '../components/LoiVaoDoThi.tsx'
 import { LoiVaoThiNghiem } from '../components/LoiVaoThiNghiem.tsx'
 import { LoTrinh } from '../components/LoTrinh.tsx'
 import { MonIcon } from '../components/MonIcon.tsx'
@@ -24,6 +26,15 @@ export function HomePage() {
   const tc = useTrangChu()
   const { lop, mon, nhom, dangTim } = tc
   const chonLop = !dangTim && lop === null
+  const loc = chonLop ? { mon: null, tuKhoa: '' } : { mon, tuKhoa: tc.tuKhoa }
+  const coThiNghiem = hienPhongThiNghiem(loc)
+  const coDoThi = hienDoThi(loc)
+  const loiVao = (coThiNghiem || coDoThi) && (
+    <div className="cac-loi-vao">
+      {coThiNghiem && <LoiVaoThiNghiem />}
+      {coDoThi && <LoiVaoDoThi />}
+    </div>
+  )
 
   return (
     <>
@@ -48,7 +59,7 @@ export function HomePage() {
         />
       </section>
 
-      {chonLop && <LoiVaoThiNghiem />}
+      {chonLop && loiVao}
       {chonLop && (
         <section className="chon-lop">
           <h2>Bạn muốn xem lớp mấy?</h2>
@@ -117,7 +128,7 @@ export function HomePage() {
         </div>
       )}
 
-      {!chonLop && hienPhongThiNghiem({ mon, tuKhoa: tc.tuKhoa }) && <LoiVaoThiNghiem />}
+      {!chonLop && loiVao}
 
       {!dangTim && mon === null && tc.vuaXem.length > 0 && (
         <section className="nhom-bai">

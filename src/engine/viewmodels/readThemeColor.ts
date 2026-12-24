@@ -1,3 +1,6 @@
+/** Bản build rút gọn #ffffff thành #fff; trả về đủ sáu chữ số để code vẽ tách kênh màu hay ghép độ trong không bị sai. */
+export const duSauSo = (mau: string): string => (/^#[\da-f]{3}$/i.test(mau) ? mau.replace(/[\da-f]/gi, '$&$&') : mau)
+
 /**
  * Đọc giá trị một biến CSS của giao diện hiện tại, để code vẽ canvas lấy màu mà không ghi mã màu cứng.
  * `name` có thể viết "vector-v" hoặc "--vector-v". Biến chưa khai báo thì trả về chuỗi rỗng.
@@ -7,5 +10,5 @@
  */
 export function readThemeColor(name: string, el: Element = document.documentElement): string {
   const prop = name.startsWith('--') ? name : `--${name}`
-  return getComputedStyle(el).getPropertyValue(prop).trim()
+  return duSauSo(getComputedStyle(el).getPropertyValue(prop).trim())
 }

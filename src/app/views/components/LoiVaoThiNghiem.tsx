@@ -5,7 +5,7 @@ import { MonIcon } from './MonIcon.tsx'
 /** Lối vào phòng thí nghiệm hóa học trên trang chủ, dùng chung cho mọi lớp. */
 export function LoiVaoThiNghiem() {
   return (
-    <Link to="/phan-ung" className="loi-vao-tn">
+    <Link to="/phan-ung" className="loi-vao-tn" data-mon="hoahoc">
       <span className="loi-vao-tn-hinh"><MonIcon mon="hoahoc" size={44} /></span>
       <span>
         <strong>Phản ứng hóa học</strong>

@@ -8,6 +8,8 @@ import { SimPage } from './views/pages/SimPage.tsx'
 
 /** Tải khi mở, vì bảng hóa chất chỉ trang này dùng. */
 const PhanUngPage = lazy(() => import('./views/pages/PhanUngPage.tsx'))
+/** Tải khi mở, vì phần tính và vẽ đồ thị chỉ trang này dùng. */
+const DoThiPage = lazy(() => import('./views/pages/DoThiPage.tsx'))
 
 export default function App() {
   return (
@@ -17,6 +19,7 @@ export default function App() {
           <Route index element={<HomePage />} />
           <Route path="bai/:id" element={<SimPage />} />
           <Route path="phan-ung" element={<Suspense fallback={<p role="status">Đang mở phòng thí nghiệm…</p>}><PhanUngPage /></Suspense>} />
+          <Route path="do-thi" element={<Suspense fallback={<p role="status">Đang mở công cụ đồ thị…</p>}><DoThiPage /></Suspense>} />
           <Route path="chinh-sach/:slug" element={<PhapLyPage />} />
           <Route path="*" element={<NotFoundPage />} />
         </Route>

@@ -457,16 +457,18 @@ html[data-theme='codien'] .tang-ke ul { background: repeating-linear-gradient(tr
 html.no-fx .phong-tn *, html.no-fx .so-kham-pha * { animation: none; transition: none; }
 @media (prefers-reduced-motion: reduce) { .phong-tn *, .so-kham-pha * { animation: none !important; transition: none !important; } }
 
-/* Lối vào ở trang chủ. */
+/* Lối vào phòng thí nghiệm và công cụ đồ thị ở trang chủ. */
+.cac-loi-vao { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: 0.7rem; margin: 1rem 0 0; }
+.loi-vao-tn[data-mon='hoahoc'] { --mau: var(--mon-hoahoc); --mau-chu: var(--mon-hoahoc-chu); }
+.loi-vao-tn[data-mon='toan'] { --mau: var(--mon-toan); --mau-chu: var(--mon-toan-chu); }
 .loi-vao-tn {
   display: flex;
   align-items: center;
   gap: 0.9rem;
-  margin: 1rem 0 0;
   padding: 0.35rem 1rem;
   color: var(--text);
   text-decoration: none;
-  background: color-mix(in srgb, var(--mon-hoahoc) 14%, var(--surface));
+  background: color-mix(in srgb, var(--mau) 14%, var(--surface));
   border: var(--border-w) solid var(--border);
   border-radius: var(--radius);
   box-shadow: var(--shadow);
@@ -474,7 +476,7 @@ html.no-fx .phong-tn *, html.no-fx .so-kham-pha * { animation: none; transition:
 .loi-vao-tn:hover { border-color: var(--accent); }
 .loi-vao-tn > span:nth-child(2) { display: grid; flex: 1; min-width: 0; }
 .loi-vao-tn strong { font-size: 1.15rem; color: var(--text-h); }
-.loi-vao-tn-hinh { flex: none; display: grid; color: var(--mon-hoahoc-chu); }
+.loi-vao-tn-hinh { flex: none; display: grid; color: var(--mau-chu); }
 .loi-vao-tn-mui { font-size: 1.8rem; line-height: 1; color: var(--text-h); }
 
 @media (max-width: 68rem) {
