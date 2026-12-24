@@ -26,9 +26,9 @@ export function HomePage() {
   const tc = useTrangChu()
   const { lop, mon, nhom, dangTim } = tc
   const chonLop = !dangTim && lop === null
-  const loc = chonLop ? { mon: null, tuKhoa: '' } : { mon, tuKhoa: tc.tuKhoa }
-  const coThiNghiem = hienPhongThiNghiem(loc)
-  const coDoThi = hienDoThi(loc)
+  // Bình thường hai công cụ nằm trong bong bóng ở góc (BongBongCongCu); tìm đúng tên thì hiện luôn trong kết quả.
+  const coThiNghiem = dangTim && hienPhongThiNghiem(tc.tuKhoa)
+  const coDoThi = dangTim && hienDoThi(tc.tuKhoa)
   const loiVao = (coThiNghiem || coDoThi) && (
     <div className="cac-loi-vao">
       {coThiNghiem && <LoiVaoThiNghiem />}
@@ -47,19 +47,21 @@ export function HomePage() {
           <h1>Chào bạn! Cùng khám phá khoa học nhé</h1>
           <p className="chi-tiet-phu">{tc.tongSoBai} mô phỏng theo chương trình GDPT 2018</p>
         </div>
-        <input
-          type="search"
-          className="o-tim"
-          aria-label="Tìm bài trong mọi lớp"
-          placeholder="Tìm bài, ví dụ: parabol"
-          autoComplete="off"
-          enterKeyHint="search"
-          value={tc.tuKhoa}
-          onChange={(e) => tc.setTuKhoa(e.target.value)}
-        />
+        <div className="boc-tim">
+          <input
+            type="search"
+            className="o-tim"
+            aria-label="Tìm bài trong mọi lớp"
+            placeholder="Tìm bài, ví dụ: parabol"
+            autoComplete="off"
+            enterKeyHint="search"
+            value={tc.tuKhoa}
+            onChange={(e) => tc.setTuKhoa(e.target.value)}
+          />
+          <Icon ten="tim" />
+        </div>
       </section>
 
-      {chonLop && loiVao}
       {chonLop && (
         <section className="chon-lop">
           <h2>Bạn muốn xem lớp mấy?</h2>
@@ -128,7 +130,7 @@ export function HomePage() {
         </div>
       )}
 
-      {!chonLop && loiVao}
+      {loiVao}
 
       {!dangTim && mon === null && tc.vuaXem.length > 0 && (
         <section className="nhom-bai">

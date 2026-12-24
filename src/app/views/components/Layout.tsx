@@ -6,6 +6,7 @@ import { useChuyenTrang } from '../../viewmodels/useChuyenTrang.ts'
 import { usePressSound } from '../../viewmodels/usePressSound.ts'
 import { useRipple } from '../../viewmodels/useRipple.ts'
 import { BangPhimTat } from './BangPhimTat.tsx'
+import { BongBongCongCu } from './BongBongCongCu.tsx'
 import { Footer } from './Footer.tsx'
 import { Header } from './Header.tsx'
 import { Intro } from './Intro.tsx'
@@ -48,6 +49,7 @@ export function Layout() {
         </main>
         {dangXemBai && thongBao}
         <Footer />
+        {pathname === '/' && <BongBongCongCu />}
       </div>
     </>
   )

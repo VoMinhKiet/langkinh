@@ -1,5 +1,4 @@
-// Model: khi nào hiện lối vào phòng thí nghiệm hóa học ở trang chủ. Để riêng, không kéo bảng hóa chất vào gói tải đầu tiên.
-import type { MonHoc } from '../../engine/models/types.ts'
+// Model: chữ đang tìm ở trang chủ có hợp với phòng thí nghiệm hóa học không. Để riêng, không kéo bảng hóa chất vào gói tải đầu tiên.
 import type { Codec } from './storage.ts'
 
 const khongDau = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/gi, 'd').toLowerCase().trim()
@@ -11,9 +10,8 @@ export const soKhamPhaCodec: Codec<string[]> = {
   serialize: (so) => so.join(';'),
 }
 
-/** Dành cho mọi lớp: hiện ở màn chọn lớp, trong mỗi lớp (khi chưa lọc hoặc đang lọc môn Hóa), và khi tìm từ liên quan. */
-export function hienPhongThiNghiem(o: { mon: MonHoc | null; tuKhoa: string }): boolean {
-  const q = khongDau(o.tuKhoa)
-  if (q) return q.length > 1 && (TU_KHOA.includes(q) || q.split(/\s+/).every((t) => t.length > 1 && TU_KHOA.includes(t)))
-  return o.mon === null || o.mon === 'hoahoc'
+/** Tìm từ liên quan thì kết quả có thêm lối vào phòng thí nghiệm. */
+export function hienPhongThiNghiem(tuKhoa: string): boolean {
+  const q = khongDau(tuKhoa)
+  return q.length > 1 && (TU_KHOA.includes(q) || q.split(/\s+/).every((t) => t.length > 1 && TU_KHOA.includes(t)))
 }

@@ -4,10 +4,11 @@
   position: relative;
   overflow: hidden;
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr) minmax(14rem, 22rem);
+  grid-template-columns: auto auto; /* nhân vật Lăng cạnh lời chào, ô tìm ở hàng dưới, tất cả nằm giữa */
+  justify-content: center;
   align-items: center;
   gap: 0.5rem 0.9rem;
-  padding: 0.7rem 1.1rem;
+  padding: 0.8rem 1.1rem 1.1rem;
   background: var(--hero-bg);
   border: var(--border-w) solid var(--border);
   border-radius: var(--radius);
@@ -17,10 +18,12 @@
 .hero h1 { margin: 0 0 0.1rem; font-size: 1.4rem; }
 .hero p { margin: 0; }
 
+.boc-tim { grid-column: 1 / -1; justify-self: center; width: min(100%, 38rem); }
+.boc-tim .ic { position: absolute; left: 1rem; top: 50%; width: 1.4rem; height: 1.4rem; margin-top: -0.7rem; color: var(--text-h); pointer-events: none; }
 .o-tim {
   width: 100%;
-  min-height: 2.75rem;
-  padding: 0.25rem 1rem;
+  min-height: 3.1rem;
+  padding: 0.25rem 1rem 0.25rem 3rem;
   font: inherit;
   color: var(--text-h);
   background: var(--surface);
@@ -188,17 +191,16 @@ html[data-theme='codien'] .nhom-bai .luoi-bai { gap: 0.8rem; }
 
 /* Máy chiếu không có nhân vật Lăng: bỏ hẳn cột của nó. */
 html.projector .hero .mascot-troi { display: none; }
-html.projector .hero { grid-template-columns: minmax(0, 1fr) minmax(14rem, 22rem); }
+html.projector .hero { grid-template-columns: minmax(0, auto); }
+html.projector .hero-noi { text-align: center; }
 
 @media (max-width: 47.99rem) {
-  html.projector .hero { grid-template-columns: minmax(0, 1fr); }
   /* Dính trên đầu khi cuộn: đổi lớp, đổi môn lúc nào cũng được. */
   .thanh-loc { position: sticky; top: 0; z-index: 10; margin: 0.6rem -1rem 0; padding: calc(0.5rem + env(safe-area-inset-top)) 1rem 0.5rem; background: var(--bg); }
   .hero { grid-template-columns: auto minmax(0, 1fr); padding: 0.6rem 0.8rem 0.7rem; }
   .hero h1 { font-size: 1.15rem; }
   .hero p { font-size: 0.85rem; line-height: 1.35; }
   .hero .mascot { width: 3.4rem; height: auto; }
-  .hero .o-tim { grid-column: 1 / -1; }
   .cac-cap ul { gap: 0.5rem; }
   .o-lop-hinh { height: 4.8rem; margin-bottom: 0.25rem; }
   .o-lop strong { font-size: 1.05rem; }

@@ -10,6 +10,7 @@
 @import './giang.css';
 @import './hoachat.css';
 @import './dothi.css';
+@import './bongbong.css';
 
 *,
 *::before,
@@ -79,7 +80,7 @@ a {
   align-items: center;
   justify-content: space-between;
   gap: 0.75rem;
-  padding: 0.75rem 1rem;
+  padding: 0.45rem 1rem;
   position: relative;
   background: var(--header-bg, var(--surface));
   border-bottom: var(--border-w) solid var(--header-line, var(--border));
@@ -97,6 +98,7 @@ a {
   background-size: 200% 100%;
 }
 
+.header nav { display: flex; } /* không để khoảng hở dưới dòng chữ đẩy logo lệch lên */
 .ten-app {
   position: relative;
   display: inline-flex;
@@ -278,7 +280,20 @@ html.projector .lap-lanh { display: none; }
 }
 
 /* Kích thước icon theo rem để phóng đúng tỉ lệ khi bật chế độ máy chiếu. */
-.logo-app { width: 2rem; height: 2rem; }
+.logo-app { width: 3.1rem; height: 3.1rem; }
+/* Tên app: mỗi chữ cái một màu của tia sáng, viền mực. */
+.chu-logo { width: 11.6rem; overflow: visible; }
+.chu-logo .chu-logo-vien { fill: none; stroke: var(--ink); stroke-width: 13; stroke-linejoin: round; }
+.chu-logo path:nth-child(2) { fill: var(--c-red); }
+.chu-logo path:nth-child(3) { fill: var(--mon-sinhhoc); }
+.chu-logo path:nth-child(4) { fill: var(--c-yellow); }
+.chu-logo path:nth-child(5) { fill: var(--c-green); }
+.chu-logo path:nth-child(6) { fill: var(--c-blue); }
+.chu-logo path:nth-child(7) { fill: var(--c-purple); }
+.chu-logo path:nth-child(8) { fill: var(--mon-tin); }
+.chu-logo path:nth-child(9) { fill: var(--accent-hinh); }
+html[data-theme='codien'] .chu-logo-vien { stroke: color-mix(in srgb, var(--header-bg) 55%, black); stroke-width: 9; }
+html[data-theme='codien'] .chu-logo path:nth-child(9) { fill: var(--text-h); }
 .icon-banh-rang { width: 1.55rem; height: 1.55rem; }
 
 .ghi-chu-cai-dat {

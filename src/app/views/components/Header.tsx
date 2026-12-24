@@ -1,12 +1,13 @@
 import { Link } from 'react-router'
 import { useProjectorMode } from '../../viewmodels/useProjectorMode.ts'
+import { ChuLogo } from './ChuLogo.tsx'
 import { LapLanh } from './LapLanh.tsx'
 import { NutMayChieu } from './NutMayChieu.tsx'
 import { SettingsMenu } from './SettingsMenu.tsx'
 
 const SAO_LOGO = [
   { x: '-0.45rem', y: '-0.3rem', s: '0.8rem', d: '0s' },
-  { x: '1.9rem', y: '1.4rem', s: '0.6rem', d: '1.1s' },
+  { x: '2.75rem', y: '2.2rem', s: '0.6rem', d: '1.1s' },
 ]
 
 export function Header() {
@@ -17,7 +18,7 @@ export function Header() {
       <nav aria-label="Điều hướng chính">
         <Link to="/" className="ten-app" aria-label="Lăng Kính, về trang chủ">
           <img className="logo-app" src={`${import.meta.env.BASE_URL}favicon.svg`} alt="" />
-          Lăng Kính
+          <ChuLogo />
           <LapLanh sao={SAO_LOGO} />
         </Link>
       </nav>
