@@ -13,6 +13,33 @@ export interface BangNho {
 }
 
 const nhoCo = taoNho<number>()
+/** Ô mở đầu bằng ✓ hoặc ✗: dấu do app tự vẽ, không nhờ phông chữ của máy. Phần chữ đứng sau dấu. */
+function veODau(ctx: CanvasRenderingContext2D, chu: string, giua: number, y: number, co: number, c: Palette): void {
+  const dung = chu[0] === '✓'
+  const con = chu.slice(1).trim()
+  const x = giua - (con ? co * 0.95 + rongChu(ctx, con) : co * 0.7) / 2
+  ctx.save()
+  ctx.strokeStyle = dung ? c.green : c.red
+  ctx.lineWidth = Math.max(1.6, co * 0.17)
+  ctx.lineCap = ctx.lineJoin = 'round'
+  ctx.beginPath()
+  if (dung) {
+    ctx.moveTo(x, y + co * 0.02)
+    ctx.lineTo(x + co * 0.25, y + co * 0.28)
+    ctx.lineTo(x + co * 0.7, y - co * 0.3)
+  } else {
+    ctx.moveTo(x + co * 0.08, y - co * 0.28)
+    ctx.lineTo(x + co * 0.62, y + co * 0.28)
+    ctx.moveTo(x + co * 0.62, y - co * 0.28)
+    ctx.lineTo(x + co * 0.08, y + co * 0.28)
+  }
+  ctx.stroke()
+  ctx.restore()
+  if (!con) return
+  ctx.textAlign = 'left'
+  ctx.fillText(con, x + co * 0.95, y)
+  ctx.textAlign = 'center'
+}
 export function veBangNho(ctx: CanvasRenderingContext2D, k: Khung, b: BangNho, c: Palette, coLonNhat: number): void {
   if (k.w < 30 || k.h < 30) return
   ctx.save()
@@ -74,7 +101,10 @@ export function veBangNho(ctx: CanvasRenderingContext2D, k: Khung, b: BangNho, c
     let x = x0 + co * 1.4
     phongChu(ctx, c, co, i === 0 || i - 1 === dang)
     h.forEach((chu, j) => {
-      ctx.fillText(chu, x + rong[j] / 2, y0 + cao * (i + 0.52))
+      const giua = x + rong[j] / 2
+      const y = y0 + cao * (i + 0.52)
+      if (/^[✓✗]/.test(chu)) veODau(ctx, chu, giua, y, co, c)
+      else ctx.fillText(chu, giua, y)
       x += rong[j]
     })
   })

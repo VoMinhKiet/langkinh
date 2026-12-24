@@ -58,11 +58,11 @@ export const luat: LuatSan<QuanDao> = {
   mau: ['Sáu hòn đảo', 'Hình cái cây', 'Biển trống'],
   cam: MON.rong,
   hopDo: [
-    { ten: 'Đặt đảo', hinh: '●' },
-    { ten: 'Bắc cầu', hinh: '╱' },
-    { ten: 'Duyệt rộng', hinh: '◎' },
-    { ten: 'Duyệt sâu', hinh: '↯' },
-    { ten: 'Xóa', hinh: '✕' },
+    { ten: 'Đặt đảo', hinh: 'dao' },
+    { ten: 'Bắc cầu', hinh: 'cau' },
+    { ten: 'Duyệt rộng', hinh: 'duyetRong' },
+    { ten: 'Duyệt sâu', hinh: 'duyetSau' },
+    { ten: 'Xóa', hinh: 'dong' },
   ],
   khoiTao(mau) {
     const m = MAU[mau]

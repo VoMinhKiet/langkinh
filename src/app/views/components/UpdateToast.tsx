@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
 import { useLocation } from 'react-router'
+import { Icon } from '../../../engine/views/Icon.tsx'
 import { usePwaStatus } from '../../viewmodels/usePwaStatus.ts'
 
 /**
@@ -23,7 +24,7 @@ export function UpdateToast() {
   if (coBanMoi) {
     return (
       <div className="toast" role="status">
-        <span className="toast-chu">✨ Có bản mới – tải lại để dùng.</span>
+        <span className="toast-chu"><Icon ten="banMoi" /> Có bản mới – tải lại để dùng.</span>
         <button type="button" className="nut nut-nho" onClick={taiLai} aria-label="Tải lại để dùng bản mới">
           Tải lại
         </button>
@@ -36,7 +37,7 @@ export function UpdateToast() {
   if (sanSangOffline) {
     return (
       <div className="toast" role="status">
-        <span className="toast-chu">✅ Đã sẵn sàng dùng khi mất mạng.</span>
+        <span className="toast-chu"><Icon ten="sanSang" /> Đã sẵn sàng dùng khi mất mạng.</span>
         <button type="button" className="nut nut-nho" onClick={anSanSangOffline} aria-label="Đóng thông báo">
           Đóng
         </button>

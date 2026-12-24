@@ -1,4 +1,5 @@
 // Model: các câu chữ quanh bàn thí nghiệm: tả một chất, đọc phương trình, ví dụ mở sẵn, kệ hóa chất.
+import type { TenIcon } from '../../../engine/models/icon.ts'
 import { layChat, TEN_THE, TU_HOA_CHAT, type Chat, type NhomHC, type The } from './chat.ts'
 import { TEN_NHOM_HC } from './chatHuuCo.ts'
 import { chiSoDuoi } from './congThuc.ts'
@@ -76,11 +77,11 @@ export const DOAN_THU = 'Thử đoán xem: hai chất này có phản ứng khô
 export const DOAN_DUN = 'Thử đoán xem: đun nóng thì chất này biến đổi thế nào?'
 
 /** Dòng kết luận lớn trên thẻ kết quả. */
-export function ketLuan(k: KetQua): { chu: string; dau: string } {
-  if (k.loai === 'co') return { dau: '✓', chu: 'Có phản ứng' }
-  if (k.loai === 'can-dun') return { dau: '♨', chu: 'Chưa phản ứng, cần đun nóng' }
-  if (k.loai === 'khong') return { dau: '✕', chu: 'Không phản ứng' }
-  return { dau: '?', chu: 'Chưa có dữ liệu' }
+export function ketLuan(k: KetQua): { chu: string; dau: TenIcon } {
+  if (k.loai === 'co') return { dau: 'dung', chu: 'Có phản ứng' }
+  if (k.loai === 'can-dun') return { dau: 'dunNong', chu: 'Chưa phản ứng, cần đun nóng' }
+  if (k.loai === 'khong') return { dau: 'dong', chu: 'Không phản ứng' }
+  return { dau: 'hoi', chu: 'Chưa có dữ liệu' }
 }
 /** Chỗ đơn giản hóa, ghi nhỏ dưới kết quả. */
 export const GHI_CHU_HINH = 'Lượng chất và tốc độ trong hình chỉ để minh họa.'

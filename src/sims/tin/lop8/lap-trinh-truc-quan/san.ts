@@ -82,11 +82,11 @@ export const luat: LuatSan<ButVe> = {
   nen: 'soTay',
   mau: ['Bông hoa', 'Ngôi sao nhiều cánh', 'Hình vuông', 'Giấy trắng'],
   hopDo: [
-    { ten: 'Tiến', hinh: '↑' },
-    { ten: 'Quay phải', hinh: '↷' },
-    { ten: 'Quay trái', hinh: '↶' },
-    { ten: 'Đổi màu', hinh: '◑' },
-    { ten: 'Xóa', hinh: '✕' },
+    { ten: 'Tiến', hinh: 'diToi' },
+    { ten: 'Quay phải', hinh: 'quayPhai' },
+    { ten: 'Quay trái', hinh: 'quayTrai' },
+    { ten: 'Đổi màu', hinh: 'doiMau' },
+    { ten: 'Xóa', hinh: 'dong' },
   ],
   khoiTao: (mau) => ({ lap: MAU[mau].lap, lenh: MAU[mau].lenh.map((l) => ({ ...l })), t: 0, keo: null }),
   xuong(s, d, mon) {

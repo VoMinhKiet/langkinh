@@ -31,7 +31,7 @@ export const san = (p: Params) => (cd: Canh): San => {
       vat: [
         { k: 'cpu', hinh: 'cpu', x: 0.5, y: 0.13, r: 0.1 },
         ...CT.slice(0, n).map((t, k): Vat => ({ k: `c${k}`, hinh: t.hinh, x: X(k), y: 0.4, r: 0.085, noi: cd.dang === k, mo: cd.dang === k || cd.i === 0 || cd.i === n * SO_LUOT ? 1 : 0.5 })),
-        ...CT.slice(0, n).flatMap((_, k) => Array.from({ length: SO_LUOT }, (_, j): Vat => ({ k: `t${k}${j}`, hinh: 'o', x: X(k), y: 0.72, dx: (j - 1) * 0.085, r: 0.034, rong: 1, mau: j < cd.da![k] ? 'green' : 'surface', chu: j < cd.da![k] ? '✓' : '' }))),
+        ...CT.slice(0, n).flatMap((_, k) => Array.from({ length: SO_LUOT }, (_, j): Vat => ({ k: `t${k}${j}`, hinh: j < cd.da![k] ? 'dung' : 'o', x: X(k), y: 0.72, dx: (j - 1) * 0.085, r: 0.034, rong: 1, mau: 'surface', chu: '' }))),
         ...cd.day!.map((k, i): Vat => ({ k: `d${i}`, hinh: 'o', x: 0.3 + (i * 0.68) / (n * SO_LUOT), y: 0.91, r: 0.045, rong: 1, chu: String(k + 1), mau: (['sky', 'yellow', 'green', 'particle2'] as const)[k], noi: i === cd.day!.length - 1, tu: 'cpu' })),
       ],
       noi: cd.dang! >= 0 ? [{ a: 'cpu', b: `c${cd.dang}`, mui: true, dam: true, mau: 'red' }] : [],

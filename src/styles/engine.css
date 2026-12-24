@@ -290,10 +290,12 @@
 .khoi-noi-dung > summary::-webkit-details-marker { display: none; }
 
 .khoi-noi-dung > summary::before {
-  content: '▸';
-  display: inline-block;
-  width: 1em;
-  color: var(--accent);
+  content: '';
+  width: 0.62em;
+  height: 0.8em;
+  margin: 0 0.19em;
+  background: var(--accent);
+  clip-path: polygon(0 0, 100% 50%, 0 100%);
   transition: transform 0.15s;
 }
 

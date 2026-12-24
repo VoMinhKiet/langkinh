@@ -148,7 +148,7 @@ export function loiKe(s: BoyleState, p: Params): LoiKe {
 }
 
 /** Chữ viết trên hình. */
-export const NHAN = { keo: '↔ Kéo pit-tông', donViV: 'cm³', dongHo: 'bar', trong10s: 'đập pit-tông trong 10 giây', bangV: 'V (cm³)', bangP: 'p (bar)', bangPV: 'p × V' }
+export const NHAN = { keo: '← Kéo pit-tông →', donViV: 'cm³', dongHo: 'bar', trong10s: 'đập pit-tông trong 10 giây', bangV: 'V (cm³)', bangP: 'p (bar)', bangPV: 'p × V' }
 const so = (v: number, le: number) => formatNumber(v, le)
 /** Áp suất luôn viết đủ hai chữ số sau dấu phẩy cho các cột thẳng hàng. */
 const chuSoP = (v: number) => formatNumber(v, 2, true)

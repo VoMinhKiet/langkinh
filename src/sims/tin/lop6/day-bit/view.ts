@@ -18,8 +18,8 @@ function san(cd: Canh): San {
       ],
       chu: cd.dau < cd.cuoi
         ? [
-            { chu: `◀ ${CHU.trai}`, x: (x(cd.dau) + x((cd.dau + cd.cuoi - 1) / 2)) / 2, y: 0.57, co: 1.4, dam: true, mau: 'blue' },
-            { chu: `${CHU.phai} ▶`, x: (x((cd.dau + cd.cuoi + 1) / 2) + x(cd.cuoi)) / 2, y: 0.57, co: 1.4, dam: true, mau: 'red' },
+            { chu: `← ${CHU.trai}`, x: (x(cd.dau) + x((cd.dau + cd.cuoi - 1) / 2)) / 2, y: 0.57, co: 1.4, dam: true, mau: 'blue' },
+            { chu: `${CHU.phai} →`, x: (x((cd.dau + cd.cuoi + 1) / 2) + x(cd.cuoi)) / 2, y: 0.57, co: 1.4, dam: true, mau: 'red' },
           ]
         : [],
     }

@@ -47,7 +47,24 @@ export function draw(ctx: CanvasRenderingContext2D, s: TrangThai, _p: Params, vi
     }
     ctx.fillStyle = c.text
     ctx.textAlign = k >= 4 ? 'center' : 'left'
-    chuVua(ctx, tc ? `${chu} ${tc.dau}` : chu, k >= 4 ? (x[k] + x[k + 1]) / 2 : x[k] + co * 0.4, le + cao * 0.49, x[k + 1] - x[k] - co * 0.5, co, c.font, true)
+    const xChu = k >= 4 ? (x[k] + x[k + 1]) / 2 : x[k] + co * 0.4
+    const yChu = le + cao * 0.49
+    const rongO = x[k + 1] - x[k] - co * 0.5
+    if (!tc) {
+      chuVua(ctx, chu, xChu, yChu, rongO, co, c.font, true)
+      continue
+    }
+    // Tam giác chỉ chiều do hình tự vẽ, đứng ngay sau chữ (và số thứ tự tiêu chí nếu có).
+    const nhan = `${chu} ${tc.dau.slice(0, -1)}`.trim()
+    const s0 = chuVua(ctx, nhan, k >= 4 ? xChu - co * 0.45 : xChu, yChu, rongO - co * 0.9, co, c.font, true)
+    const r = s0 * 0.32
+    const xD = (k >= 4 ? xChu - co * 0.45 + ctx.measureText(nhan).width / 2 : xChu + ctx.measureText(nhan).width) + s0 * 0.55
+    const huong = tc.dau.endsWith('▼') ? 1 : -1
+    ctx.beginPath()
+    ctx.moveTo(xD, yChu + huong * r)
+    ctx.lineTo(xD - r, yChu - huong * r)
+    ctx.lineTo(xD + r, yChu - huong * r)
+    ctx.fill()
   }
   // Số hàng đứng yên ở lề trái như trong bảng tính: lọc thì số bị nhảy cách quãng.
   ctx.textAlign = 'center'

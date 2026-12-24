@@ -2,6 +2,7 @@ import type { SanHinhBatKy } from '../models/sanChoi.ts'
 import { useCanvasRenderer } from '../viewmodels/useCanvasRenderer.ts'
 import { useSanCanvas } from '../viewmodels/useSanCanvas.ts'
 import { useSanRunner } from '../viewmodels/useSanRunner.ts'
+import { Icon } from './Icon.tsx'
 import { LopGiang } from './LopGiang.tsx'
 import { Mascot } from './Mascot.tsx'
 
@@ -33,7 +34,7 @@ export function SanChoiHinh({ san }: { san: SanHinhBatKy }) {
         <div className="hop-do" role="toolbar" aria-label="Hộp đồ">
           {san.hopDo.map((m, i) => (
             <button key={m.ten} type="button" className="nut nut-do" aria-pressed={r.mon === i} onClick={() => r.cam(i)}>
-              <span aria-hidden="true">{m.hinh}</span>
+              {typeof m.hinh === 'string' ? <Icon ten={m.hinh} /> : <span aria-hidden="true">{m.hinh.chu}</span>}
               {m.ten}
             </button>
           ))}
@@ -55,14 +56,14 @@ export function SanChoiHinh({ san }: { san: SanHinhBatKy }) {
         <div className="thanh-dieu-khien">
           {san.chay && (
             <button type="button" className="nut nut-chay" onClick={() => r.chay()}>
-              ▶{'\uFE0E'} {san.chay.ten}
+              <Icon ten="chay" /> {san.chay.ten}
             </button>
           )}
           <button type="button" className="nut" disabled={!r.coTheLui()} onClick={() => r.lui()}>
-            ↶{'\uFE0E'} Hoàn tác
+            <Icon ten="hoanTac" /> Hoàn tác
           </button>
           <button type="button" className="nut" onClick={() => r.moMau()}>
-            ↺{'\uFE0E'} Làm lại
+            <Icon ten="datLai" /> Làm lại
           </button>
         </div>
         <p className="chi-doc" role="status">{doc}</p>

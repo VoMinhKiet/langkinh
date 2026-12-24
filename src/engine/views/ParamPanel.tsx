@@ -3,6 +3,7 @@ import { formatDecimal, parseDecimal } from '../models/decimal.ts'
 import { chuSoHienThi, chuanHoa, goiYNhap, khoangNhap } from '../models/param.ts'
 import { useRunnerUiThua } from '../viewmodels/useRunnerUi.ts'
 import type { SimRunner } from '../viewmodels/SimRunner.ts'
+import { Icon } from './Icon.tsx'
 
 /**
  * Tự sinh thanh trượt + ô nhập số từ `def.params` (tham số có `luaChon` thì là hộp chọn).
@@ -106,7 +107,7 @@ export function ParamPanel({ runner }: { runner: SimRunner }) {
         )
       })}
       <button type="button" className="nut ve-mac-dinh" disabled={!daDoi} onClick={() => runner.resetParams()}>
-        ↺ Về mặc định
+        <Icon ten="datLai" /> Về mặc định
       </button>
     </fieldset>
   )

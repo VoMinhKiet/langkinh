@@ -59,7 +59,7 @@ function keHub(p: Params): Canh[] {
 }
 export const TRAM = ['Laptop', 'WAP', 'Router', 'Modem', 'Internet']
 export const DOI = ['ánh sáng', 'tín hiệu tương tự trên dây đồng', 'sóng điện từ của mạng di động']
-export const CHU = { modem: '01 ↔ ~', so: 'tín hiệu số', hop: 'Hộp Wi-Fi ở nhà', dai: ['ánh sáng', 'dây đồng', 'sóng'], trung: 'Switch trung tâm', vp: 'Văn phòng', may: 'máy', phong: 'Phòng', router: 'Router Wi-Fi', cach: 'cách', tong: 'Tổng' }
+export const CHU = { modem: '01 ⇄ ~', so: 'tín hiệu số', hop: 'Hộp Wi-Fi ở nhà', dai: ['ánh sáng', 'dây đồng', 'sóng'], trung: 'Switch trung tâm', vp: 'Văn phòng', may: 'máy', phong: 'Phòng', router: 'Router Wi-Fi', cach: 'cách', tong: 'Tổng' }
 function keRa(p: Params): Canh[] {
   const c = { loai: 'ra' as const, ra: p.ra }
   const viec = ['Laptop: gửi yêu cầu xem trang web', 'WAP: nối máy vào mạng bằng sóng Wi-Fi', 'Router: chọn đường ra mạng khác', 'Modem: đổi dạng tín hiệu', 'Internet: máy chủ trả trang web về']

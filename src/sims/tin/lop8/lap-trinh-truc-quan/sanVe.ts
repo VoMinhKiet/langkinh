@@ -55,7 +55,7 @@ function draw(ctx: Ctx, s: ButVe, view: View): void {
     ctx.setLineDash([])
     ctx.fillStyle = c.text
     ctx.textAlign = 'center'
-    chuVua(ctx, '＋ thêm khối', xK + wK / 2, b.y + (s.lenh.length + 1.43) * b.h, wK * 0.9, b.h * 0.36, c.font, true)
+    chuVua(ctx, '+ thêm khối', xK + wK / 2, b.y + (s.lenh.length + 1.43) * b.h, wK * 0.9, b.h * 0.36, c.font, true)
   }
 
   const { doan } = chayBut(s.lenh, s.lap)

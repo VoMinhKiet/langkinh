@@ -80,6 +80,7 @@
 }
 .thong-tin-don-vi dt { font-weight: 600; }
 .thong-tin-don-vi dd { margin: 0; }
+.ve-nha { display: inline-flex; align-items: center; gap: 0.3rem; }
 .chua-dien { display: inline-block; padding: 0 0.4rem; color: var(--text-h); border: 1px dashed currentColor; }
 
 @media (max-width: 40rem) {

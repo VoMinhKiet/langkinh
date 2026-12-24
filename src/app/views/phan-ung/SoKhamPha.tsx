@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react'
+import { Icon } from '../../../engine/views/Icon.tsx'
 import { Mascot } from '../../../engine/views/Mascot.tsx'
 import { loiMoSo, type Cap, type TrangSo } from '../../models/phan-ung/khamPha.ts'
 import { HinhLo } from './HinhLo.tsx'
@@ -15,7 +16,7 @@ export function SoKhamPha({ so, dong, dat }: { so: TrangSo[]; dong: () => void; 
         <header>
           <Mascot size={56} mood={n ? 'vui' : 'nghi'} />
           <div><h2>Sổ khám phá</h2><p>{loiMoSo(n)}</p></div>
-          <button type="button" className="so-dong" aria-label="Đóng sổ" onClick={() => ref.current?.close()}>×</button>
+          <button type="button" className="so-dong" aria-label="Đóng sổ" onClick={() => ref.current?.close()}><Icon ten="dong" /></button>
         </header>
         {so.map((t) => (
           <section key={t.ten}>

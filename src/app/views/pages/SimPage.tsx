@@ -1,6 +1,7 @@
 import { Link, useParams } from 'react-router'
 import { useManHinhNho } from '../../../engine/viewmodels/useManHinhNho.ts'
 import { GiangContext } from '../../../engine/viewmodels/giangContext.ts'
+import { Icon } from '../../../engine/views/Icon.tsx'
 import { SimStage } from '../../../engine/views/SimStage.tsx'
 import { SimStageNho } from '../../../engine/views/SimStageNho.tsx'
 import { NutBut, ThanhBut } from '../../../engine/views/ThanhBut.tsx'
@@ -40,9 +41,7 @@ function NoiDungBai({ sim, autoPlay }: { sim: Exclude<SimLoad, { status: 'khong-
       {/* Một thanh gọn thay cho đầu trang, để hình lên cao nhất có thể. */}
       <div className="dau-bai">
           <Link to="/" className="nut-ve" aria-label="Về danh sách bài">
-            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-              <path fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" d="M15 5l-7 7 7 7" />
-            </svg>
+            <Icon ten="trai" />
           </Link>
           <h1>{title}</h1>
           <span className="dau-bai-chu-de">{[`Lớp ${lop}`, nhanSgk(sim.entry.meta), chuDe].filter(Boolean).join(' · ')}</span>

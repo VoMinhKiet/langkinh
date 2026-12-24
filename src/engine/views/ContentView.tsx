@@ -2,6 +2,7 @@ import { useMemo } from 'react'
 import { marked } from 'marked'
 import { tachNoiDung, type KhoiKey } from '../models/content.ts'
 import { chenCongThuc } from '../models/formula.ts'
+import { Icon } from './Icon.tsx'
 
 /** Markdown -> HTML; công thức $...$ và $$...$$ được vẽ bằng formula.ts. Nội dung do chính repo này viết (import ?raw), không nhận từ người dùng. */
 function Markdown({ text, className }: { text: string; className?: string }) {
@@ -42,7 +43,7 @@ export function ContentView({ markdown, chi, moSan, nhap }: { markdown: string; 
           </details>
         ))}
       {conLaiHienThi && !chi && <Markdown text={conLaiHienThi} />}
-      {nhap && <p className="nhac-nhap">✎ Phần chữ đang là bản nháp, chờ đối chiếu với SGK.</p>}
+      {nhap && <p className="nhac-nhap"><Icon ten="banNhap" /> Phần chữ đang là bản nháp, chờ đối chiếu với SGK.</p>}
     </article>
   )
 }

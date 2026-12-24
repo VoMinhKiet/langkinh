@@ -1,3 +1,4 @@
+import { Icon } from '../../../engine/views/Icon.tsx'
 import { Mascot } from '../../../engine/views/Mascot.tsx'
 import { congThucDep, GHI_CHU_HINH, GHI_SO_DO, taChat } from '../../models/phan-ung/moTa.ts'
 import { TEN_KIEU } from '../../models/phan-ung/phanUng.ts'
@@ -17,9 +18,9 @@ export function TheKetQua({ ban }: { ban: BanThiNghiem }) {
     )
   return (
     <div className="ket-qua" data-loai={k.loai}>
-      {ban.vuaKhamPha && <p className="dau-moc">★ Khám phá mới</p>}
+      {ban.vuaKhamPha && <p className="dau-moc"><Icon ten="khamPha" /> Khám phá mới</p>}
       <h2 aria-live="polite">
-        <span className="ket-qua-dau" aria-hidden="true">{tieuDe.dau}</span> {tieuDe.chu}
+        <span className="ket-qua-dau"><Icon ten={tieuDe.dau} /></span> {tieuDe.chu}
       </h2>
       {k.loai !== 'co' && <p>{k.lyDo}</p>}
       {k.loai === 'can-dun' && (
@@ -54,12 +55,12 @@ export function TheKetQua({ ban }: { ban: BanThiNghiem }) {
             <dt>Loại phản ứng</dt>
             <dd>{TEN_KIEU[p.kieu]}{ion && <PhuongTrinhIon {...ion} />}</dd>
           </dl>
-          {p.luuY && <p className="an-toan"><strong>⚠ An toàn:</strong> {p.luuY}</p>}
+          {p.luuY && <p className="an-toan"><strong><Icon ten="canhBao" /> An toàn:</strong> {p.luuY}</p>}
         </section>
       ))}
       {ban.tiep && (
         <button type="button" className="nut nut-chinh" onClick={ban.lamTiep}>
-          {ban.tiep} ›
+          {ban.tiep} <Icon ten="phai" />
         </button>
       )}
       {phanUng.length > 0 && <p className="ghi-chu-hinh">{GHI_CHU_HINH}</p>}

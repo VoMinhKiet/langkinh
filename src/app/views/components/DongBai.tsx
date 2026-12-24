@@ -1,4 +1,5 @@
 import { Link } from 'react-router'
+import { Icon } from '../../../engine/views/Icon.tsx'
 import type { SimMeta } from '../../models/registry.ts'
 import { HinhBai } from './HinhBai.tsx'
 
@@ -22,14 +23,14 @@ export function DongBai({ meta, nhan, ghiNhanNhap, daXem, keTiep }: Props) {
     >
       <span className="the-bai-anh">
         <HinhBai meta={meta} />
-        {keTiep && <span className="nhan-ke-tiep">▶ Học tiếp</span>}
+        {keTiep && <span className="nhan-ke-tiep"><Icon ten="chay" /> Học tiếp</span>}
       </span>
       <span className="the-bai-noi">
         <span className="the-bai-dau">
           <span className="the-bai-so">{nhan}</span>
-          {ghiNhanNhap && meta.chuaDuyet && <span role="img" aria-label="Bản nháp" title="Bản nháp">✎</span>}
-          {meta.coSan && <span className="nhan-san" role="img" aria-label="Có sân sáng tạo" title="Có sân sáng tạo">✦</span>}
-          {daXem && <span className="dau-da-xem" role="img" aria-label="Đã mở" title="Đã mở">✓</span>}
+          {ghiNhanNhap && meta.chuaDuyet && <span role="img" aria-label="Bản nháp" title="Bản nháp"><Icon ten="banNhap" /></span>}
+          {meta.coSan && <span className="nhan-san" role="img" aria-label="Có sân sáng tạo" title="Có sân sáng tạo"><Icon ten="sanTao" /></span>}
+          {daXem && <span className="dau-da-xem" role="img" aria-label="Đã mở" title="Đã mở"><Icon ten="dung" /></span>}
         </span>
         <strong>{meta.title}</strong>
       </span>

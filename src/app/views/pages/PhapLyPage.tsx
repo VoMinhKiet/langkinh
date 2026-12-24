@@ -1,4 +1,5 @@
 import { Link, useParams } from 'react-router'
+import { Icon } from '../../../engine/views/Icon.tsx'
 import { GIAY_PHEP_MARKDOWN, GIAY_PHEP_MIT, PHAN_MEM } from '../../models/giayPhep.ts'
 import { timTrangPhapLy, type KhoiNoiDung } from '../../models/phapLy.ts'
 import { chuaDien, DA_DUYET_PHAP_LY, NGAY_HIEU_LUC, TODO, type TruongThongTin } from '../../models/thongTinDonVi.ts'
@@ -137,7 +138,7 @@ function NoiDung({ trang }: { trang: NonNullable<ReturnType<typeof timTrangPhapL
   return (
     <>
       <p className="lien-ket-ve">
-        <Link to="/">← Về trang chủ</Link>
+        <Link to="/" className="ve-nha"><Icon ten="trai" />Về trang chủ</Link>
       </p>
       <article className="noi-dung-bai phap-ly">
         <h1>{trang.tieuDe}</h1>

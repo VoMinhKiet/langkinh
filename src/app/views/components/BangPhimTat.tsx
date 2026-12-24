@@ -1,4 +1,5 @@
 import { Fragment, useEffect, useRef, useSyncExternalStore } from 'react'
+import { Icon } from '../../../engine/views/Icon.tsx'
 import { bangPhimStore, NHOM_PHIM } from '../../models/phimTat.ts'
 import { usePhimTat } from '../../viewmodels/usePhimTat.ts'
 
@@ -41,7 +42,7 @@ function Bang() {
         <header>
           <h2 id="ten-bang-phim">Phím tắt</h2>
           <button type="button" className="nut nut-nho" aria-label="Đóng bảng phím tắt" onClick={bangPhimStore.dong}>
-            ✕
+            <Icon ten="dong" />
           </button>
         </header>
         <div className="bang-phim-nhom">

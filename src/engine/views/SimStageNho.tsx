@@ -4,6 +4,7 @@ import { useSimRunner } from '../viewmodels/useSimRunner.ts'
 import { useTia } from '../viewmodels/useTia.ts'
 import { BangTia } from './BangTia.tsx'
 import { ControlBar } from './ControlBar.tsx'
+import { Icon } from './Icon.tsx'
 import { LoiKe } from './LoiKe.tsx'
 import { KhungHinh } from './NutGocNhin.tsx'
 import { SanChoi } from './SanChoi.tsx'
@@ -53,12 +54,12 @@ export function SimStageNho({ def, autoStart = true, tocDo }: { def: AnySimDefin
           {def.mode === 'time' && <ControlBar runner={runner} gon />}
           {cacBuoc && def.mode !== 'time' && (
             <button type="button" className="nut" disabled={buoc === 0} onClick={() => runner.setBuoc(buoc - 1)}>
-              ‹ Bước trước
+              <Icon ten="trai" /> Bước trước
             </button>
           )}
           {cacBuoc && (
             <button type="button" className="nut nut-buoc-sau" disabled={buoc === cacBuoc.length - 1} onClick={() => runner.setBuoc(buoc + 1)}>
-              Bước sau ›
+              Bước sau <Icon ten="phai" />
             </button>
           )}
         </div>

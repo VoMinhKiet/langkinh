@@ -312,7 +312,7 @@ html[data-theme='codien'] .nut.nut-chinh:not(:disabled) { background: var(--acce
 .pt-he { margin-right: 0.12rem; color: var(--accent); }
 .pt-mui-ten { display: inline-grid; justify-items: center; line-height: 1; }
 .pt-mui-ten small { min-height: 0.8rem; font-size: 0.62em; font-weight: 400; }
-.pt-mui-ten span { font-size: 1.35em; line-height: 0.8; }
+.pt-mui-ten .ic { width: 1.9em; height: 1.2em; }
 
 .san-pham { display: grid; gap: 0.4rem; margin: 0.2rem 0 0; padding: 0; list-style: none; }
 .san-pham li { display: flex; gap: 0.8rem; align-items: center; }

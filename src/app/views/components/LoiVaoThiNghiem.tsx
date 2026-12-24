@@ -1,4 +1,5 @@
 import { Link } from 'react-router'
+import { Icon } from '../../../engine/views/Icon.tsx'
 import { MonIcon } from './MonIcon.tsx'
 
 /** Lối vào phòng thí nghiệm hóa học trên trang chủ, dùng chung cho mọi lớp. */
@@ -10,7 +11,7 @@ export function LoiVaoThiNghiem() {
         <strong>Phản ứng hóa học</strong>
         <span>Trộn hai chất bất kì, xem hiện tượng và phương trình.</span>
       </span>
-      <span className="loi-vao-tn-mui" aria-hidden="true">›</span>
+      <Icon ten="phai" className="loi-vao-tn-mui" />
     </Link>
   )
 }

@@ -35,9 +35,9 @@ export const luat: Omit<LuatSan<ThanhPho>, 'xuong' | 'di' | 'diem'> = {
   nen: 'pho',
   mau: ['Kim tự tháp', 'Khu nhà quanh sân', 'Đất trống'],
   hopDo: [
-    { ten: 'Xây thêm tầng', hinh: '＋' },
-    { ten: 'Bớt một tầng', hinh: '－' },
-    { ten: 'Xoay thành phố', hinh: '↻' },
+    { ten: 'Xây thêm tầng', hinh: 'xayThem' },
+    { ten: 'Bớt một tầng', hinh: 'botTang' },
+    { ten: 'Xoay thành phố', hinh: 'xoay' },
   ],
   khoiTao: (mau) => ({ a: MAU[mau].map((d) => [...d]), hien: MAU[mau].map((d) => d.map(() => 0)), goc: -28, o: null, keo: null }),
   tha(s) {

@@ -1,4 +1,5 @@
 @import './themes.css';
+@import './icon.css';
 @import './engine.css';
 @import './bai.css';
 @import './fx.css';
@@ -277,7 +278,7 @@ html.projector .lap-lanh { display: none; }
 
 /* Kích thước icon theo rem để phóng đúng tỉ lệ khi bật chế độ máy chiếu. */
 .logo-app { width: 2rem; height: 2rem; }
-.icon-banh-rang { width: 1.4rem; height: 1.4rem; }
+.icon-banh-rang { width: 1.55rem; height: 1.55rem; }
 
 .ghi-chu-cai-dat {
   display: block;

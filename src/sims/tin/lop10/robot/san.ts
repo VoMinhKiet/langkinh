@@ -34,10 +34,10 @@ export const luat: LuatSan<SaBanTuVe> = {
   nen: 'banHoc',
   mau: ['Đường số tám', 'Bãi hộp', 'Bàn trống'],
   hopDo: [
-    { ten: 'Vẽ vạch', hinh: '✎\uFE0E' },
-    { ten: 'Đặt hộp', hinh: '■' },
-    { ten: 'Dời robot', hinh: '✥' },
-    { ten: 'Xóa', hinh: '✕' },
+    { ten: 'Vẽ vạch', hinh: 'banNhap' },
+    { ten: 'Đặt hộp', hinh: 'hop' },
+    { ten: 'Dời robot', hinh: 'doiCho' },
+    { ten: 'Xóa', hinh: 'dong' },
   ],
   khoiTao(mau) {
     const s: SaBanTuVe = {

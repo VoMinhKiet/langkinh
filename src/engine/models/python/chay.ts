@@ -125,7 +125,7 @@ class MayChay {
         const gt = this.tinh(l.bt)
         if (l.bt.k === 'goi' && l.bt.ham.k === 'ten' && l.bt.ham.ten === 'print') {
           const chu = this.vuaIn.replace(/\n$/, '')
-          this.ghi(l.dong, 'in', chu === '' ? 'In ra một dòng trống.' : `Màn hình hiện: ${rutGon(chu.replace(/\n/g, ' ⏎ '), 60)}`)
+          this.ghi(l.dong, 'in', chu === '' ? 'In ra một dòng trống.' : `Màn hình hiện: ${rutGon(chu.replace(/\n/g, ' ↵ '), 60)}`)
         } else if (this.nhap.length < nhapCu) this.ghi(l.dong, 'nhap', 'Đợi người dùng gõ rồi nhấn Enter.')
         else if (l.bt.k === 'goi' && l.bt.ham.k === 'thuoc-tinh') this.ghi(l.dong, 'lenh', this.giaiPhuongThuc(l.bt))
         else if (l.bt.k === 'goi') this.ghi(l.dong, 'lenh', gt.k === 'none' ? `Đã chạy xong ${this.nguon(l.bt)}.` : `${this.moTa(l.bt, gt)}. Giá trị này không được cất lại.`)

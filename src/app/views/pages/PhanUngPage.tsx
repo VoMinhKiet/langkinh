@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react'
 import { Link } from 'react-router'
+import { Icon } from '../../../engine/views/Icon.tsx'
 import { layChat } from '../../models/phan-ung/chat.ts'
 import { nganCua, tenNgan, VI_DU } from '../../models/phan-ung/moTa.ts'
 import { useBanThiNghiem } from '../../viewmodels/phan-ung/useBanThiNghiem.ts'
@@ -40,7 +41,7 @@ export default function PhanUngPage() {
   return (
     <div className="phong-tn" data-chay={runner.pha === 'dang-chay' || undefined} data-san={(ban.tronDuoc && !ban.ketQua) || undefined}>
       <div className="phong-tn-dau">
-        <Link to="/" className="nut nut-nho" aria-label="Về trang chủ">‹ Trang chủ</Link>
+        <Link to="/" className="nut nut-nho" aria-label="Về trang chủ"><Icon ten="trai" /> Trang chủ</Link>
         <h1>Phản ứng hóa học</h1>
         <button type="button" className="do-vat" data-vat="bi-an" onClick={() => bay(ban.rutBiAn)}>
           <HinhLoBiAn /><span><b>Lọ bí ẩn</b><small>Rút thử hai chất</small></span>

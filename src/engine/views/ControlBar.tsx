@@ -1,18 +1,19 @@
 import { useSyncExternalStore } from 'react'
 import { useRunnerChon } from '../viewmodels/useRunnerUi.ts'
+import type { TenIcon } from '../models/icon.ts'
 import type { SimRunner } from '../viewmodels/SimRunner.ts'
 import { useSimShortcuts } from '../viewmodels/useSimShortcuts.ts'
+import { Icon } from './Icon.tsx'
 
 const SPEEDS = [0.25, 0.5, 1, 2]
 const vietTocDo = (s: number) => `${s.toString().replace('.', ',')}×`
 
 /** Biểu tượng, chữ và nhãn phím của một nút. Bản gọn (điện thoại) chỉ hiện biểu tượng, chữ nằm ở aria-label. */
-function NhanNut({ hinh, chu, phim, gon }: { hinh: string; chu: string; phim: string; gon: boolean }) {
-  // U+FE0E: buộc iPhone vẽ kí hiệu dạng chữ một màu thay vì emoji.
-  if (gon) return <span aria-hidden="true">{hinh}{'\uFE0E'}</span>
+function NhanNut({ hinh, chu, phim, gon }: { hinh: TenIcon; chu: string; phim: string; gon: boolean }) {
+  if (gon) return <Icon ten={hinh} />
   return (
     <>
-      {hinh}{'\uFE0E'} {chu}
+      <Icon ten={hinh} /> {chu}
       <kbd className="phim-tat" aria-hidden="true">
         {phim}
       </kbd>
@@ -32,20 +33,20 @@ export function ControlBar({ runner, gon = false }: { runner: SimRunner; gon?: b
   return (
     <div className="thanh-dieu-khien">
       <button type="button" className="nut nut-chay" aria-label={gon ? chuChay : undefined} aria-keyshortcuts="Space" onClick={() => runner.setRunning(!running)}>
-        <NhanNut hinh={running ? '⏸' : '▶'} chu={chuChay} phim="Space" gon={gon} />
+        <NhanNut hinh={running ? 'tamDung' : 'chay'} chu={chuChay} phim="Space" gon={gon} />
       </button>
       {theoThoiGian && (
         <button type="button" className="nut" aria-label="Lùi một bước" aria-keyshortcuts="ArrowLeft" disabled={!coTheLui} onClick={() => runner.stepBack()}>
-          <NhanNut hinh="⏮" chu="Lùi" phim="←" gon={gon} />
+          <NhanNut hinh="lui" chu="Lùi" phim="←" gon={gon} />
         </button>
       )}
       {theoThoiGian && (
         <button type="button" className="nut" aria-label="Tiến một bước" aria-keyshortcuts="ArrowRight" onClick={() => runner.stepOnce()}>
-          <NhanNut hinh="⏭" chu="Tiến" phim="→" gon={gon} />
+          <NhanNut hinh="tien" chu="Tiến" phim="→" gon={gon} />
         </button>
       )}
       <button type="button" className="nut" aria-label={gon ? 'Đặt lại' : undefined} aria-keyshortcuts="R" onClick={() => runner.reset()}>
-        <NhanNut hinh="↺" chu="Đặt lại" phim="R" gon={gon} />
+        <NhanNut hinh="datLai" chu="Đặt lại" phim="R" gon={gon} />
       </button>
       {gon ? (
         <button

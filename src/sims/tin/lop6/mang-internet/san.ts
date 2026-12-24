@@ -54,12 +54,12 @@ export const luat: LuatSan<ThanhPhoMang> = {
   mau: ['Hai khu phố', 'Một nhà', 'Khu đất trống'],
   cam: MON.thu,
   hopDo: [
-    { ten: 'Máy tính', hinh: '▭' },
-    { ten: 'Điện thoại', hinh: '▯' },
-    { ten: 'Bộ định tuyến', hinh: '⇄' },
-    { ten: 'Nối dây', hinh: '╱' },
-    { ten: 'Gửi thư', hinh: '\u2709\uFE0E' },
-    { ten: 'Xóa', hinh: '✕' },
+    { ten: 'Máy tính', hinh: 'mayTinh' },
+    { ten: 'Điện thoại', hinh: 'dienThoai' },
+    { ten: 'Bộ định tuyến', hinh: 'boDinhTuyen' },
+    { ten: 'Nối dây', hinh: 'noiDay' },
+    { ten: 'Gửi thư', hinh: 'guiThu' },
+    { ten: 'Xóa', hinh: 'dong' },
   ],
   khoiTao(mau) {
     const m = MAU[mau]

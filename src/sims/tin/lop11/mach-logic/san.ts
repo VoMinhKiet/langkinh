@@ -149,14 +149,14 @@ export const luat: LuatSan<XuongMach> = {
   nen: 'mach',
   mau: ['Đèn cầu thang', 'Mạch cộng một bit', 'Bàn trống'],
   hopDo: [
-    { ten: 'Tay', hinh: '\u261D\uFE0E' },
-    { ten: 'Công tắc', hinh: '◐' },
-    { ten: 'Đèn', hinh: '☀' },
-    { ten: 'AND', hinh: '&' },
-    { ten: 'OR', hinh: '≥1' },
-    { ten: 'NOT', hinh: '!' },
-    { ten: 'XOR', hinh: '=1' },
-    { ten: 'Xóa', hinh: '✕' },
+    { ten: 'Tay', hinh: 'tay' },
+    { ten: 'Công tắc', hinh: 'congTac' },
+    { ten: 'Đèn', hinh: 'den' },
+    { ten: 'AND', hinh: { chu: '&' } },
+    { ten: 'OR', hinh: { chu: '≥1' } },
+    { ten: 'NOT', hinh: { chu: '!' } },
+    { ten: 'XOR', hinh: { chu: '=1' } },
+    { ten: 'Xóa', hinh: 'dong' },
   ],
   khoiTao(mau) {
     const m = MAU[mau]

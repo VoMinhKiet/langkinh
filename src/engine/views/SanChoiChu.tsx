@@ -3,6 +3,7 @@ import type { SanChu } from '../models/sanChoi.ts'
 import type { AnySimDefinition } from '../models/types.ts'
 import { useSimRunner } from '../viewmodels/useSimRunner.ts'
 import { ControlBar } from './ControlBar.tsx'
+import { Icon } from './Icon.tsx'
 import { LoiKe } from './LoiKe.tsx'
 import { Mascot } from './Mascot.tsx'
 import { MauBatDau } from './SanChoiHinh.tsx'
@@ -39,10 +40,10 @@ export function SanChoiChu({ san }: { san: SanChu }) {
         <textarea id={id} value={chu} onChange={(e) => setChu(e.target.value)} onKeyDown={onKeyDown} spellCheck={false} autoCapitalize="off" autoCorrect="off" wrap="off" />
         <div className="hang-nut">
           <button type="button" className="nut nut-chay" onClick={() => chay()}>
-            ▶{'\uFE0E'} Chạy thử
+            <Icon ten="chay" /> Chạy thử
           </button>
           <button type="button" className="nut" onClick={() => moMau(mau)}>
-            ↺{'\uFE0E'} Làm lại
+            <Icon ten="datLai" /> Làm lại
           </button>
         </div>
         <MauBatDau cac={san.mau.map((m) => m.ten)} dang={mau} chon={moMau} />

@@ -1,0 +1,23 @@
+/* Bộ icon tự vẽ (engine/models/icon.ts): viền theo màu chữ, tô bằng màu của giao diện nên tự đổi giữa Sinh động và Cổ điển. */
+.ic { flex: none; width: 1.35em; height: 1.35em; vertical-align: -0.32em; fill: none; overflow: visible; stroke-linecap: round; stroke-linejoin: round; }
+.ic path { stroke: currentColor; stroke-width: 2; }
+.ic .ic-khoi, .ic .ic-manh { fill: var(--to); }
+.ic .ic-manh { stroke-width: 1.2; }
+.ic .ic-vach { stroke: var(--to); stroke-width: 2.6; }
+.ic .ic-cham { fill: currentColor; stroke: none; }
+
+.ic-vang { --to: var(--c-yellow); }
+.ic-do { --to: var(--c-red); }
+.ic-luc { --to: var(--c-green); }
+.ic-lam { --to: var(--c-blue); }
+.ic-tim { --to: var(--c-purple); }
+.ic-troi { --to: var(--sky); }
+.ic-trang { --to: var(--surface); }
+
+/* Trên nút đang bật hoặc nút màu nhấn: icon chỉ dùng hai tông của màu chữ, để không chọi với nền. */
+:is([aria-pressed='true'], .nut-chinh:not(:disabled), .nut-buoc-sau:not(:disabled), .thanh-day .nut-chay, .nhan-ke-tiep, .ket-qua-dau) .ic :is(.ic-khoi, .ic-manh) { fill: color-mix(in srgb, currentColor 38%, transparent); }
+:is([aria-pressed='true'], .nut-chinh:not(:disabled), .nut-buoc-sau:not(:disabled), .thanh-day .nut-chay, .nhan-ke-tiep, .ket-qua-dau) .ic .ic-vach { stroke: currentColor; }
+
+/* Icon môn học: viền luôn là màu mực, màu môn nằm ở phần tô. */
+.ic-mon { color: var(--text-h); }
+[aria-pressed='true'] .ic-mon { color: inherit; }

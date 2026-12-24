@@ -44,8 +44,8 @@ export const luat: LuatSan<TranhBit> = {
   nen: 'dem',
   mau: ['Mặt cười', 'Tên lửa', 'Bảng tắt hết'],
   hopDo: [
-    { ten: 'Bật đèn (1)', hinh: '●' },
-    { ten: 'Tắt đèn (0)', hinh: '○' },
+    { ten: 'Bật đèn (1)', hinh: 'den' },
+    { ten: 'Tắt đèn (0)', hinh: 'denTat' },
   ],
   khoiTao: (mau) => ({ o: mau === 0 ? doc(MAT_CUOI) : mau === 1 ? doc(TEN_LUA) : new Array<number>(COT * HANG).fill(0), ghi: 1, hang: -1, truoc: null }),
   xuong(s, d, mon) {

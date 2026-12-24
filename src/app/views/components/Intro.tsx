@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from 'react'
+import { Icon } from '../../../engine/views/Icon.tsx'
 import { introStore, LOI } from '../../models/intro.ts'
 import { useIntro, type PhimIntro } from '../../viewmodels/useIntro.ts'
 import { napMau } from '../intro/bangMau.ts'
@@ -45,7 +46,7 @@ function IntroChay() {
         </p>
       )}
       <button ref={skipRef} type="button" className="nut intro-bo-qua" aria-label={xong ? 'Vào Lăng Kính' : 'Bỏ qua phần giới thiệu'} onClick={skip}>
-        {xong ? 'Vào Lăng Kính' : 'Bỏ qua ⏭'}
+        {xong ? 'Vào Lăng Kính' : <>Bỏ qua <Icon ten="tien" /></>}
         {!xong && (
           <kbd className="phim-tat" aria-hidden="true">
             Esc

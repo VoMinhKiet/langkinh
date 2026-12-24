@@ -201,7 +201,7 @@ export const doKhoe = (p: Params): number => Math.min(heSoDoc(p.co2), 1 - 0.7 * 
 export const NHAN = {
   anhSang: 'Ánh sáng', nuoc: 'Nước', co2: 'CO₂', o2: 'O₂', duong: 'Đường',
   phaSang: 'Pha sáng', phaToi: 'Pha tối', nangLuong: 'ATP, NADPH', traLai: 'ADP, NADP⁺', lucLap: 'Lục lạp',
-  keoMatTroi: '↕ Kéo mặt trời',
+  keoMatTroi: '↑↓ Kéo mặt trời',
 }
 export const nhanCuongDo = (s: CayState): string => `Quang hợp ${formatNumber(s.quangHop, 0)}%`
 

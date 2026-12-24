@@ -1,4 +1,5 @@
 import { Fragment } from 'react'
+import { Icon } from '../../../engine/views/Icon.tsx'
 import { chiSoDuoi } from '../../models/phan-ung/congThuc.ts'
 import { kiHieuIon, type MucIon } from '../../models/phan-ung/ionRutGon.ts'
 import { docPhuongTrinh, KY_HIEU_THE } from '../../models/phan-ung/moTa.ts'
@@ -25,7 +26,7 @@ export function PhuongTrinh({ p }: { p: PhanUng }) {
       <Ve muc={p.trai} />
       <span className="pt-mui-ten" data-chieu={p.thuanNghich ? 'hai' : 'mot'}>
         <small>{p.dieuKien.join(', ')}</small>
-        <span>{p.thuanNghich ? '⇌' : '⟶'}</span>
+        <Icon ten={p.thuanNghich ? 'thuanNghich' : 'muiDai'} />
       </span>
       <Ve muc={p.phai} />
     </p>
@@ -36,7 +37,7 @@ const VeIon = ({ muc }: { muc: MucIon[] }) => muc.map((m, i) => <Fragment key={m
 export function PhuongTrinhIon({ trai, phai }: { trai: MucIon[]; phai: MucIon[] }) {
   return (
     <p className="phuong-trinh ion">
-      <span><VeIon muc={trai} /> ⟶ <VeIon muc={phai} /></span>
+      <span><VeIon muc={trai} /> <Icon ten="muiDai" /> <VeIon muc={phai} /></span>
     </p>
   )
 }

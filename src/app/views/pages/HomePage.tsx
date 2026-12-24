@@ -1,3 +1,4 @@
+import { Icon } from '../../../engine/views/Icon.tsx'
 import { Mascot } from '../../../engine/views/Mascot.tsx'
 import { hienPhongThiNghiem } from '../../models/mucPhanUng.ts'
 import { loiTienDo, nhanThe, tenLop } from '../../models/trangChu.ts'
@@ -83,7 +84,7 @@ export function HomePage() {
             ))}
           </div>
           <button type="button" className="nut nut-moi-lop" onClick={() => tc.chonLop('moi-lop')}>
-            Xem bài của mọi lớp ({tc.tongSoBai} bài) ›
+            Xem bài của mọi lớp ({tc.tongSoBai} bài) <Icon ten="phai" />
           </button>
         </section>
       )}
@@ -91,7 +92,7 @@ export function HomePage() {
       {!dangTim && lop !== null && (
         <div className="thanh-loc">
           <button type="button" className="nut nut-doi-lop" aria-label={`Đang xem ${tenLop(lop).toLowerCase()}, bấm để đổi lớp`} onClick={() => tc.chonLop(null)}>
-            {tenLop(lop)} <span aria-hidden="true">▾</span>
+            {tenLop(lop)} <Icon ten="xuong" />
           </button>
           <div className="the-mon-hang" role="group" aria-label="Lọc theo môn">
             {tc.cacMon.map((m) => (
@@ -147,7 +148,7 @@ export function HomePage() {
               {n.mon && <MonIcon mon={n.mon} size={24} />} {n.ten}
               {n.chang.length > 0 && (
                 <span className="tien-do">
-                  {n.sims.some((s) => s.coSan) && <><span className="nhan-san" aria-hidden="true">✦</span> có sân sáng tạo<span aria-hidden="true"> · </span></>}
+                  {n.sims.some((s) => s.coSan) && <><span className="nhan-san"><Icon ten="sanTao" /></span> có sân sáng tạo<span aria-hidden="true"> · </span></>}
                   {loiTienDo(n, tc.daXem)}
                 </span>
               )}
@@ -167,7 +168,7 @@ export function HomePage() {
         ))}
       </div>
 
-      {tc.nhacNhap && <p className="nhac-nhap">✎ {tc.nhacNhap}</p>}
+      {tc.nhacNhap && <p className="nhac-nhap"><Icon ten="banNhap" /> {tc.nhacNhap}</p>}
     </>
   )
 }

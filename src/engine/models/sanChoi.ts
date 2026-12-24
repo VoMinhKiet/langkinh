@@ -1,13 +1,14 @@
 // Sân chơi tự do cuối bài: người học tự lắp, tự vẽ, tự viết bằng những món đã gặp trong bài. Thuần TS.
 // Không có gì hỏng được: mọi thao tác đều hoàn tác được, luôn có nút làm lại từ đầu.
+import type { TenIcon } from './icon.ts'
 import type { TenPhong } from './phongNen.ts'
 import type { AnySimDefinition, DiemVe, LoiKe, View } from './types.ts'
 
 /** Một món trong hộp đồ. */
 export interface MonDo {
   ten: string
-  /** Kí hiệu ngắn hiện trên nút. */
-  hinh: string
+  /** Icon trên nút; cổng logic thì ghi kí hiệu của cổng bằng chữ. */
+  hinh: TenIcon | { chu: string }
 }
 /** Chỗ đi tới được bằng phím mũi tên, có tên để đọc lên. */
 export interface DiemPhim {
