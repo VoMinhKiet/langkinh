@@ -3,7 +3,7 @@
 // Thêm bất kỳ tính năng nào trong số đó thì phải sửa các trang này TRƯỚC khi mở tính năng.
 // Thông tin đơn vị và điều kiện chờ quyết định nằm ở thongTinDonVi.ts.
 import { KHOA_LUU } from './duLieuMay.ts'
-import { DIEU_KIEN_HOAN_TIEN, DON_VI, NOI_DAT_TRANG, type TruongThongTin } from './thongTinDonVi.ts'
+import { DIEU_KIEN_HOAN_TIEN, DON_VI, NGAY_AP_DUNG, NOI_DAT_TRANG, SAP_CO, type TruongThongTin } from './thongTinDonVi.ts'
 
 /** Một khối nội dung trong trang. */
 export type KhoiNoiDung =
@@ -27,6 +27,8 @@ export interface TrangPhapLy {
   tieuDe: string
   /** Tên ngắn dùng ở chân trang. */
   tenNgan: string
+  /** Ngày bắt đầu áp dụng, dạng 24/12/2026, hoặc SAP_CO nếu chưa có. */
+  ngayApDung: string
   /** Ý chính, đọc trong vài giây. */
   tomTat: string
   muc: readonly MucNoiDung[]
@@ -39,6 +41,7 @@ const BAO_MAT: TrangPhapLy = {
   slug: 'bao-mat',
   tieuDe: 'Chính sách bảo mật',
   tenNgan: 'Bảo mật',
+  ngayApDung: NGAY_AP_DUNG,
   tomTat: 'Lăng Kính không hỏi tên, email hay trường của bạn. App chỉ nhớ vài lựa chọn, lớp đã chọn và các bài đã mở ngay trên máy đang dùng, không gửi đi đâu.',
   muc: [
     {
@@ -84,6 +87,7 @@ const DIEU_KHOAN: TrangPhapLy = {
   slug: 'dieu-khoan',
   tieuDe: 'Điều khoản dịch vụ',
   tenNgan: 'Điều khoản',
+  ngayApDung: NGAY_AP_DUNG,
   tomTat: 'Lăng Kính là công cụ mô phỏng để học và dạy. App đang thử nghiệm, nhiều bài còn là bản nháp, nên hãy đối chiếu với sách giáo khoa.',
   muc: [
     {
@@ -129,6 +133,7 @@ const HOAN_TIEN: TrangPhapLy = {
   slug: 'hoan-tien',
   tieuDe: 'Chính sách hoàn tiền',
   tenNgan: 'Hoàn tiền',
+  ngayApDung: SAP_CO,
   tomTat: 'Hiện Lăng Kính chưa bán gì và không có chỗ nào để trả tiền, nên chưa có khoản nào cần hoàn.',
   muc: [
     {
@@ -140,7 +145,7 @@ const HOAN_TIEN: TrangPhapLy = {
     {
       tieuDe: 'Trước khi mở bán',
       khoi: [
-        doan('Các điều kiện dưới đây chưa được quyết định. Chúng phải được điền đủ và công bố trước khi app nhận bất kỳ khoản tiền nào.'),
+        doan('Các điều kiện dưới đây sẽ được công bố đầy đủ trước khi app nhận bất kỳ khoản tiền nào.'),
         { kieu: 'thong-tin', truong: DIEU_KIEN_HOAN_TIEN },
       ],
     },
@@ -151,6 +156,7 @@ const COOKIE: TrangPhapLy = {
   slug: 'cookie',
   tieuDe: 'Cookie và dữ liệu trên máy',
   tenNgan: 'Cookie và xóa dữ liệu',
+  ngayApDung: NGAY_AP_DUNG,
   tomTat: 'Lăng Kính không đặt cookie. App nhớ vài lựa chọn bằng bộ nhớ của trình duyệt, và bạn xóa được ngay ở trang này.',
   muc: [
     {
@@ -190,11 +196,12 @@ const THONG_TIN: TrangPhapLy = {
   slug: 'thong-tin',
   tieuDe: 'Đơn vị và giấy phép',
   tenNgan: 'Đơn vị và giấy phép',
+  ngayApDung: SAP_CO,
   tomTat: 'Ai làm ra Lăng Kính, liên hệ ở đâu và app dùng phần mềm nguồn mở nào.',
   muc: [
     {
       tieuDe: 'Đơn vị chịu trách nhiệm',
-      khoi: [doan('Những dòng ghi "Chưa điền" sẽ được bổ sung trước khi app phát hành chính thức.'), { kieu: 'thong-tin', truong: DON_VI }],
+      khoi: [doan(`Những dòng ghi "${SAP_CO}" sẽ được bổ sung trước khi app phát hành chính thức.`), { kieu: 'thong-tin', truong: DON_VI }],
     },
     {
       tieuDe: 'Hình ảnh, chữ và âm thanh',

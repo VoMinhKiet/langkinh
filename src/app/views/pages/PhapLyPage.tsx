@@ -2,14 +2,14 @@ import { Link, useParams } from 'react-router'
 import { Icon } from '../../../engine/views/Icon.tsx'
 import { GIAY_PHEP_MARKDOWN, GIAY_PHEP_MIT, PHAN_MEM } from '../../models/giayPhep.ts'
 import { timTrangPhapLy, type KhoiNoiDung } from '../../models/phapLy.ts'
-import { chuaDien, DA_DUYET_PHAP_LY, NGAY_HIEU_LUC, TODO, type TruongThongTin } from '../../models/thongTinDonVi.ts'
+import { chuaDien, DA_DUYET_PHAP_LY, type TruongThongTin } from '../../models/thongTinDonVi.ts'
 import { useTieuDeTrang } from '../../viewmodels/useTieuDeTrang.ts'
 import { XoaDuLieu } from '../components/XoaDuLieu.tsx'
 import { NotFoundPage } from './NotFoundPage.tsx'
 
-/** Giá trị trong file cấu hình; chưa điền thì hiện ô viền đứt có chữ, không chỉ dựa vào màu. */
+/** Giá trị trong file cấu hình; chưa có thì hiện nhãn "Coming soon" kèm đồng hồ cát. */
 function GiaTri({ giaTri }: { giaTri: string }) {
-  return chuaDien(giaTri) ? <span className="chua-dien">Chưa điền ({TODO})</span> : giaTri
+  return chuaDien(giaTri) ? <span className="sap-co"><Icon ten="dongHoCat" /> {giaTri}</span> : giaTri
 }
 
 function BangThongTin({ truong }: { truong: readonly TruongThongTin[] }) {
@@ -148,7 +148,7 @@ function NoiDung({ trang }: { trang: NonNullable<ReturnType<typeof timTrangPhapL
           </p>
         )}
         <p>
-          Ngày áp dụng: <GiaTri giaTri={NGAY_HIEU_LUC} />
+          <strong>Ngày áp dụng:</strong> <GiaTri giaTri={trang.ngayApDung} />
         </p>
         <p className="phap-ly-tom-tat">{trang.tomTat}</p>
         {trang.muc.map((m) => (

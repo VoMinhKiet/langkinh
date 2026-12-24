@@ -81,7 +81,7 @@
 .thong-tin-don-vi dt { font-weight: 600; }
 .thong-tin-don-vi dd { margin: 0; }
 .ve-nha { display: inline-flex; align-items: center; gap: 0.3rem; }
-.chua-dien { display: inline-block; padding: 0 0.4rem; color: var(--text-h); border: 1px dashed currentColor; }
+.sap-co { display: inline-block; padding: 0.05rem 0.7rem 0.05rem 0.45rem; font-size: 0.92rem; font-weight: 700; white-space: nowrap; color: var(--text-h); background: color-mix(in srgb, var(--c-yellow) 24%, var(--surface)); border: 2px solid var(--border); border-radius: 99px; }
 
 @media (max-width: 40rem) {
   .phap-ly { padding: 0.9rem; }
