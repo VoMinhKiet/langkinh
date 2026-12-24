@@ -13,6 +13,9 @@ export const TU_DO: readonly { id: MonDo; ten: string; cho: Cho }[] = [
   { id: 'khan', ten: 'Khăn quàng đỏ', cho: 'co' },
 ]
 
+/** Hai tầng kệ của tủ: đồ đội đầu ở trên, đồ còn lại ở dưới. */
+export const KE_TU: readonly (typeof TU_DO)[] = [TU_DO.filter((m) => m.cho === 'dau'), TU_DO.filter((m) => m.cho !== 'dau')]
+
 /** Bấm vào một món: đang mặc thì cởi ra, chưa mặc thì mặc vào và cất món cũ ở cùng chỗ. Luôn xếp theo thứ tự trong tủ. */
 export function thayDo(dang: readonly MonDo[], mon: MonDo): MonDo[] {
   const cho = TU_DO.find((m) => m.id === mon)!.cho

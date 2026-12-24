@@ -79,58 +79,15 @@ html[data-theme='codien'] .thanh-but .vien-mau { --c-red: #ff5a5f; --c-yellow: #
 .bang-cai-dat .nut-nho { box-shadow: none; }
 .dong-nut { justify-content: flex-start; }
 @media (min-width: 48rem) {
-  .cai-dat .bang-cai-dat { display: grid; grid-template-columns: 1fr 1fr; gap: 1.6rem; width: 46rem; }
+  .cai-dat .bang-cai-dat { display: grid; grid-template-columns: 1.12fr 1fr; gap: 1.6rem; width: 49rem; }
   .bang-cai-dat section + section { margin-top: 0; }
 }
 @media (max-width: 47.99rem) {
-  .cai-dat .bang-cai-dat { width: 24rem; max-width: calc(100vw - 1rem); }
+  .cai-dat .bang-cai-dat { right: -0.5rem; width: 26rem; max-width: calc(100vw - 1rem); }
 }
 @media (hover: none) {
   .dong-con-tro, .nut-bang-phim { display: none; }
 }
-
-.tu-do { display: flex; gap: 0.8rem; align-items: center; padding-bottom: 0.7rem; }
-.tu-do-guong {
-  display: grid;
-  place-items: center;
-  flex: none;
-  width: 7.6rem;
-  height: 8.4rem;
-  background: radial-gradient(circle at 50% 35%, var(--surface), var(--sky));
-  border: var(--border-w) solid var(--border);
-  border-radius: 3.8rem 3.8rem 0.8rem 0.8rem;
-}
-.tu-do-mon { display: flex; flex-wrap: wrap; gap: 0.35rem; }
-.tu-do-mon strong { flex: 1 0 100%; color: var(--text-h); }
-.tu-do-mon .nut { padding-inline: 0.6rem; }
-
-.mau-tia { padding: 0.5rem 0 0.7rem; font-weight: 700; color: var(--text-h); border-top: 1px dashed var(--border); }
-.mau-tia-hang { display: flex; align-items: center; justify-content: space-between; gap: 0.35rem; margin-top: 0.5rem; }
-.mau-tia .ghi-chu-cai-dat { display: inline; margin-left: 0.4rem; }
-.vien-mau[data-mau='do'] { --vien: #ff5a5f; }
-.vien-mau[data-mau='cam'] { --vien: #ff9a3d; }
-.vien-mau[data-mau='vang'] { --vien: #ffd23d; }
-.vien-mau[data-mau='luc'] { --vien: #35c987; }
-.vien-mau[data-mau='lam'] { --vien: #4aa3ff; }
-.vien-mau[data-mau='cham'] { --vien: #7f86ff; }
-.vien-mau[data-mau='tim'] { --vien: #c07bff; }
-/* Lăng kính đứng đầu hàng: bấm vào là trả về màu gốc của giao diện. */
-.vien-goc { width: 2.5rem; height: 2.2rem; background: none; border: 0; border-radius: 0.3rem; }
-.vien-goc::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 36'%3E%3Cpath d='M18 3 L34 32 L2 32 Z' fill='%23bfe6ff' stroke='%232b2566' stroke-width='3' stroke-linejoin='round'/%3E%3Cpath d='M31 17 L39 13 M33 22 L40 22 M35 27 L40 30' stroke='%23ff9a3d' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E") center / contain no-repeat;
-}
-
-/* Tủ đồ của Lăng: hình vẽ sẵn trong Mascot, chỉ món đang mặc mới hiện. */
-.mascot { overflow: visible; }
-.mascot-do { display: none; }
-html[data-do-lang~='nonLa'] .mascot-nonLa,
-html[data-do-lang~='cuNhan'] .mascot-cuNhan,
-html[data-do-lang~='taiNghe'] .mascot-taiNghe,
-html[data-do-lang~='kinh'] .mascot-kinh,
-html[data-do-lang~='khan'] .mascot-khan { display: inline; }
 
 /* Bảng phím tắt. */
 .bang-phim {

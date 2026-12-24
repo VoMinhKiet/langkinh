@@ -16,7 +16,7 @@ import { useTheme } from '../../viewmodels/useTheme.ts'
 import { DienMao } from './DienMao.tsx'
 import { ThemeToggle } from './ThemeToggle.tsx'
 
-/** Một dòng bật/tắt. */
+/** Một dòng có công tắc gạt: núm bên phải là đang bật. */
 function BatTat({ id, ten, ghiChu, bat, doi, lop = '' }: { id: string; ten: string; ghiChu?: string; bat: boolean; doi(): void; lop?: string }) {
   return (
     <div className={`dong-cai-dat ${lop}`}>
@@ -24,9 +24,7 @@ function BatTat({ id, ten, ghiChu, bat, doi, lop = '' }: { id: string; ten: stri
         {ten}
         {ghiChu && <small className="ghi-chu-cai-dat">{ghiChu}</small>}
       </span>
-      <button type="button" className="nut nut-nho" aria-pressed={bat} aria-labelledby={id} onClick={doi}>
-        {bat ? 'Bật' : 'Tắt'}
-      </button>
+      <button type="button" role="switch" className="gat" aria-checked={bat} aria-labelledby={id} onClick={doi} />
     </div>
   )
 }
@@ -89,10 +87,7 @@ export function SettingsMenu() {
           <section>
             <h2 className="bang-cai-dat-tieu-de">Diện mạo</h2>
             <DienMao />
-            <div className="dong-cai-dat">
-              <span>Giao diện</span>
-              <ThemeToggle theme={theme} onChange={setTheme} />
-            </div>
+            <ThemeToggle theme={theme} onChange={setTheme} />
             <BatTat id="nhan-hieu-ung" ten="Hiệu ứng chuyển động" bat={effects} doi={toggleEffects} />
           </section>
           <section>
