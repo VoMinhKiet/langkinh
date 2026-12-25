@@ -3,7 +3,7 @@ import { LOI, MOC, soTiengHien } from '../../models/intro.ts'
 import { TAU, doan, giua, muot, nay, ra, vao, type Diem } from '../../models/nhipPhim.ts'
 import { M, MAU5 } from './bangMau.ts'
 import type { BoCuc } from './boCuc.ts'
-import { pha, type But } from './but.ts'
+import { lanPhong, pha, PHONG_PHAN, type But } from './but.ts'
 
 /** Kiến thức rối bời quanh bong bóng suy nghĩ. */
 const ROI = ['F = m·a', 'H₂O', '?', 'x² − 2x − 3', 'ADN', '?', '01']
@@ -20,9 +20,10 @@ function vietDan(v: But, dong: readonly string[], x: number, y: number, co: numb
     const tu = d.split(' '), hien = tu.slice(0, con).join(' ')
     con -= tu.length
     // căn trái theo bề rộng cả dòng để chữ đã hiện không bị xê dịch
-    v.ctx.font = `700 ${co}px ${v.phan ? `'Ink Free','Segoe Print',cursive` : `'Segoe UI',system-ui,sans-serif`}`
-    let w = beRong.get(v.ctx.font + d)
-    if (w === undefined) beRong.set(v.ctx.font + d, (w = v.ctx.measureText(d).width))
+    v.ctx.font = `700 ${co}px ${v.phan ? PHONG_PHAN : `'Segoe UI',system-ui,sans-serif`}`
+    const khoa = lanPhong() + v.ctx.font + d
+    let w = beRong.get(khoa)
+    if (w === undefined) beRong.set(khoa, (w = v.ctx.measureText(d).width))
     v.chu(hien, x - w / 2, y + (i - (dong.length - 1) / 2) * cach + co * 0.34, co, v.phan ? M.vang29 : M.cham8, { dam: 700, can: 'left' })
   })
 }

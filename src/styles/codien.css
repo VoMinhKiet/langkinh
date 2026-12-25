@@ -19,15 +19,36 @@ html[data-theme='codien'] body::before {
 html[data-theme='codien'] h1,
 html[data-theme='codien'] h2,
 html[data-theme='codien'] h3,
-html[data-theme='codien'] .ten-app,
-html[data-theme='codien'] .nut {
+html[data-theme='codien'] .ten-app {
   text-shadow: 0 0 0.12rem rgba(255, 255, 255, 0.55), 0.04rem 0.05rem 0 rgba(255, 255, 255, 0.18);
 }
+
+/*
+ * Phông Playwrite: nét mảnh nên tô thêm một viền cùng màu cho đậm, đuôi chữ p, y, g dài nên dòng phải cao hơn.
+ * Chữ nhỏ đi kèm (số bài, phím tắt) vẫn là phông thường vì chữ nối nét cỡ nhỏ khó đọc.
+ */
+html[data-theme='codien'] :is(h1, h2, h3, .nut, .tutor-noi, .gy-ten, .bong-muc a, .lt-phan button, .lt-the-ngu strong, .lt-hoc-tiep strong, .lt-so-bai, .lt-the-so) {
+  -webkit-text-stroke: 0.024em currentColor;
+}
+
+html[data-theme='codien'] :is(h1, h2, h3, .o-lop strong, .lt-the-ngu strong, .lt-hoc-tiep strong) { line-height: 1.6; }
+html[data-theme='codien'] .tutor-noi { line-height: 1.75; }
+
+html[data-theme='codien'] :is(h1, h2, h3, .nut, .tutor-noi) :is(small, kbd, code, .o-lop-so, .phim-tat) {
+  font-family: var(--font);
+  -webkit-text-stroke: 0;
+}
+
+html[data-theme='codien'] h2 { padding-bottom: 0.7rem; }
+html[data-theme='codien'] :is(.bang-gop-y, .bang-cai-dat) h2 { padding-bottom: 0; }
+html[data-theme='codien'] .bang-gop-y h3 { line-height: 1.35; }
+html[data-theme='codien'] .cac-cap h3 { font-size: 1.05rem; }
+html[data-theme='codien'] :is(.lt-so-bai, .lt-the-so) { padding-top: 0.3em; line-height: 1; } /* chữ số cao bằng chữ hoa nên hạ xuống cho giữa ô */
 
 /* Tiêu đề trang: gạch chân đôi bằng nét phấn vàng và ngôi sao nhỏ. */
 html[data-theme='codien'] h1 {
   display: inline-block;
-  padding-bottom: 0.6rem;
+  padding-bottom: 0.75rem;
   background: var(--h1-underline, none) left bottom / 100% 0.5rem no-repeat;
 }
 
@@ -268,5 +289,7 @@ html[data-theme='codien'] .thanh-buoc .nut-buoc-sau:not(:disabled) {
   text-shadow: none;
 }
 /* Khung gỗ quanh màn hình che một dải ở mép: thanh đầu trang bài lùi xuống bấy nhiêu. */
-html[data-theme='codien']:not(.projector) .trang:has(.ban) { padding-top: 0.35rem; }
+html[data-theme='codien'] .trang:has(.ban) { padding-top: 0.35rem; }
 html[data-theme='codien']:not(.projector) .ban { height: calc(100vh - 5.7rem); height: calc(100svh - 5.7rem); }
+html.projector[data-theme='codien'] .ban { height: calc(100vh - 3.9rem); height: calc(100svh - 3.9rem); }
+html.projector[data-theme='codien'] .dau-bai h1 { padding-bottom: 0; background: none; }

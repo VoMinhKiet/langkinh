@@ -1,6 +1,6 @@
 import { Link, useParams } from 'react-router'
 import { Icon } from '../../../engine/views/Icon.tsx'
-import { GIAY_PHEP_MARKDOWN, GIAY_PHEP_MIT, PHAN_MEM } from '../../models/giayPhep.ts'
+import { GIAY_PHEP_MARKDOWN, GIAY_PHEP_MIT, GIAY_PHEP_OFL, PHAN_MEM } from '../../models/giayPhep.ts'
 import { timTrangPhapLy, type KhoiNoiDung } from '../../models/phapLy.ts'
 import { chuaDien, DA_DUYET_PHAP_LY, type TruongThongTin } from '../../models/thongTinDonVi.ts'
 import { useTieuDeTrang } from '../../viewmodels/useTieuDeTrang.ts'
@@ -55,6 +55,7 @@ function GiayPhep() {
       </ul>
       <NguyenVan ten="MIT" cacDoan={GIAY_PHEP_MIT} />
       <NguyenVan ten="Markdown" cacDoan={GIAY_PHEP_MARKDOWN} />
+      <NguyenVan ten="SIL Open Font" cacDoan={GIAY_PHEP_OFL} />
     </>
   )
 }

@@ -86,13 +86,13 @@
 /*
  * Giao diện "Cổ điển": bảng xanh lá đậm, phấn trắng như bảng lớp học ở Việt Nam.
  * Nền bảng xanh lá thẫm, chữ phấn trắng ngà, nhấn bằng phấn vàng; header là khung gỗ nâu.
- * Đứng yên, không hiệu ứng. Tiêu đề và nút viết tay (Ink Free, Segoe Print, hỗ trợ đủ tiếng Việt);
+ * Đứng yên, không hiệu ứng. Tiêu đề và nút viết tay (Playwrite Việt Nam, đi kèm app, xem phong.css);
  * chữ nội dung dùng phông không chân cho dễ đọc khi chiếu.
  */
 :root[data-theme='codien'] {
   color-scheme: dark;
   --font: 'Segoe UI', system-ui, Roboto, 'Helvetica Neue', sans-serif;
-  --font-h: 'Ink Free', 'Segoe Print', 'Bradley Hand', 'Comic Sans MS', cursive;
+  --font-h: 'Playwrite VN', 'Segoe Print', 'Bradley Hand', 'Comic Sans MS', cursive;
   --font-weight-h: 700;
   --bg: #1d3a2f;
   --surface: #244538;

@@ -1,0 +1,12 @@
+/*
+ * Phông viết phấn của giao diện Cổ điển, đi kèm app để máy nào cũng thấy như nhau.
+ * Playwrite Việt Nam (chữ nối nét kiểu vở tập viết), giấy phép SIL OFL 1.1 (phong/OFL.txt).
+ * Tệp đã thu còn 84% ngay trong phông, vì Safari cũ không hiểu size-adjust. Khai báo 400–700 để trình duyệt không tự tô đậm giả.
+ * Trình duyệt chỉ tải khi có chữ dùng tới, nên giao diện Sinh động không tốn gì.
+ */
+@font-face {
+  font-family: 'Playwrite VN';
+  font-weight: 400 700;
+  font-display: swap;
+  src: url('./phong/playwrite-vn.woff2') format('woff2');
+}

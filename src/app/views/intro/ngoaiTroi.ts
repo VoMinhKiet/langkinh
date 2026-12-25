@@ -4,7 +4,7 @@ import { TAU, doan, muot, giua, kep, nay, ngau, ra, type Diem } from '../../mode
 import { CAP_BASE, NGHIEM, bacHai, bongRoi, machAdn, noiBot, phanUng } from '../../models/thiNghiemIntro.ts'
 import { M, MAU5 } from './bangMau.ts'
 import type { BoCuc } from './boCuc.ts'
-import { But, mo, pha } from './but.ts'
+import { But, lanPhong, mo, pha, PHONG_CONG_THUC, PHONG_PHAN } from './but.ts'
 
 /** Khung cảnh ngoài cửa sổ, cũng chính là nền của màn hình cuối. Vẽ trong hệ VW × VH, chân trời ở B.hz. */
 export function veTroi(v: But, B: BoCuc, t: number, bm: number, kCuoi: number): void {
@@ -102,7 +102,7 @@ const THI_NGHIEM: ((v: But, t: number) => void)[] = [
     const l = 48 * vt, d = Math.sign(l)
     if (Math.abs(l) > 9) {
       v.n(`M26 ${y} V${y + l - d * 7}`, M.lam8, 6); v.t(`M26 ${y + l + d * 5} l-10 ${-d * 14} h20 Z`, { san: v.net(M.lam8) })
-      v.chu('v', 44, y + l / 2 + 7, 20, v.net(M.lam8))
+      v.chu('v', 44, y + l / 2 + 7, 20, v.net(M.lam8), { font: PHONG_CONG_THUC })
     }
   },
   // Hóa học: 2H₂ + O₂ → 2H₂O
@@ -115,7 +115,7 @@ const THI_NGHIEM: ((v: But, t: number) => void)[] = [
       v.h(v.e(x, y, r), v.tam(x - r * 0.35, y - r * 0.4, r * 1.4, o ? M.do26 : M.lam24, o ? M.do17 : M.lam15, o ? M.do10 : M.lam6), 3, o ? M.do17 : M.lam8)
       v.chu(loai, x, y + 5.5, o ? 17 : 14, M.xam13)
     }
-    v.chu('2H₂ + O₂ → 2H₂O', 0, 64, 17, v.muc)
+    v.chu('2H₂ + O₂ → 2H₂O', 0, 64, 17, v.muc, { font: PHONG_CONG_THUC })
   },
   // Sinh học: chuỗi xoắn kép ADN
   (v, t) => {
@@ -140,7 +140,7 @@ const THI_NGHIEM: ((v: But, t: number) => void)[] = [
       const s = nay(doan(q, 0.45 + i * 0.9, 0.95 + i * 0.9))
       if (s > 0) { v.h(v.e(X(x), Y(0), 8 * s), M.do17, 3); v.chu(String(x).replace('-', '−'), X(x) + (i ? 15 : -15), 21, 17, v.phan ? M.xam13 : M.do7) }
     })
-    v.chu('x² − 2x − 3 = 0', 0, 80, 15, v.muc)
+    v.chu('x² − 2x − 3 = 0', 0, 80, 15, v.muc, { font: PHONG_CONG_THUC })
   },
   // Tin học: sắp xếp nổi bọt bằng khối 3D, hai khối đổi chỗ vòng qua nhau
   (v, t) => {
@@ -177,11 +177,14 @@ export function veBongBong(v: But, B: BoCuc, t: number, bat: number): void {
 
 interface Chu { anh: HTMLCanvasElement; tam: number; rong: number; cao: number }
 let boChu: { khoa: string; chu: (Chu | null)[] } | null = null
+/** Chữ hoa của phông phấn cao gấp rưỡi phông thường, nên thu lại để tên app không chạm mép trên. */
+const coTen = (v: But, B: BoCuc): number => B.ten.co * (v.phan ? 0.76 : 1)
+
 /** Vẽ sẵn từng chữ của tên app thành ảnh (viền, bóng, màu), để lúc rơi và nảy chỉ còn dán ảnh. */
 function layBoChu(v: But, B: BoCuc): (Chu | null)[] {
-  const { co } = B.ten, khoa = v.phan + '|' + co + '|' + B.s.toFixed(3)
+  const co = coTen(v, B), khoa = lanPhong() + '|' + v.phan + '|' + co + '|' + B.s.toFixed(3)
   if (boChu?.khoa === khoa) return boChu.chu
-  const s = 'Lăng Kính', font = v.phan ? `'Ink Free','Segoe Print','Comic Sans MS',cursive` : `'Segoe UI',system-ui,sans-serif`, dam = v.phan ? 700 : 900, { ctx } = v
+  const s = 'Lăng Kính', font = v.phan ? PHONG_PHAN : `'Segoe UI',system-ui,sans-serif`, dam = v.phan ? 700 : 900, { ctx } = v
   ctx.font = `${dam} ${co}px ${font}`
   const tong = ctx.measureText(s).width, le = 24, cao = co * 1.75; let cx = -tong / 2
   const chu = [...s].map((c) => {
@@ -204,7 +207,7 @@ function layBoChu(v: But, B: BoCuc): (Chu | null)[] {
 
 /** Tên app: từng chữ rơi xuống rồi nảy. */
 export function veTen(v: But, B: BoCuc, t: number, bat: number): void {
-  const { ctx } = v, { x, y, co } = B.ten
+  const { ctx } = v, { x, y } = B.ten, co = coTen(v, B)
   if (t <= bat) return
   layBoChu(v, B).forEach((k, i) => {
     const q = t - bat - i * 0.065

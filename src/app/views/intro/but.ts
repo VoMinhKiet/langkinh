@@ -2,6 +2,15 @@
 import { TAU, giua } from '../../models/nhipPhim.ts'
 import { M } from './bangMau.ts'
 
+/** Phông nét phấn, khai báo ở styles/phong.css. */
+/** Công thức và kí hiệu luôn dùng phông thường: viết nối nét thì khó đọc. */
+export const PHONG_CONG_THUC = `'Segoe UI',system-ui,sans-serif`
+export const PHONG_PHAN = `'Playwrite VN','Segoe Print','Comic Sans MS',cursive`
+let lan = 0
+document.fonts?.addEventListener('loadingdone', () => lan++)
+/** Tăng mỗi khi có phông vừa tải xong: bề rộng và ảnh chữ đã nhớ từ trước đó phải đo lại. */
+export const lanPhong = (): number => lan
+
 export type RGB = [number, number, number]
 /** Thứ tô được: chuỗi màu, dải màu, hoặc màu phấn đã pha sẵn (`san`). */
 export type Nen = string | CanvasGradient | { san: string }
@@ -90,7 +99,7 @@ export class But {
   t(d: Duong, mau: Nen): void { this.ctx.fillStyle = typeof mau === 'string' ? this.to(mau) : 'san' in mau ? mau.san : mau; this.ctx.fill(duong(d)) }
   e(x: number, y: number, rx: number, ry = rx, xoay = 0): Path2D { const p = new Path2D(); p.ellipse(x, y, Math.max(0, rx), Math.max(0, ry), xoay, 0, TAU); return p }
   r(x: number, y: number, w: number, h: number, r = 0): Path2D { const p = new Path2D(); p.roundRect(x, y, w, h, r); return p }
-  chu(s: string, x: number, y: number, co: number, mau: string, { font = this.phan ? `'Ink Free','Segoe Print',cursive` : `'Segoe UI',system-ui,sans-serif`, dam = 800, can = 'center' as CanvasTextAlign, vien = 0, mauVien = this.muc }: { font?: string; dam?: number; can?: CanvasTextAlign; vien?: number; mauVien?: string } = {}): void {
+  chu(s: string, x: number, y: number, co: number, mau: string, { font = this.phan ? PHONG_PHAN : `'Segoe UI',system-ui,sans-serif`, dam = 800, can = 'center' as CanvasTextAlign, vien = 0, mauVien = this.muc }: { font?: string; dam?: number; can?: CanvasTextAlign; vien?: number; mauVien?: string } = {}): void {
     const { ctx } = this
     ctx.font = `${dam} ${co}px ${font}`
     ctx.textAlign = can
