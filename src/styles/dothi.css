@@ -144,6 +144,7 @@
 @container (max-width: 47.99rem) {
   .dt-ve-chu { display: none; }
   .dt-dau { flex-wrap: nowrap; gap: 0.5rem; margin: 0.5rem 0.75rem 0.3rem; }
+  .dt-dau > .nut { flex: none; min-width: 2.75rem; padding-inline: 0; }
   .do-thi .dt-dau h1 { font-size: 1.2rem; white-space: nowrap; }
   .dt-che .nut { min-height: 2.75rem; padding: 0.2rem 0.6rem; font-size: 0.9rem; white-space: nowrap; }
   .dt-than { display: flex; flex-direction: column; gap: 0.6rem; height: auto; min-height: 0; }
@@ -153,7 +154,7 @@
   .dt-hinh { flex: none; position: sticky; top: 0; z-index: 5; height: 20.5rem; max-height: 55vh; border-width: 2px 0; border-radius: 0; }
   .dt-bang { overflow: visible; padding: 0 0.75rem 1.5rem; }
 }
+@container (max-width: 26rem) { .dt-che-ten { display: none; } .dt-che .nut { padding-inline: 0.8rem; } } /* điện thoại: chỉ ghi 2D, 3D để không bị cắt ở mép phải */
 @media (max-width: 47.99rem) { .trang:has(.do-thi) .noi-dung { padding: 0; } }
 
 html.no-fx .dt-meo { transition: none; }
-@media (prefers-reduced-motion: reduce) { .dt-meo { transition: none; } }

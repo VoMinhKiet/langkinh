@@ -1,10 +1,11 @@
 import { useEffect, useRef } from 'react'
+import { itChuyenDong } from '../../../engine/viewmodels/chuyenDong.ts'
 import { docMauLangKinh, veLangKinh } from './veLangKinh.ts'
 
 const NHIP = 30 // ms giữa hai khung: khối xoay chậm, không cần 60 hình mỗi giây
 const LUC_VONG = 900 // ms để xoay hết một vòng khi bấm
 
-/** Lăng kính 3D lắc nhẹ; mỗi lần `vong` tăng thì xoay thêm một vòng. Cổ điển, tắt hiệu ứng hoặc giảm chuyển động thì đứng yên. */
+/** Lăng kính 3D lắc nhẹ; mỗi lần `vong` tăng thì xoay thêm một vòng. Cổ điển hoặc tắt hiệu ứng thì đứng yên. */
 export function LangKinh3D({ vong }: { vong: number }) {
   const canvas = useRef<HTMLCanvasElement>(null)
   const batDauVong = useRef(-Infinity)
@@ -18,7 +19,6 @@ export function LangKinh3D({ vong }: { vong: number }) {
     const ctx = cv?.getContext('2d')
     if (!cv || !ctx) return
     const goc = document.documentElement
-    const itChuyenDong = matchMedia('(prefers-reduced-motion: reduce)')
     let mau = docMauLangKinh(cv)
     let dung = true
     let hen = 0
@@ -35,7 +35,7 @@ export function LangKinh3D({ vong }: { vong: number }) {
     }
     const lamLai = () => {
       mau = docMauLangKinh(cv)
-      dung = mau.phan || itChuyenDong.matches || goc.classList.contains('no-fx')
+      dung = mau.phan || itChuyenDong()
       truoc = -Infinity
       cancelAnimationFrame(hen)
       hen = requestAnimationFrame(khung)
@@ -45,12 +45,10 @@ export function LangKinh3D({ vong }: { vong: number }) {
     doiGiaoDien.observe(goc, { attributes: true, attributeFilter: ['class', 'data-theme'] })
     const doiCo = new ResizeObserver(lamLai)
     doiCo.observe(cv)
-    itChuyenDong.addEventListener('change', lamLai)
     return () => {
       cancelAnimationFrame(hen)
       doiGiaoDien.disconnect()
       doiCo.disconnect()
-      itChuyenDong.removeEventListener('change', lamLai)
     }
   }, [])
 

@@ -13,7 +13,20 @@
     <title>Lăng Kính – Mô phỏng khoa học vui</title>
   </head>
   <body>
-    <div id="root"></div>
+    <!-- Hiện trong lúc chờ. React vẽ xong thì thay hết phần này; trình duyệt quá cũ không chạy được mã thì dòng thứ hai hiện ra. -->
+    <div id="root">
+      <style>
+        .cho-mo { padding: 30vh 1.5rem 0; font: 600 1.15rem/1.5 system-ui, sans-serif; text-align: center; color: #1f1b4d; }
+        .cho-mo p { max-width: 34rem; margin: 0 auto 0.8rem; opacity: 0; animation: cho-mo 0.3s 0.6s forwards; }
+        .cho-mo .cho-lau { font-weight: 400; animation-delay: 9s; }
+        @keyframes cho-mo { to { opacity: 1; } }
+      </style>
+      <div class="cho-mo">
+        <p>Đang mở Lăng Kính…</p>
+        <p class="cho-lau">Chờ lâu mà chưa thấy gì? Có thể mạng chậm hoặc trình duyệt đã cũ. Bạn cập nhật hoặc mở bằng Chrome, Edge, Cốc Cốc, Firefox hay Safari bản mới nhé.</p>
+        <noscript>Lăng Kính cần JavaScript để chạy mô phỏng. Bạn bật JavaScript trong cài đặt trình duyệt rồi tải lại trang nhé.</noscript>
+      </div>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

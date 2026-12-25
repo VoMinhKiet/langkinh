@@ -41,6 +41,15 @@ export function loadPref<T>(pref: Pref<T>): T {
   return pref.codec.parse(raw)
 }
 
+/** Xóa một khóa mà app không dùng nữa. */
+export function boKhoa(khoa: string): void {
+  try {
+    localStorage.removeItem(khoa)
+  } catch {
+    // Không xóa được thì khóa cũ nằm yên đó, không ai đọc.
+  }
+}
+
 export function savePref<T>(pref: Pref<T>, value: T): void {
   try {
     localStorage.setItem(pref.key, pref.codec.serialize(value))

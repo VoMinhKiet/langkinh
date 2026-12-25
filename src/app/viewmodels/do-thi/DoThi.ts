@@ -1,6 +1,7 @@
 import { cotX, dienTich, keoNam, tiepTuyen, type DienTich, type TiepTuyen } from '../../models/do-thi/congCu.ts'
 import { goKhoi, goPhang } from '../../models/do-thi/go.ts'
 import type { Diem3, DiemNam, Dong, DoThiKhoi, DoThiPhang, GiaTri, HamSo, PhuongTrinh, PTKhoi, PTPhang, ThamSoDT } from '../../models/do-thi/kieu.ts'
+import { itChuyenDong } from '../../../engine/viewmodels/chuyenDong.ts'
 import { banKinhNhin, PT_KHOI, quanHe, tenMatCat, type QuanHe } from '../../models/do-thi/khongGian.ts'
 import { chiaO, duongChung, type Doan, type OMat } from '../../models/do-thi/luoiO.ts'
 import { giaoDiem, PT_PHANG } from '../../models/do-thi/phang.ts'
@@ -37,8 +38,6 @@ export const TOI_DA: Record<Che, number> = { '2': 3, '3': 2 }
 /** Vẽ chậm hơn mức này (ms mỗi khung) thì dùng bản ít ô khi hình đang chuyển động. */
 const CHAM = 24
 const GOC_NHIN = { xoay: 0.5, ngang: 0.36 }
-const hoi = (q: string): boolean => typeof matchMedia === 'function' && matchMedia(q).matches
-const itChuyenDong = (): boolean => hoi('(prefers-reduced-motion: reduce)') || (typeof document !== 'undefined' && document.documentElement.classList.contains('no-fx'))
 const kep = (x: number, a: number, b: number): number => Math.max(a, Math.min(b, x))
 
 const macDinh = (pt: PhuongTrinh<unknown>): GiaTri => Object.fromEntries(pt.ts.map((t) => [t.k, t.mac]))
@@ -650,7 +649,7 @@ export class DoThi {
     this.bao()
   }
   nhacMeo = (): void => {
-    const cham = hoi('(hover: none)')
+    const cham = typeof matchMedia === 'function' && matchMedia('(hover: none)').matches
     const chu = this.che === '3' ? (cham ? 'Kéo để xoay, chụm hai ngón để phóng' : 'Kéo để xoay, lăn chuột để phóng') : this.cacNam.length ? 'Kéo chấm trắng để đổi đồ thị, kéo nền để dời' : 'Kéo để dời, chạm vào đường để đọc tọa độ'
     this.hienMeo(chu, 6000)
   }

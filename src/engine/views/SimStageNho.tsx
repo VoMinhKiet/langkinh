@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import type { AnySimDefinition } from '../models/types.ts'
 import { useRunnerChon } from '../viewmodels/useRunnerUi.ts'
 import { useSimRunner } from '../viewmodels/useSimRunner.ts'
@@ -16,7 +17,7 @@ import { ThanhTia } from './ThanhTia.tsx'
  * nút chạy và "Bước sau" nằm ở đáy trong tầm ngón cái. Xoay ngang thì hình bên trái, phần còn lại bên phải (xem didong.css).
  * Mở hai hình cùng lúc thì không đủ chỗ để ghim: hai hình xếp chồng và cuộn theo trang.
  */
-export function SimStageNho({ def, autoStart = true, tocDo }: { def: AnySimDefinition; autoStart?: boolean; tocDo?: number }) {
+export function SimStageNho({ def, autoStart = true, tocDo, cuoiKiemTra }: { def: AnySimDefinition; autoStart?: boolean; tocDo?: number; cuoiKiemTra?: ReactNode }) {
   const runner = useSimRunner(def, autoStart, tocDo)
   const haiHinh = useRunnerChon(runner, (ui) => ui.haiHinh)
   const buoc = useRunnerChon(runner, (ui) => ui.params.buoc)
@@ -46,7 +47,7 @@ export function SimStageNho({ def, autoStart = true, tocDo }: { def: AnySimDefin
       </div>
 
       <div className="phan-the">
-        <BangTia runner={runner} dk={dk} />
+        <BangTia runner={runner} dk={dk} cuoiKiemTra={cuoiKiemTra} />
       </div>
 
       {(def.mode === 'time' || cacBuoc) && (

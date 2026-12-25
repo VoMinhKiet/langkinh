@@ -5,8 +5,8 @@ import { CON_TRO, type ConTro } from '../../engine/models/giang.ts'
 import { boBaiCodec } from './boBai.ts'
 import { MAU_TIA, tuDoCodec, type MauTia, type MonDo } from './dienMao.ts'
 import { soKhamPhaCodec } from './mucPhanUng.ts'
-import { boolCodec, enumCodec, loadPref, type Pref } from './storage.ts'
-import { daXemCodec, lopCodec, vuaXemCodec, type LopChon } from './trangChu.ts'
+import { boKhoa, boolCodec, enumCodec, loadPref, type Pref } from './storage.ts'
+import { daXongCodec, lopCodec, vuaXemCodec, type LopChon } from './trangChu.ts'
 
 export type Theme = 'sinhdong' | 'codien'
 
@@ -103,8 +103,8 @@ export const PREF_LOP: Pref<LopChon> = { key: 'langkinh.lop', codec: lopCodec }
 /** Mã các bài vừa mở, mới nhất đứng đầu, để trang chủ hiện lối vào lại. */
 export const PREF_VUA_XEM: Pref<string[]> = { key: 'langkinh.vuaXem', codec: vuaXemCodec }
 
-/** Mã các bài đã mở trên máy này, để đánh dấu trên lộ trình ở trang chủ. */
-export const PREF_DA_XEM: Pref<string[]> = { key: 'langkinh.daXem', codec: daXemCodec }
+/** Mã các bài đã tự đóng dấu "Đã xong", để đánh dấu ở trang chủ. */
+export const PREF_DA_XONG: Pref<string[]> = { key: 'langkinh.daXong', codec: daXongCodec }
 
 /** Bộ bài của tôi: mã các bài đã ghim, theo thứ tự sẽ dạy. */
 export const PREF_BO_BAI: Pref<string[]> = { key: 'langkinh.boBai', codec: boBaiCodec }
@@ -114,6 +114,7 @@ export const PREF_SO_KHAM_PHA: Pref<string[]> = { key: 'langkinh.soKhamPha', cod
 
 /** Áp mọi tùy chọn đã lưu lên trang lúc khởi động (trước khi vẽ React, để không bị nháy giao diện). */
 export function applyPreferences(): void {
+  boKhoa('langkinh.daXem') // bản trước tự đánh dấu mọi bài vừa mở ra: bỏ hẳn, không đổi thành dấu "Đã xong"
   applyTheme(loadPref(PREF_THEME))
   applyProjector(loadPref(PREF_PROJECTOR))
   applyEffects(loadPref(PREF_EFFECTS))

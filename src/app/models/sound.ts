@@ -21,7 +21,7 @@ function layCtx(): AudioContext | null {
     (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext
   if (!AC) return null
   ctx ??= new AC()
-  if (ctx.state === 'suspended') void ctx.resume()
+  if (ctx.state !== 'running') void ctx.resume() // iPhone vừa có cuộc gọi hay chuyển app thì ở trạng thái riêng, không phải 'suspended'
   return ctx
 }
 
@@ -135,6 +135,5 @@ export function imDan(giay = 0.35): void {
   setTimeout(() => tong.disconnect(), giay * 1000 + 100)
 }
 
-/** Tiếng bấm: một phím kalimba khẽ. Mở thẻ bài thì cao hơn và ngân lâu hơn nút thường một chút. */
-export const TIENG_NUT: Not = { giong: 'go', hz: 523.25, to: 0.06, dai: 0.35 } // Đô
+/** Mở thẻ bài: một phím kalimba khẽ, ngân lâu hơn tiếng bấm nút một chút. Tiếng bấm nút đi theo thang âm, xem thangAm.ts. */
 export const TIENG_THE_BAI: Not = { giong: 'go', hz: 659.26, to: 0.06, dai: 0.45 } // Mi

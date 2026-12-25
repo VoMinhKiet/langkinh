@@ -75,4 +75,4 @@ const DUOI = '₀₁₂₃₄₅₆₇₈₉'
 /** "Ca(HCO3)2" thành "Ca(HCO₃)₂". */
 export const chiSoDuoi = (ct: string): string => ct.replace(/\d/g, (d) => DUOI[+d]).replace(/\)n(?!\p{L})/gu, ')ₙ')
 /** Câu văn có công thức: viết hoa đầu câu, chữ số đứng sau kí hiệu nguyên tố hoặc ngoặc thành chỉ số dưới. */
-export const chuDep = (cau: string): string => cau.replace(/(?<=[A-Za-z)\]])\d+/g, (d) => chiSoDuoi(d)).replace(/\)n(?!\p{L})/gu, ')ₙ').replace(/^[a-zà-ỹđ]/, (c) => c.toUpperCase())
+export const chuDep = (cau: string): string => cau.replace(/([A-Za-z)\]])(\d+)/g, (_, truoc: string, so: string) => truoc + chiSoDuoi(so)).replace(/\)n(?!\p{L})/gu, ')ₙ').replace(/^[a-zà-ỹđ]/, (c) => c.toUpperCase())

@@ -55,7 +55,7 @@ export function SettingsMenu() {
   const { theme, setTheme } = useTheme()
   const { effects, toggleEffects } = useEffectsMode()
   const { autoPlay, toggleAutoPlay } = useAutoPlay()
-  const { sound, toggleSound, testSound } = useSoundMode()
+  const { sound, toggleSound } = useSoundMode()
   const { projector, toggleProjector } = useProjectorMode()
   const { tocDo, setTocDo } = useTocDo()
   const { conTro, setConTro } = useConTro()
@@ -97,16 +97,8 @@ export function SettingsMenu() {
             <ChonMot ten="Con trỏ trên hình" ghiChu="Phím L để đổi nhanh khi giảng" cac={CON_TRO} dang={conTro} chon={setConTro} lop="dong-con-tro" />
             {/* Màn hình rộng đã có nút này ở đầu trang (xem didong.css). */}
             <BatTat id="nhan-may-chieu" ten="Chế độ máy chiếu" bat={projector} doi={toggleProjector} lop="dong-may-chieu" />
-            <BatTat
-              id="nhan-am-thanh"
-              ten="Âm thanh hiệu ứng"
-              bat={sound}
-              doi={() => {
-                if (!sound) testSound()
-                toggleSound()
-              }}
-            />
-            <BatTat id="nhan-hieu-ung" ten="Hiệu ứng chuyển động" bat={effects} doi={toggleEffects} />
+            <BatTat id="nhan-am-thanh" ten="Âm thanh hiệu ứng" bat={sound} doi={toggleSound} />
+            <BatTat id="nhan-hieu-ung" ten="Hiệu ứng chuyển động" ghiChu="Tắt nếu thấy chóng mặt hoặc máy chậm" bat={effects} doi={toggleEffects} />
             <div className="dong-cai-dat dong-nut">
               <button type="button" className="nut nut-nho nut-bang-phim" onClick={moBangPhim}>
                 <Icon ten="phimTat" /> Phím tắt

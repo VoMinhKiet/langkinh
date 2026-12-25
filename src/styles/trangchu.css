@@ -181,7 +181,8 @@ html.projector .nut.o-lop {
 .the-bai.ke-tiep { outline: 3px solid var(--accent); outline-offset: 1px; }
 .nhan-ke-tiep { position: absolute; inset: auto 0 0; padding: 0.1rem 0; font-size: 0.78rem; font-weight: 800; line-height: 1.2; text-align: center; color: var(--on-accent); background: var(--accent); border-radius: 0 0 calc(var(--radius) * 0.5) calc(var(--radius) * 0.5); }
 .nhan-san { flex: none; display: inline-grid; place-items: center; width: 1.2rem; height: 1.2rem; font-size: 0.8rem; line-height: 1; color: var(--text-h); background: color-mix(in srgb, var(--c-green) 34%, transparent); border-radius: 50%; }
-.dau-da-xem { flex: none; font-weight: 800; color: var(--accent); }
+/* Dấu "Đã xong" người dùng tự đóng ở cuối tab Kiểm tra. */
+.con-dau { flex: none; display: grid; place-items: center; width: 1.25rem; height: 1.25rem; font-size: 0.85rem; color: var(--surface); background: var(--mon-hoahoc-chu); border-radius: 50%; }
 
 html[data-theme='codien'] .nut.o-lop { border-radius: 0.7rem; }
 html[data-theme='codien'] .the-bai { border-left-color: var(--mau-mon); }
@@ -218,4 +219,5 @@ html.projector .hero-noi { text-align: center; }
 }
 
 html[data-theme='codien'] .the-bai.ke-tiep { outline-color: var(--c-yellow); }
-html[data-theme='codien'] .nhan-ke-tiep { color: var(--surface); }
+html[data-theme='codien'] .nhan-ke-tiep { color: var(--paper); }
+html[data-theme='codien'] .con-dau { color: var(--paper); background: var(--paper-accent); }

@@ -47,8 +47,8 @@ html[data-theme='codien'] .nut {
   background: rgba(255, 255, 255, 0.07);
 }
 
-html[data-theme='codien'] .nut:hover {
-  background: var(--hover-bg);
+@media (hover: hover) {
+  html[data-theme='codien'] .nut:where(:hover:not(:disabled)) { background: var(--hover-bg); }
 }
 
 html[data-theme='codien'] .nut[aria-pressed='true'] {

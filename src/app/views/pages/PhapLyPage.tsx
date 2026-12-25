@@ -61,12 +61,12 @@ function GiayPhep() {
 
 /** Tên mục dài chỉ được ngắt dòng sau dấu chấm, không gãy giữa chữ trên điện thoại. */
 function NgatSauCham({ chu }: { chu: string }) {
-  const [dau, ...sau] = chu.split(/(?<=\.)/)
+  const cho = chu.indexOf('.') + 1 || chu.length
   return (
     <>
-      {dau}
+      {chu.slice(0, cho)}
       <wbr />
-      {sau.join('')}
+      {chu.slice(cho)}
     </>
   )
 }

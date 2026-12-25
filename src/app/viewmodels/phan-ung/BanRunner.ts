@@ -1,10 +1,9 @@
+import { itChuyenDong } from '../../../engine/viewmodels/chuyenDong.ts'
 import type { Buoc, Canh } from '../../models/phan-ung/canh.ts'
 
 /** Thời lượng từng đoạn, tính bằng giây: cho chất vào, mỗi phản ứng, và lúc nghỉ giữa hai phản ứng. */
 const THEM = 1.7, PHAN_UNG = 4.4, NGHI = 0.35
 export type Pha = 'cho' | 'dang-chay' | 'xong'
-
-const itChuyenDong = () => document.documentElement.classList.contains('no-fx') || matchMedia('(prefers-reduced-motion: reduce)').matches
 
 /** Khoảng cách giữa hai khung hình khi chỉ có ngọn lửa động đậy (ms), để máy yếu không phải vẽ hết tốc độ. */
 const NHIP_LUA = 40

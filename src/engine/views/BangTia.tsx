@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { buocDeThu, coChinhSo } from '../models/tia.ts'
 import type { SimRunner } from '../viewmodels/SimRunner.ts'
 import { useRunnerChon } from '../viewmodels/useRunnerUi.ts'
@@ -8,8 +9,8 @@ import { Readouts } from './Readouts.tsx'
 import { TimeGraph } from './TimeGraph.tsx'
 import { Tutor } from './Tutor.tsx'
 
-/** Nội dung của tia đang mở, dùng chung cho bảng bên phải (máy tính) và phần dưới hình (điện thoại). */
-export function BangTia({ runner, dk }: { runner: SimRunner; dk: DieuKhienTia }) {
+/** Nội dung của tia đang mở, dùng chung cho bảng bên phải (máy tính) và phần dưới hình (điện thoại). `cuoiKiemTra`: phần app đặt thêm ở cuối tia Kiểm tra. */
+export function BangTia({ runner, dk, cuoiKiemTra }: { runner: SimRunner; dk: DieuKhienTia; cuoiKiemTra?: ReactNode }) {
   const { def } = runner
   const soBuoc = useRunnerChon(runner, (ui) => ui.params.buoc)
   const { tia } = dk
@@ -53,5 +54,10 @@ export function BangTia({ runner, dk }: { runner: SimRunner; dk: DieuKhienTia })
       </>
     )
   }
-  return noiDung
+  return (
+    <>
+      {noiDung}
+      {tia === 'kiemTra' && cuoiKiemTra}
+    </>
+  )
 }

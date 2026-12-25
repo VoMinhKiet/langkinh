@@ -150,9 +150,16 @@ a {
   cursor: pointer;
 }
 
-.nut:hover {
-  background: var(--hover-bg, var(--surface));
-  border-color: var(--accent);
+/* Trình duyệt điện thoại tự phủ một lớp màu lên chỗ vừa chạm, làm mờ chữ đúng lúc nút đổi màu. Nút có cảnh nhấn riêng nên bỏ lớp đó. */
+button, summary, label, .nut, .the-bai { -webkit-tap-highlight-color: transparent; }
+
+/* Rê chuột chỉ đổi nền của nút thường. Phần :hover nằm trong :where() để độ ưu tiên ngang `.nut`: nút đang bật, nút chính, bước đang mở
+   giữ nguyên cặp màu chữ và nền của nó, nếu không chữ trắng rơi lên nền trắng. Máy cảm ứng giữ :hover sau khi chạm nên bỏ qua. */
+@media (hover: hover) {
+  .nut:where(:hover:not(:disabled)) {
+    background: var(--hover-bg, var(--surface));
+    border-color: var(--accent);
+  }
 }
 
 .nut:active {

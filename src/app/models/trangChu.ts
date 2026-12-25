@@ -33,12 +33,13 @@ export const vuaXemCodec: Codec<string[]> = {
 /** Đưa bài vừa mở lên đầu danh sách vừa xem. */
 export const themVuaXem = (ids: readonly string[], id: string): string[] => [id, ...ids.filter((x) => x !== id)].slice(0, SO_BAI_VUA_XEM)
 
-/** Mã các bài đã mở trên máy này, để đánh dấu trên lộ trình. */
-export const daXemCodec: Codec<string[]> = {
+/** Mã các bài người dùng đã tự đóng dấu "Đã xong". Mở bài ra xem thì không tính. */
+export const daXongCodec: Codec<string[]> = {
   parse: (raw) => (raw ?? '').split(',').filter((id) => /^[a-z0-9-]+$/.test(id)).slice(0, 400),
   serialize: (ids) => ids.join(','),
 }
-export const themDaXem = (ids: readonly string[], id: string): string[] => (ids.includes(id) ? [...ids] : [...ids, id])
+/** Đóng dấu cho bài, đang có dấu thì bỏ. */
+export const doiDaXong = (ids: readonly string[], id: string): string[] => (ids.includes(id) ? ids.filter((x) => x !== id) : [...ids, id])
 
 /** Bài hiện trên trang chủ: bỏ bài thử khung. */
 export const baiHienThi = (metas: readonly SimMeta[]): SimMeta[] => metas.filter((m) => !m.an)
@@ -76,17 +77,17 @@ function chiaChang(sims: readonly SimMeta[], theoLop: boolean): Chang[] {
   return [...chang].map(([ten, ds]) => ({ ten, sims: ds }))
 }
 
-/** Bài nên mở tiếp trong một nhóm: bài đầu tiên chưa mở, null khi đã mở hết. */
-export const baiKeTiep = (nhom: NhomBai, daXem: readonly string[]): string | null => {
+/** Bài nên mở tiếp trong một nhóm: bài đầu tiên chưa đóng dấu. Null khi đã xong hết, hoặc khi chưa đóng dấu bài nào thì không nhắc gì. */
+export const baiKeTiep = (nhom: NhomBai, daXong: readonly string[]): string | null => {
   const thuTu = nhom.chang.length > 0 ? nhom.chang.flatMap((c) => c.sims) : nhom.sims
-  return thuTu.find((s) => !daXem.includes(s.id))?.id ?? null
+  return thuTu.some((s) => daXong.includes(s.id)) ? (thuTu.find((s) => !daXong.includes(s.id))?.id ?? null) : null
 }
 
 /** Câu tiến độ của một nhóm. */
-export function loiTienDo(nhom: NhomBai, daXem: readonly string[]): string {
-  const so = nhom.sims.filter((s) => daXem.includes(s.id)).length
+export function loiTienDo(nhom: NhomBai, daXong: readonly string[]): string {
+  const so = nhom.sims.filter((s) => daXong.includes(s.id)).length
   if (so === 0) return `${nhom.sims.length} bài`
-  return so === nhom.sims.length ? `Đã mở cả ${so} bài` : `Đã mở ${so} trong ${nhom.sims.length} bài`
+  return so === nhom.sims.length ? `đã xong cả ${so} bài` : `đã xong ${so} trong ${nhom.sims.length} bài`
 }
 
 function nhomTheo(sims: readonly SimMeta[], ten: (m: SimMeta) => string, coMon: boolean): NhomBai[] {

@@ -8,10 +8,12 @@ import { useRipple } from '../../viewmodels/useRipple.ts'
 import { BangPhimTat } from './BangPhimTat.tsx'
 import { BongBongCongCu } from './BongBongCongCu.tsx'
 import { CapSach } from './CapSach.tsx'
+import { ChanLoi } from './ChanLoi.tsx'
 import { Footer } from './Footer.tsx'
 import { Header } from './Header.tsx'
 import { Intro } from './Intro.tsx'
 import { NenDong } from './NenDong.tsx'
+import { phaoMau } from './phaoMau.ts'
 import { ThongBaoLuuTru } from './ThongBaoLuuTru.tsx'
 import { UpdateToast } from './UpdateToast.tsx'
 
@@ -25,7 +27,7 @@ export function Layout() {
   const dangXemBai = pathname.startsWith('/bai/')
   const thongBao = !dangChieuIntro && <ThongBaoLuuTru key={`thong-bao-${lanXoa}`} sauKhiDong={toiNoiDung} />
   useRipple()
-  usePressSound()
+  usePressSound(phaoMau)
 
   return (
     <>
@@ -45,7 +47,9 @@ export function Layout() {
         <main ref={noiDungRef} className="noi-dung" tabIndex={-1}>
           {/* key theo đường dẫn: đổi trang thì phát lại hiệu ứng chuyển trang. */}
           <div key={pathname} className="trang-vao">
-            <Outlet />
+            <ChanLoi>
+              <Outlet />
+            </ChanLoi>
           </div>
         </main>
         {dangXemBai && thongBao}

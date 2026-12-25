@@ -126,13 +126,11 @@ html[data-theme='codien'] .khoi-goc .dau-chon { color: var(--text-h); }
   .gat::after { background: ButtonText; }
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  :root:not(.no-fx) .gat { transition: background 0.2s; }
-  :root:not(.no-fx) .gat::after { transition: transform 0.22s cubic-bezier(0.3, 1.5, 0.5, 1); }
-  :root:not(.no-fx) :is(.hat-mau, .chon-gd button, .do-tren-ke) { transition: transform 0.2s cubic-bezier(0.3, 1.7, 0.5, 1), box-shadow 0.2s; }
-  :root:not(.no-fx) .vach-sang { transition: opacity 0.2s; }
-  :root:not(.no-fx) .mon-do:hover .do-tren-ke { transform: translateY(-3px) rotate(-4deg); }
-  :root:not(.no-fx) :is(.hat-mau[aria-pressed='false'], .chon-gd button):hover { transform: translateY(-3px); }
-  :root:not(.no-fx) .guong-lang .mascot-do { transform-box: fill-box; transform-origin: center; animation: mac-do 0.45s cubic-bezier(0.3, 1.6, 0.5, 1); }
-}
+:root:not(.no-fx) .gat { transition: background 0.2s; }
+:root:not(.no-fx) .gat::after { transition: transform 0.22s cubic-bezier(0.3, 1.5, 0.5, 1); }
+:root:not(.no-fx) :is(.hat-mau, .chon-gd button, .do-tren-ke) { transition: transform 0.2s cubic-bezier(0.3, 1.7, 0.5, 1), box-shadow 0.2s; }
+:root:not(.no-fx) .vach-sang { transition: opacity 0.2s; }
+:root:not(.no-fx) .mon-do:hover .do-tren-ke { transform: translateY(-3px) rotate(-4deg); }
+:root:not(.no-fx) :is(.hat-mau[aria-pressed='false'], .chon-gd button):hover { transform: translateY(-3px); }
+:root:not(.no-fx) .guong-lang .mascot-do { transform-box: fill-box; transform-origin: center; animation: mac-do 0.45s cubic-bezier(0.3, 1.6, 0.5, 1); }
 @keyframes mac-do { from { transform: translateY(-0.8rem) rotate(-8deg) scale(1.2); opacity: 0; } }

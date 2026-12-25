@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import type { MonHoc } from '../../engine/models/types.ts'
-import { PREF_DA_XEM, PREF_LOP, PREF_VUA_XEM } from '../models/preferences.ts'
+import { PREF_DA_XONG, PREF_LOP, PREF_VUA_XEM } from '../models/preferences.ts'
 import { catalog } from '../models/registry.ts'
 import { loadPref } from '../models/storage.ts'
 import { baiHienThi, CAC_CAP, monCuaLop, nhacBanNhap, nhomBai, timBai, type LopChon } from '../models/trangChu.ts'
@@ -51,10 +51,10 @@ export function useTrangChu() {
   const nhom = useMemo(() => (dangTim ? timBai(METAS, tuKhoa, lop) : nhomBai(METAS, lop, monDung)), [dangTim, tuKhoa, lop, monDung])
   const vuaXem = useMemo(() => loadPref(PREF_VUA_XEM).flatMap((id) => METAS.find((m) => m.id === id) ?? []), [])
 
-  const daXem = useMemo(() => loadPref(PREF_DA_XEM), [])
+  const daXong = useMemo(() => loadPref(PREF_DA_XONG), [])
 
   return {
-    daXem,
+    daXong,
     tongSoBai: METAS.length,
     nhacNhap: nhacBanNhap(METAS),
     /** Chỉ ghi nhãn "Bản nháp" trên từng bài khi có bài đã duyệt nằm lẫn. */

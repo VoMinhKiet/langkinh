@@ -114,14 +114,12 @@ html.projector .sang-bai > :is(a, .sang-bai-het) { height: 1.7rem; }
   .sang-bai-sau span { display: none; }
   .sang-bai > :is(a, .sang-bai-het), .sang-bai > a.sang-bai-sau { height: 2.3rem; padding: 0 0.45rem; }
 }
-@media (prefers-reduced-motion: no-preference) {
-  :root:not(.no-fx):not([data-theme='codien']) {
-    .nut-ghim .ic, .cap-nut { transition: transform 0.25s cubic-bezier(0.3, 1.8, 0.5, 1); }
-    .cap-nut:hover { transform: translateY(-3px); }
-    .cap-sach { animation: cap-vao 0.4s cubic-bezier(0.3, 1.5, 0.5, 1); }
-    .cap-bang { animation: cap-mo 0.22s cubic-bezier(0.3, 1.4, 0.5, 1); }
-    .dang-xep li:not(.dang-keo) { transition: transform 0.15s; }
-  }
+:root:not(.no-fx):not([data-theme='codien']) {
+  .nut-ghim .ic, .cap-nut { transition: transform 0.25s cubic-bezier(0.3, 1.8, 0.5, 1); }
+  .cap-nut:hover { transform: translateY(-3px); }
+  .cap-sach { animation: cap-vao 0.4s cubic-bezier(0.3, 1.5, 0.5, 1); }
+  .cap-bang { animation: cap-mo 0.22s cubic-bezier(0.3, 1.4, 0.5, 1); }
+  .dang-xep li:not(.dang-keo) { transition: transform 0.15s; }
 }
 @keyframes cap-vao { from { transform: translateY(7rem); } }
 @keyframes cap-mo { from { opacity: 0; transform: scale(0.5); } }

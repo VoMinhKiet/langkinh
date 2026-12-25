@@ -4,6 +4,7 @@ import { Icon } from '../../../engine/views/Icon.tsx'
 import { Mascot } from '../../../engine/views/Mascot.tsx'
 import { KE_TU, MAU_TIA } from '../../models/dienMao.ts'
 import { useDienMao } from '../../viewmodels/useDienMao.ts'
+import { pha } from './phaMau.ts'
 
 const NGOI_SAO = 'M67 -1l4 8 9 1-6.5 6 1.5 9-8-4-8 4 1.5-9-6.5-6 9-1z'
 
@@ -62,7 +63,7 @@ export function DienMao() {
       <div className={mauTia === 'goc' ? 'quat-tia du-mau' : 'quat-tia'} role="group" aria-labelledby="nhan-mau-tia">
         <svg className="tia-sang" viewBox="0 0 700 106" preserveAspectRatio="none" aria-hidden="true" focusable="false">
           <path d="M0 10L336 27V39L0 27Z" fill="var(--c-yellow)" opacity="0.55" />
-          <path d="M0 14L336 30V36L0 23Z" fill="color-mix(in srgb, var(--c-yellow) 30%, var(--sang))" />
+          <path d="M0 14L336 30V36L0 23Z" fill={pha('var(--c-yellow)', 30, 'var(--sang)')} />
           {BAY_MAU.map((m, i) => (
             <path key={m.id} className={m.id === mauTia ? 'vach-sang dang-chon' : 'vach-sang'} data-mau={m.id} d={`M${330 + i * 6} 48L${i * 100 + 26} 90H${i * 100 + 74}L${336 + i * 6} 48Z`} />
           ))}

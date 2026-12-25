@@ -138,7 +138,7 @@ export function HomePage() {
           <ul className="luoi-bai">
             {tc.vuaXem.map((s) => (
               <li key={s.id}>
-                <DongBai meta={s} nhan={nhanThe(s, true)} ghiNhanNhap={tc.ghiNhanNhap} daGhim={boBai.includes(s.id)} ghim={ghim} />
+                <DongBai meta={s} nhan={nhanThe(s, true)} ghiNhanNhap={tc.ghiNhanNhap} daXong={tc.daXong.includes(s.id)} daGhim={boBai.includes(s.id)} ghim={ghim} />
               </li>
             ))}
           </ul>
@@ -162,17 +162,17 @@ export function HomePage() {
               {n.chang.length > 0 && (
                 <span className="tien-do">
                   {n.sims.some((s) => s.coSan) && <><span className="nhan-san"><Icon ten="sanTao" /></span> có sân sáng tạo<span aria-hidden="true"> · </span></>}
-                  {loiTienDo(n, tc.daXem)}
+                  {loiTienDo(n, tc.daXong)}
                 </span>
               )}
             </h2>
             {n.chang.length > 0 ? (
-              <LoTrinh nhom={n} daXem={tc.daXem} ghiNhanNhap={tc.ghiNhanNhap} boBai={boBai} ghim={ghim} />
+              <LoTrinh nhom={n} daXong={tc.daXong} ghiNhanNhap={tc.ghiNhanNhap} boBai={boBai} ghim={ghim} />
             ) : (
             <ul className="luoi-bai">
               {n.sims.map((s) => (
                 <li key={s.id}>
-                  <DongBai meta={s} nhan={nhanThe(s, dangTim || (lop === 'moi-lop' && mon === null))} ghiNhanNhap={tc.ghiNhanNhap} daGhim={boBai.includes(s.id)} ghim={ghim} />
+                  <DongBai meta={s} nhan={nhanThe(s, dangTim || (lop === 'moi-lop' && mon === null))} ghiNhanNhap={tc.ghiNhanNhap} daXong={tc.daXong.includes(s.id)} daGhim={boBai.includes(s.id)} ghim={ghim} />
                 </li>
               ))}
             </ul>

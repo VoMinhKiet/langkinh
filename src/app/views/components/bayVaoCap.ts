@@ -1,7 +1,8 @@
+import { itChuyenDong } from '../../../engine/viewmodels/chuyenDong.ts'
+
 /** Hình nhỏ của thẻ bài bay một vòng cung vào cặp sách. Giao diện đứng yên thì thôi. */
 export function bayVaoCap(nutGhim: HTMLElement): void {
-  const goc = document.documentElement
-  if (goc.classList.contains('no-fx') || goc.dataset.theme === 'codien' || matchMedia('(prefers-reduced-motion: reduce)').matches) return
+  if (itChuyenDong() || document.documentElement.dataset.theme === 'codien') return
   const hinh = nutGhim.closest('li')?.querySelector<HTMLElement>('.the-bai-hinh')
   if (!hinh) return
   // Bài đầu tiên của bộ: chờ một khung hình cho cặp sách hiện ra.

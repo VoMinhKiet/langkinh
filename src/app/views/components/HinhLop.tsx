@@ -1,5 +1,4 @@
-/** Pha hai màu CSS: `phan` phần trăm màu `a`, còn lại màu `b`. */
-const pha = (a: string, phan: number, b: string) => `color-mix(in srgb, ${a} ${phan}%, ${b})`
+import { pha } from './phaMau.ts'
 
 /**
  * Hình trang trí trên ô chọn lớp: một cái cây lớn dần theo lớp, từ mầm trong chậu (lớp 6) tới cây phượng đội mũ tốt nghiệp (lớp 12).

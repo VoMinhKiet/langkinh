@@ -13,6 +13,7 @@ import { useProjectorMode } from '../../viewmodels/useProjectorMode.ts'
 import { useSim, type SimLoad } from '../../viewmodels/useSim.ts'
 import { useTieuDeTrang } from '../../viewmodels/useTieuDeTrang.ts'
 import { useVuaXem } from '../../viewmodels/useVuaXem.ts'
+import { DongDau } from '../components/DongDau.tsx'
 import { NutMayChieu } from '../components/NutMayChieu.tsx'
 import { SangBai } from '../components/SangBai.tsx'
 import { SettingsMenu } from '../components/SettingsMenu.tsx'
@@ -67,7 +68,11 @@ function NoiDungBai({ sim, autoPlay }: { sim: Exclude<SimLoad, { status: 'khong-
       )}
       {sim.status === 'san-sang' && (
         <GiangContext value={giang}>
-          {nho ? <SimStageNho key={sim.def.id} def={sim.def} autoStart={autoPlay} tocDo={+tocDo} /> : <SimStage key={sim.def.id} def={sim.def} autoStart={autoPlay} tocDo={+tocDo} moBang={!projector} />}
+          {nho ? (
+            <SimStageNho key={sim.def.id} def={sim.def} autoStart={autoPlay} tocDo={+tocDo} cuoiKiemTra={<DongDau id={id} />} />
+          ) : (
+            <SimStage key={sim.def.id} def={sim.def} autoStart={autoPlay} tocDo={+tocDo} moBang={!projector} cuoiKiemTra={<DongDau id={id} />} />
+          )}
         </GiangContext>
       )}
     </>

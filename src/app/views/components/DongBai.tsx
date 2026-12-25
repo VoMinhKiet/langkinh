@@ -9,7 +9,8 @@ interface Props {
   /** Nhãn phía trên tên bài: số bài trong SGK, có thể kèm môn và lớp. */
   nhan: string
   ghiNhanNhap: boolean
-  daXem?: boolean
+  /** Người dùng đã tự đóng dấu "Đã xong". */
+  daXong: boolean
   keTiep?: boolean
   /** Bài đang nằm trong Bộ bài của tôi. */
   daGhim: boolean
@@ -17,7 +18,7 @@ interface Props {
 }
 
 /** Một bài trong danh sách (đặt trong <li>): hình nhỏ bên trái, số bài SGK và tên bài, nút ghim ở góc. Mọi thẻ cao bằng nhau (xem trangchu.css). */
-export function DongBai({ meta, nhan, ghiNhanNhap, daXem, keTiep, daGhim, ghim }: Props) {
+export function DongBai({ meta, nhan, ghiNhanNhap, daXong, keTiep, daGhim, ghim }: Props) {
   const tenGhim = daGhim ? 'Bỏ khỏi bộ bài' : 'Ghim vào bộ bài'
   return (
     <>
@@ -36,7 +37,7 @@ export function DongBai({ meta, nhan, ghiNhanNhap, daXem, keTiep, daGhim, ghim }
             <span className="the-bai-so">{nhan}</span>
             {ghiNhanNhap && meta.chuaDuyet && <span role="img" aria-label="Bản nháp" title="Bản nháp"><Icon ten="banNhap" /></span>}
             {meta.coSan && <span className="nhan-san" role="img" aria-label="Có sân sáng tạo" title="Có sân sáng tạo"><Icon ten="sanTao" /></span>}
-            {daXem && <span className="dau-da-xem" role="img" aria-label="Đã mở" title="Đã mở"><Icon ten="dung" /></span>}
+            {daXong && <span className="con-dau" role="img" aria-label="Đã xong" title="Đã xong"><Icon ten="dung" /></span>}
           </span>
           <strong>{meta.title}</strong>
         </span>

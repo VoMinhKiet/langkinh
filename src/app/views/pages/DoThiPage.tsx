@@ -9,7 +9,7 @@ import { CongThuc, ThanhTruot } from '../do-thi/CongThuc.tsx'
 import { HinhDoThi } from '../do-thi/HinhDoThi.tsx'
 import { KhoPhuongTrinh } from '../do-thi/KhoPhuongTrinh.tsx'
 
-const CHE = [{ che: '2', icon: 'truc2d', ten: 'Phẳng 2D' }, { che: '3', icon: 'truc3d', ten: 'Không gian 3D' }] as const
+const CHE = [{ che: '2', icon: 'truc2d', ten: 'Phẳng', chieu: '2D' }, { che: '3', icon: 'truc3d', ten: 'Không gian', chieu: '3D' }] as const
 
 /** Công cụ vẽ đồ thị phẳng và hình không gian: chọn phương trình, đổi tham số, xem hình. Dùng chung cho mọi lớp. */
 export default function DoThiPage() {
@@ -38,8 +38,10 @@ export default function DoThiPage() {
         <Link to="/" className="nut nut-nho" aria-label="Về trang chủ"><Icon ten="trai" /> <span className="dt-ve-chu">Trang chủ</span></Link>
         <h1>Đồ thị</h1>
         <div className="nhom-nut dt-che" role="group" aria-label="Loại đồ thị">
-          {CHE.map(({ che, icon, ten }) => (
-            <button key={che} type="button" className="nut nut-nho" aria-pressed={dt.che === che} onClick={() => dt.doiChe(che)}><Icon ten={icon} /> {ten}</button>
+          {CHE.map(({ che, icon, ten, chieu }) => (
+            <button key={che} type="button" className="nut nut-nho" aria-label={`${ten} ${chieu}`} aria-pressed={dt.che === che} onClick={() => dt.doiChe(che)}>
+              <Icon ten={icon} /> <span className="dt-che-ten">{ten}</span> {chieu}
+            </button>
           ))}
         </div>
       </div>

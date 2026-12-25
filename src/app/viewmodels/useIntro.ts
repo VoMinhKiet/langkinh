@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type RefObject } from 'react'
+import { itChuyenDong } from '../../engine/viewmodels/chuyenDong.ts'
 import { readThemeColor } from '../../engine/viewmodels/readThemeColor.ts'
 import { canhLuc, HINH_CUOI, introStore, MOC } from '../models/intro.ts'
 import { NHAC_INTRO } from '../models/nhacIntro.ts'
@@ -10,6 +11,12 @@ const RA_MS = 350
 const DIEM_ANH_TOI_DA = 2.2e6
 /** Các thời điểm vẽ nháp trước khi chiếu, để trình duyệt nạp sẵn phông chữ và hiệu ứng, lần chiếu đầu không khựng. */
 const VE_NHAP = [0.5, 2, 3.5, 4.8, 5.2, 7, 8.4, 9, 9.7, 10.4, 10.9, 11.4, 11.8, 12.3, 13.5]
+/** Vẽ nháp nhiều nhất ngần này ms rồi chiếu luôn: máy yếu mà nháp cho hết thì phải nhìn màn hình trống gần chục giây. */
+const NHAP_TOI_DA = 600
+/** Mỗi khung hình phim tiến nhiều nhất ngần này giây. Máy chậm vẫn theo kịp giờ thật; chuyển sang thẻ khác rồi quay lại thì chiếu tiếp, không nhảy cóc. */
+const KHUNG_TOI_DA = 0.25
+/** Ngần này khung liền nhau đều chậm hơn mức trên thì thôi chiếu, hiện luôn hình cuối. */
+const KHUNG_QUA_CHAM = 8
 
 /** Phần vẽ do view đưa vào: `nap` đọc bảng màu, `khung` vẽ hình ở giây thứ t. */
 export interface PhimIntro {
@@ -17,19 +24,14 @@ export interface PhimIntro {
   khung(ctx: CanvasRenderingContext2D, rong: number, cao: number, t: number, phan: boolean): void
 }
 
-/** Phần giới thiệu có được chuyển động không: không nếu đã tắt hiệu ứng hoặc máy bật "giảm chuyển động". Cổ điển vẫn được, xem fx.css. */
-function choPhepChuyenDong(): boolean {
-  if (document.documentElement.classList.contains('no-fx')) return false
-  return !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
-}
-
 /**
- * Tự hạ độ nét khi máy vẽ không kịp: xem trung vị của 12 khung một, chậm hơn ~48 khung/giây thì vẽ thưa lại.
+ * Tự hạ độ nét khi máy vẽ không kịp: xem trung vị của 12 khung một (máy rất chậm thì 5 khung), chậm hơn ~48 khung/giây thì vẽ thưa lại.
  * Dùng trung vị để một lần khựng do chương trình khác không làm hình mờ đi.
  */
 class DoNet {
   tiLe = 1
   private mau: number[] = []
+  private tong = 0
   private cho = 3
   /** Báo thời gian của khung vừa rồi (ms). Trả về true nếu vừa hạ độ nét. */
   them(ms: number): boolean {
@@ -38,9 +40,11 @@ class DoNet {
       return false
     }
     this.mau.push(ms)
-    if (this.mau.length < 12) return false
-    const giua = this.mau.sort((a, b) => a - b)[6]
+    this.tong += ms
+    if (this.mau.length < (this.tong > 400 ? 5 : 12)) return false
+    const giua = this.mau.sort((a, b) => a - b)[this.mau.length >> 1]
     this.mau = []
+    this.tong = 0
     if (giua <= 21 || this.tiLe <= 0.42) return false
     this.tiLe *= giua > 36 ? 0.6 : 0.8
     this.cho = 3
@@ -51,6 +55,7 @@ class DoNet {
 /**
  * Chiếu phim giới thiệu lên canvas rồi dừng ở màn hình cuối (hình vẫn sống, không tự đóng), phát tiếng nhẹ,
  * nhận Esc để bỏ qua, và dọn hết khi kết thúc hoặc khi component bị gỡ.
+ * Phim không bao giờ được chặn đường vào app: máy không vẽ được thì bỏ qua phim, vẽ quá chậm thì tới thẳng hình cuối.
  */
 export function useIntro(phim: PhimIntro): {
   scene: 0 | 1 | 2 | 3
@@ -81,13 +86,19 @@ export function useIntro(phim: PhimIntro): {
 
   useEffect(() => {
     const canvas = canvasRef.current
-    const ctx = canvas?.getContext('2d', { alpha: false })
-    if (!canvas || !ctx) return
-    const dong = choPhepChuyenDong()
+    if (!canvas) return
+    const ctx = canvas.getContext('2d', { alpha: false })
+    if (!ctx) {
+      introStore.finish()
+      return
+    }
     const net = new DoNet()
-    const nhap = dong ? [...VE_NHAP] : []
-    let t = dong ? 0 : HINH_CUOI
+    const nhap = [...VE_NHAP]
+    let dungYen = itChuyenDong()
+    let t = 0
+    let dau = 0
     let truoc = 0
+    let cham = 0
     let raf = 0
     let tieng = 0
 
@@ -97,12 +108,35 @@ export function useIntro(phim: PhimIntro): {
       canvas.width = Math.max(1, Math.round(width * ti))
       canvas.height = Math.max(1, Math.round(height * ti))
     }
-    const ve = (luc: number) => phim.khung(ctx, canvas.width, canvas.height, luc, document.documentElement.dataset.theme === 'codien')
+    /** Vẽ một khung. Trả về false nếu máy không vẽ được: đóng phim, vào thẳng app. */
+    const ve = (luc: number): boolean => {
+      try {
+        phim.khung(ctx, canvas.width, canvas.height, luc, document.documentElement.dataset.theme === 'codien')
+        return true
+      } catch (loi) {
+        console.warn('Không chiếu được phần giới thiệu, vào thẳng app.', loi)
+        cancelAnimationFrame(raf)
+        introStore.finish()
+        return false
+      }
+    }
+
+    /** Hiện hình cuối đứng yên: khi đã tắt hiệu ứng, hoặc khi máy vẽ quá chậm. */
+    const hinhCuoi = () => {
+      dungYen = true
+      cancelAnimationFrame(raf)
+      t = HINH_CUOI
+      if (!ve(t)) return
+      setSanSang(true)
+      setScene(3)
+      setXong(true)
+    }
 
     const buoc = (gio: number) => {
       raf = requestAnimationFrame(buoc)
+      dau ||= gio
       const luc = nhap.shift()
-      if (luc !== undefined) {
+      if (luc !== undefined && gio - dau < NHAP_TOI_DA) {
         ve(luc)
         return
       }
@@ -110,10 +144,16 @@ export function useIntro(phim: PhimIntro): {
         truoc = gio
         setSanSang(true)
       }
-      if (net.them(gio - truoc)) doCo()
-      t += Math.min(0.05, (gio - truoc) / 1000) // chuyển sang thẻ khác rồi quay lại thì chiếu tiếp, không nhảy cóc
+      const khung = (gio - truoc) / 1000
       truoc = gio
-      ve(t)
+      if (net.them(khung * 1000)) doCo()
+      cham = khung > KHUNG_TOI_DA ? cham + 1 : 0
+      if (cham >= KHUNG_QUA_CHAM) {
+        hinhCuoi()
+        return
+      }
+      t += Math.min(KHUNG_TOI_DA, khung)
+      if (!ve(t)) return
       while (tieng < NHAC_INTRO.length && t >= NHAC_INTRO[tieng][0]) {
         if (document.documentElement.dataset.sound === 'on' && !doneRef.current) phatNot(NHAC_INTRO[tieng][1])
         tieng++
@@ -126,19 +166,10 @@ export function useIntro(phim: PhimIntro): {
     doCo()
     const theoCo = new ResizeObserver(() => {
       doCo()
-      if (!dong) ve(t)
+      if (dungYen) ve(t)
     })
     theoCo.observe(canvas)
-    raf = requestAnimationFrame(
-      dong
-        ? buoc
-        : () => {
-            ve(t)
-            setSanSang(true)
-            setScene(3)
-            setXong(true)
-          },
-    )
+    raf = requestAnimationFrame(dungYen ? hinhCuoi : buoc)
     return () => {
       cancelAnimationFrame(raf)
       theoCo.disconnect()

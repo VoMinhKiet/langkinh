@@ -1,6 +1,7 @@
 import { useContext, useEffect, useRef, useSyncExternalStore, type RefObject } from 'react'
 import { MAU_BUT, type DiemLaser, type MucBut, type Net } from '../models/giang.ts'
 import type { ButUi, ButVe } from './ButVe.ts'
+import { itChuyenDong } from './chuyenDong.ts'
 import { GiangContext } from './giangContext.ts'
 import { readThemeColor } from './readThemeColor.ts'
 
@@ -22,7 +23,6 @@ export function useButUi(but: ButVe | null): ButUi {
 
 const donVi = () => parseFloat(getComputedStyle(document.documentElement).fontSize) || 16
 const docMuc = (el: Element): MucBut => ({ ...(Object.fromEntries(MAU_BUT.map((m) => [m.id, readThemeColor(m.id, el)])) as Omit<MucBut, 'vien'>), vien: readThemeColor('surface', el) })
-const itChuyenDong = () => document.documentElement.classList.contains('no-fx') || matchMedia('(prefers-reduced-motion: reduce)').matches
 
 /**
  * Lớp phủ trên hình khi giảng: bút vẽ, chấm laser hoặc đèn pin. Laser và đèn pin chỉ đi theo chuột, không chặn thao tác nào nên vẫn kéo được vật trên hình.

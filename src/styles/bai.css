@@ -184,5 +184,12 @@
 .hang-nut { display: flex; flex-wrap: wrap; gap: 0.5rem; }
 .moi-thu { padding: 0.7rem 0.9rem; background: color-mix(in srgb, var(--c-yellow) 18%, var(--surface)); border: 2px solid var(--border); border-radius: var(--radius); }
 .moi-thu p { margin: 0 0 0.5rem; }
+/* Ô đóng dấu "Đã xong" ở cuối tab Kiểm tra: con dấu mộc nằm nghiêng, vừa đóng thì dập xuống. */
+.dong-dau { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem; padding: 0.7rem 0.75rem; background: color-mix(in srgb, var(--c-green) 14%, var(--surface)); border: 2px solid var(--border); border-radius: var(--radius); }
+.dong-dau p { margin: 0; font-weight: 700; color: var(--text-h); }
+.dong-dau .nut { box-shadow: none; }
+.dau-to { display: inline-block; padding: 0.2rem 0.7rem; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; color: var(--mon-hoahoc-chu); border: 3px solid; border-radius: 0.5rem; transform: rotate(-7deg); }
+:root:not(.no-fx) .dau-to.vua-dong { animation: dong-dau 0.32s cubic-bezier(0.2, 1.3, 0.4, 1); }
+@keyframes dong-dau { from { opacity: 0; transform: rotate(-18deg) scale(2.4); } }
 .ban .ten-hinh { top: 0.7rem; left: 0.7rem; }
 .ban .o-hinh .nut-goc-nhin { top: 0.6rem; right: 0.6rem; box-shadow: none; }

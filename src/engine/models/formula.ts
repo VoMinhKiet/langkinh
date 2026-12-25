@@ -240,7 +240,8 @@ export function chenCongThuc(markdown: string): string {
   const xuLyNgoaiCode = (text: string): string =>
     text
       .replace(/\$\$([\s\S]+?)\$\$/g, (_m, c: string) => veCongThuc(c.replace(/\n/g, ' '), true))
-      .replace(/(?<![\\$])\$(?![\s$])([^$\n]+?)(?<![\s\\])\$(?!\$)/g, (_m, c: string) => veCongThuc(c))
+      // Ký tự đứng trước $ được bắt lại rồi trả về chỗ cũ, vì Safari trước 16.4 không đọc được (?<!...).
+      .replace(/(^|[^\\$])\$(?![\s$])([^$\n]*?[^$\s\\])\$(?!\$)/g, (_m, truoc: string, c: string) => truoc + veCongThuc(c))
       .replace(/\\\$/g, '$')
 
   const xa = () => {

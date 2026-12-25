@@ -1,6 +1,7 @@
 import react from '@vitejs/plugin-react'
 import { VitePWA } from 'vite-plugin-pwa'
 import { defineConfig } from 'vitest/config'
+import { cssMayCu } from './cssMayCu.ts'
 
 // Đường dẫn gốc của trang. Mặc định '/langkinh/' (GitHub Pages: https://<tài khoản>.github.io/langkinh/).
 // Đổi hosting thì chỉ cần đặt biến môi trường VITE_BASE (vd VITE_BASE=/ khi chạy trên tên miền riêng),
@@ -10,6 +11,9 @@ const base = process.env.VITE_BASE ?? '/langkinh/'
 // https://vite.dev/config/
 export default defineConfig({
   base,
+  // Chạy được trên iPhone dừng ở iOS 15 và máy Windows 7 (Chrome dừng ở 109). Hàm còn thiếu thì vá trong src/vaTrinhDuyet.ts, CSS còn thiếu thì cssMayCu lo.
+  build: { target: ['chrome88', 'edge88', 'firefox78', 'safari14'] },
+  css: { postcss: { plugins: [cssMayCu] } },
   plugins: [
     react(),
     VitePWA({

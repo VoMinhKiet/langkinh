@@ -128,20 +128,18 @@ html[data-theme='codien'] {
   .gy-ten { padding-inline: 0.3rem; font-size: 0.82rem; }
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  :root:not(.no-fx):not([data-theme='codien']) {
-    .bang-gop-y { animation: gy-mo 0.22s cubic-bezier(0.3, 1.4, 0.5, 1); }
-    .gy-lang { transition: transform 0.28s cubic-bezier(0.34, 1.7, 0.5, 1); }
-    .gy-quat { transition: opacity 0.2s, transform 0.35s cubic-bezier(0.3, 1.5, 0.5, 1); }
-    .gy-nam-mat[data-lac] { animation: gy-lac 0.35s; }
-    .gy-thu { animation: gy-thu-bay 0.9s cubic-bezier(0.5, 0, 0.3, 1) both; }
-    .gy-cam-on .gy-lang { animation: gy-nhan-thu 0.5s 0.75s cubic-bezier(0.34, 1.7, 0.5, 1); }
-    .gy-cam-on .gy-quat { animation: gy-toa 0.5s 0.85s cubic-bezier(0.3, 1.5, 0.5, 1) backwards; }
-    .gy-loi-cam-on { animation: gy-hien 0.3s 1s backwards; }
-    @media (hover: hover) {
-      .gy-nam-mat label:hover input:not(:checked) ~ .gy-lang { transform: translateY(-4px); }
-      .gy-y:hover { transform: translateY(-1px); }
-    }
+:root:not(.no-fx):not([data-theme='codien']) {
+  .bang-gop-y { animation: gy-mo 0.22s cubic-bezier(0.3, 1.4, 0.5, 1); }
+  .gy-lang { transition: transform 0.28s cubic-bezier(0.34, 1.7, 0.5, 1); }
+  .gy-quat { transition: opacity 0.2s, transform 0.35s cubic-bezier(0.3, 1.5, 0.5, 1); }
+  .gy-nam-mat[data-lac] { animation: gy-lac 0.35s; }
+  .gy-thu { animation: gy-thu-bay 0.9s cubic-bezier(0.5, 0, 0.3, 1) both; }
+  .gy-cam-on .gy-lang { animation: gy-nhan-thu 0.5s 0.75s cubic-bezier(0.34, 1.7, 0.5, 1); }
+  .gy-cam-on .gy-quat { animation: gy-toa 0.5s 0.85s cubic-bezier(0.3, 1.5, 0.5, 1) backwards; }
+  .gy-loi-cam-on { animation: gy-hien 0.3s 1s backwards; }
+  @media (hover: hover) {
+    .gy-nam-mat label:hover input:not(:checked) ~ .gy-lang { transform: translateY(-4px); }
+    .gy-y:hover { transform: translateY(-1px); }
   }
 }
 @keyframes gy-mo { from { opacity: 0; transform: scale(0.92) translateY(-0.5rem); } }

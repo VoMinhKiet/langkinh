@@ -91,7 +91,7 @@ Các bài Tin gồm thuật toán, bảng tính, Python, SQL, HTML và CSS, mạ
 
 **Dùng khi không có mạng.** Mở app một lần khi có mạng và chờ thông báo "Đã sẵn sàng dùng khi mất mạng". Lớp học mạng yếu thì nên mở trước ở nhà.
 
-**Trình duyệt.** App chạy trên trình duyệt đời mới. Hiện mới được thử kỹ trên Microsoft Edge, gặp lỗi ở trình duyệt khác thì báo giúp.
+**Trình duyệt.** App chạy trên Chrome, Edge, Cốc Cốc, Firefox và Safari. Cả 100 bài đã được chạy thử trên Edge, Firefox và WebKit (nhân của Safari), ở cỡ máy tính và cỡ điện thoại. Máy đời cũ như iPhone dừng ở iOS 15 hay Windows 7 dùng Chrome 109 có phần dự phòng riêng nhưng chưa thử được trên máy thật, gặp lỗi thì báo giúp.
 
 ## Góp ý
 
@@ -107,7 +107,7 @@ Thầy cô đã dùng bài nào trong tiết dạy cũng rất nên kể lại, 
 
 - App không có tài khoản, không hỏi tên, email hay trường.
 - Không có quảng cáo, không có công cụ theo dõi người dùng, không đặt cookie.
-- App nhớ vài lựa chọn (lớp, giao diện, ba bài mở gần nhất) ngay trên trình duyệt và không gửi đi đâu. Xem và xóa được trong Cài đặt.
+- App nhớ vài lựa chọn (lớp, giao diện, ba bài mở gần nhất, các bài đã tự đóng dấu xong) ngay trên trình duyệt và không gửi đi đâu. Xem và xóa được trong Cài đặt.
 - Form Góp ý ở đầu trang chỉ gửi khi người dùng bấm gửi, không hỏi tên. Câu trả lời lưu trong Google Biểu mẫu.
 - Trang web đặt ở GitHub Pages, nơi GitHub ghi lại địa chỉ IP của người truy cập vì lý do an ninh.
 

@@ -2,6 +2,7 @@ import { GraphHistory } from '../models/history.ts'
 import { chuanHoa } from '../models/param.ts'
 import { planSteps } from '../models/timestep.ts'
 import type { AnySimDefinition, BuocDay, HinhPhu, Params } from '../models/types.ts'
+import { itChuyenDong } from './chuyenDong.ts'
 
 /** Trạng thái điều khiển mà giao diện cần theo dõi. Mỗi lần đổi là một object mới. */
 export interface RunnerUi {
@@ -18,8 +19,8 @@ const GRAPH_SAMPLE_DT = 1 / 30
 /** Một lần bấm "Từng bước" (tiến hoặc lùi) đi một nhịp 1/30 s (4 bước cố định), đủ để thấy hình đổi. */
 const STEP_ONCE_DT = 1 / 30
 
-/** Máy đặt giảm chuyển động (hoặc môi trường không có khung hình, như lúc chạy thử): hình nhảy thẳng tới nơi. */
-const hoiGiamChuyenDong = (): { readonly matches: boolean } | null => (typeof matchMedia === 'function' ? matchMedia('(prefers-reduced-motion: reduce)') : null)
+/** Đã tắt hiệu ứng (hoặc môi trường không có khung hình, như lúc chạy thử): hình nhảy thẳng tới nơi. */
+const khongChuyenDong = (): boolean => typeof requestAnimationFrame === 'undefined' || itChuyenDong()
 
 /**
  * Giữ trạng thái một sim đang chạy: vòng lặp requestAnimationFrame với bước thời gian cố định,
@@ -50,12 +51,6 @@ export class SimRunner {
   private tuDung = false
 
   /** autoStart = false: bài mở ra ở trạng thái dừng, chờ bấm Chạy. Mặc định tự chạy. */
-  /** Hỏi một lần rồi giữ lại (`matches` tự đổi theo máy), vì mỗi khung hình đều cần. */
-  private readonly giamChuyenDong = hoiGiamChuyenDong()
-  private khongChuyenDong(): boolean {
-    return typeof requestAnimationFrame === 'undefined' || this.giamChuyenDong?.matches === true
-  }
-
   constructor(def: AnySimDefinition, options: { autoStart?: boolean; tocDo?: number } = {}) {
     this.def = def
     this.fixedDt = def.fixedDt ?? 1 / 120
@@ -99,10 +94,10 @@ export class SimRunner {
     for (let k = this.stepsPerBeat(); k > 0 && this.dangVao(); k--) this.advance(1)
   }
 
-  /** Đang dừng mà hình chưa tới nơi: chạy nốt, hoặc nhảy tới nơi nếu máy không cho chuyển động. */
+  /** Đang dừng mà hình chưa tới nơi: chạy nốt, hoặc nhảy tới nơi nếu đã tắt hiệu ứng. */
   private chayNot(): void {
     if (this.ui.running || !this.dangVao()) return
-    if (this.khongChuyenDong()) this.vaoNgay()
+    if (khongChuyenDong()) this.vaoNgay()
     else this.start()
   }
 
@@ -293,7 +288,7 @@ export class SimRunner {
     const plan = planSteps(this.acc, frameDt, this.ui.speed, this.fixedDt, MAX_FRAME_DT, MAX_STEPS_PER_FRAME)
     this.acc = plan.acc
     for (let k = 0; k < plan.steps && !(not && !this.dangVao()); k++) this.advance(1)
-    if (this.khongChuyenDong()) this.vaoNgay()
+    if (khongChuyenDong()) this.vaoNgay()
     if (plan.steps > 0) {
       this.trongKhung = true
       this.notifyFrame()

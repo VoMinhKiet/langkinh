@@ -32,7 +32,7 @@ export const TIENG_CACH = 0.13
 export function soTiengHien(giay: number): number {
   return giay < 0 ? 0 : Math.floor(giay / TIENG_CACH) + 1
 }
-/** Khi tắt hiệu ứng hoặc máy bật "giảm chuyển động": hiện luôn hình cuối, đứng yên. */
+/** Khi tắt hiệu ứng thì hiện luôn hình cuối, đứng yên. Máy vẽ quá chậm cũng nhảy tới đây. */
 export const HINH_CUOI = 14.5
 
 /** Cảnh đang chiếu: 0 đêm, bí bài, 1 Lăng tới và nói, 2 nắng tách màu, 3 màn hình cuối. */

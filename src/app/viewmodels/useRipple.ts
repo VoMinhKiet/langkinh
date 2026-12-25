@@ -1,18 +1,18 @@
 import { useEffect } from 'react'
+import { itChuyenDong } from '../../engine/viewmodels/chuyenDong.ts'
 
 /** Phần tử có hiệu ứng gợn sóng khi bấm. */
 const SELECTOR = '.nut, .the-mon, .the-bai'
 
 /**
  * Gợn sóng loang ra từ điểm bấm trên nút và thẻ. Một bộ nghe duy nhất ở cấp tài liệu
- * nên không cần gắn vào từng nút. Bỏ qua khi người dùng tắt hiệu ứng hoặc máy bật "giảm chuyển động".
+ * nên không cần gắn vào từng nút. Bỏ qua khi người dùng tắt hiệu ứng.
  */
 export function useRipple(): void {
   useEffect(() => {
     const onPointerDown = (e: PointerEvent) => {
       if (e.button !== 0) return
-      if (document.documentElement.classList.contains('no-fx')) return
-      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+      if (itChuyenDong()) return
       const target = e.target
       if (!(target instanceof Element)) return
       const el = target.closest<HTMLElement>(SELECTOR)
