@@ -16,6 +16,7 @@ export function usePressSound(thuong: (nut: HTMLElement) => void): void {
       if (!(e.target instanceof Element)) return
       const el = e.target.closest<HTMLElement>(SELECTOR)
       if (!el || (el instanceof HTMLButtonElement && el.disabled)) return
+      if (el.closest('.ban-phim')) return // gõ code thì phím bấm liên tục, kêu theo từng phím là ồn
       if (el.matches('.the-bai')) {
         phatNot(TIENG_THE_BAI)
         return

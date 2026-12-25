@@ -1,5 +1,6 @@
 import { Icon } from '../../../engine/views/Icon.tsx'
 import { hienDoThi } from '../../models/mucDoThi.ts'
+import { hienLapTrinh } from '../../models/mucLapTrinh.ts'
 import { hienPhongThiNghiem } from '../../models/mucPhanUng.ts'
 import { loiTienDo, nhanThe, tenLop } from '../../models/trangChu.ts'
 import { useBoBai } from '../../viewmodels/useBoBai.ts'
@@ -10,6 +11,7 @@ import { HinhLop } from '../components/HinhLop.tsx'
 import { LangCham } from '../components/LangCham.tsx'
 import { LapLanh } from '../components/LapLanh.tsx'
 import { LoiVaoDoThi } from '../components/LoiVaoDoThi.tsx'
+import { LoiVaoLapTrinh } from '../components/LoiVaoLapTrinh.tsx'
 import { LoiVaoThiNghiem } from '../components/LoiVaoThiNghiem.tsx'
 import { LoTrinh } from '../components/LoTrinh.tsx'
 import { MonIcon } from '../components/MonIcon.tsx'
@@ -28,13 +30,15 @@ export function HomePage() {
   const { lop, mon, nhom, dangTim } = tc
   const { ids: boBai, ghim } = useBoBai()
   const chonLop = !dangTim && lop === null
-  // Bình thường hai công cụ nằm trong bong bóng ở góc (BongBongCongCu); tìm đúng tên thì hiện luôn trong kết quả.
+  // Bình thường ba công cụ nằm trong bong bóng ở góc (BongBongCongCu); tìm đúng tên thì hiện luôn trong kết quả.
   const coThiNghiem = dangTim && hienPhongThiNghiem(tc.tuKhoa)
   const coDoThi = dangTim && hienDoThi(tc.tuKhoa)
-  const loiVao = (coThiNghiem || coDoThi) && (
+  const coLapTrinh = dangTim && hienLapTrinh(tc.tuKhoa)
+  const loiVao = (coThiNghiem || coDoThi || coLapTrinh) && (
     <div className="cac-loi-vao">
       {coThiNghiem && <LoiVaoThiNghiem />}
       {coDoThi && <LoiVaoDoThi />}
+      {coLapTrinh && <LoiVaoLapTrinh />}
     </div>
   )
 

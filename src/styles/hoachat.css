@@ -461,6 +461,7 @@ html.no-fx .phong-tn *, html.no-fx .so-kham-pha * { animation: none; transition:
 .cac-loi-vao { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: 0.7rem; margin: 1rem 0 0; }
 .loi-vao-tn[data-mon='hoahoc'] { --mau: var(--mon-hoahoc); --mau-chu: var(--mon-hoahoc-chu); }
 .loi-vao-tn[data-mon='toan'] { --mau: var(--mon-toan); --mau-chu: var(--mon-toan-chu); }
+.loi-vao-tn[data-mon='tin'] { --mau: var(--mon-tin); --mau-chu: var(--mon-tin-chu); }
 .loi-vao-tn {
   display: flex;
   align-items: center;

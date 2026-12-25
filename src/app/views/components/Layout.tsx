@@ -24,7 +24,7 @@ export function Layout() {
   const lanXoa = useSyncExternalStore(duLieuStore.subscribe, duLieuStore.getSnapshot)
   const { noiDungRef, toiNoiDung } = useChuyenTrang()
   // Trang chạy bài: thông báo nằm dưới nội dung để không đẩy mô phỏng xuống. Trang khác: ngay dưới Header.
-  const dangXemBai = pathname.startsWith('/bai/')
+  const dangXemBai = /^\/(bai|lap-trinh\/[^/]+)\/./.test(pathname)
   const thongBao = !dangChieuIntro && <ThongBaoLuuTru key={`thong-bao-${lanXoa}`} sauKhiDong={toiNoiDung} />
   useRipple()
   usePressSound(phaoMau)

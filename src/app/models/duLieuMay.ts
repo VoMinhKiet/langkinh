@@ -9,6 +9,9 @@ import {
   PREF_EFFECTS,
   PREF_INTRO_SEEN,
   PREF_LOP,
+  PREF_LT_NHAP,
+  PREF_LT_PHIM,
+  PREF_LT_TIEN_DO,
   PREF_MAU_TIA,
   PREF_NOTICE_SEEN,
   PREF_PROJECTOR,
@@ -45,6 +48,9 @@ export const KHOA_LUU: readonly KhoaLuu[] = [
   { khoa: PREF_DA_XONG.key, noiDung: 'Những bài bạn đã đóng dấu "Đã xong"' },
   { khoa: PREF_BO_BAI.key, noiDung: 'Các bài đã ghim vào Bộ bài của tôi' },
   { khoa: PREF_SO_KHAM_PHA.key, noiDung: 'Các phản ứng đã trộn ra, để ghi vào Sổ khám phá' },
+  { khoa: PREF_LT_TIEN_DO.key, noiDung: 'Góc lập trình: những câu bài tập bạn đã làm đúng' },
+  { khoa: PREF_LT_NHAP.key, noiDung: 'Góc lập trình: đoạn code bạn đang viết dở' },
+  { khoa: PREF_LT_PHIM.key, noiDung: 'Góc lập trình: dùng bàn phím code của app hay bàn phím của máy' },
   { khoa: PREF_NOTICE_SEEN.key, noiDung: 'Đã đóng thông báo về dữ liệu trên máy chưa' },
 ]
 

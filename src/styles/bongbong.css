@@ -70,6 +70,7 @@ html[data-theme='codien'] .bong-do { display: none; }
 .bong-muc a > span { display: grid; place-items: center; width: 3rem; height: 3rem; border-radius: 50%; background: color-mix(in srgb, var(--mau) 24%, var(--surface)); }
 .bong-muc a[data-mon='hoahoc'] { --mau: var(--mon-hoahoc); }
 .bong-muc a[data-mon='toan'] { --mau: var(--mon-toan); }
+.bong-muc a[data-mon='tin'] { --mau: var(--mon-tin); }
 
 :root:not(.no-fx):not([data-theme='codien']) .bong-nut { transition: transform 0.25s cubic-bezier(0.3, 1.7, 0.5, 1); }
 :root:not(.no-fx):not([data-theme='codien']) .bong-nut:hover { transform: translateY(-3px) scale(1.05); }

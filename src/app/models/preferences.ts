@@ -4,6 +4,7 @@
 import { CON_TRO, type ConTro } from '../../engine/models/giang.ts'
 import { boBaiCodec } from './boBai.ts'
 import { MAU_TIA, tuDoCodec, type MauTia, type MonDo } from './dienMao.ts'
+import { baiNhapCodec, KIEU_PHIM, tienDoCodec, type BaiNhap, type KieuPhim, type TienDo } from './lap-trinh/tienDo.ts'
 import { soKhamPhaCodec } from './mucPhanUng.ts'
 import { boKhoa, boolCodec, enumCodec, loadPref, type Pref } from './storage.ts'
 import { daXongCodec, lopCodec, vuaXemCodec, type LopChon } from './trangChu.ts'
@@ -111,6 +112,11 @@ export const PREF_BO_BAI: Pref<string[]> = { key: 'langkinh.boBai', codec: boBai
 
 /** Sổ khám phá: các phản ứng đã tự trộn ra ở trang Phản ứng hóa học. */
 export const PREF_SO_KHAM_PHA: Pref<string[]> = { key: 'langkinh.soKhamPha', codec: soKhamPhaCodec }
+
+/** Góc lập trình: những câu đã làm đúng, bài viết tự do còn dở, và kiểu bàn phím trên điện thoại. */
+export const PREF_LT_TIEN_DO: Pref<TienDo> = { key: 'langkinh.lapTrinh', codec: tienDoCodec }
+export const PREF_LT_NHAP: Pref<BaiNhap> = { key: 'langkinh.lapTrinhNhap', codec: baiNhapCodec }
+export const PREF_LT_PHIM: Pref<KieuPhim> = { key: 'langkinh.lapTrinhPhim', codec: enumCodec(KIEU_PHIM, 'lang') }
 
 /** Áp mọi tùy chọn đã lưu lên trang lúc khởi động (trước khi vẽ React, để không bị nháy giao diện). */
 export function applyPreferences(): void {

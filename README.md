@@ -37,6 +37,7 @@ Lăng Kính là web mô phỏng cho học sinh lớp 6 đến lớp 12, soạn t
 - **Hai góc nhìn.** Nhiều bài mở được hình thứ hai bên cạnh, ví dụ nhìn sóng từ trên xuống và nhìn ngang.
 - **Sân sáng tạo.** 12 bài Tin học có chỗ làm theo ý mình: lái robot, nối mạch logic, vẽ hình bằng vòng lặp, viết trang web nhỏ. Bài có sân mang nhãn "Có sân sáng tạo" ở trang chủ.
 - **Phòng thí nghiệm hóa học.** Chọn hai chất trong hơn 220 chất vô cơ và hữu cơ rồi trộn: xem hiện tượng, phương trình, chất thu được và vì sao. Cặp không phản ứng cũng có lời giải thích.
+- **Góc lập trình.** Chọn Python, C++ hoặc Java rồi học 18 bài, từ nhập xuất tới con trỏ và struct: xem máy chạy từng dòng, xem ví dụ đời thường, làm 10 câu mỗi bài. Viết và chạy code ngay trong app, kể cả khi mất mạng. Điện thoại có bàn phím riêng để gõ code.
 - **Hai giao diện.** Sinh động (màu tươi) và Cổ điển (bảng xanh, phấn trắng).
 - **Chế độ máy chiếu.** Chữ và nét phóng theo độ phân giải của máy chiếu, bảng bên cạnh thu lại để nhường chỗ cho hình.
 - **Đồ dùng khi giảng.** Bút vẽ khoanh, gạch, chỉ mũi tên ngay trên hình; con trỏ đổi được thành chấm laser hoặc đèn pin.
